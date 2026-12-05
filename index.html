@@ -436,7 +436,7 @@ $('importFile').addEventListener('change',async e=>{
 /* WORLD ALIVE: vatandaş ihtiyaçları, üretim zinciri, şirket kurma ve nesil simülasyonu */
 (function(){
  const life=state.life;
- const defaults={hunger:82,health:88,education:35,social:55,savings:0,ageDays:0,children:0};
+ const defaults={hunger:82,health:88,educationLevel:35,social:55,savings:0,ageDays:0,children:0};
  life.residents.forEach(p=>Object.entries(defaults).forEach(([k,v])=>{if(!Number.isFinite(p[k]))p[k]=v}));
  life.businesses.forEach((b,i)=>{
   b.product=b.product||(['Gıda','Elektronik','Yemek','Tamir hizmeti'][i]||'Hizmet');
@@ -457,8 +457,8 @@ $('importFile').addEventListener('change',async e=>{
  const originalRenderLife=renderLife;
  renderLife=function(){
   originalRenderLife();
-  const needs=$('citizenNeeds');if(needs){needs.innerHTML='';life.residents.slice(0,9).forEach(p=>{const card=document.createElement('div');card.style.cssText='background:#0e1829;border:1px solid var(--line);border-radius:10px;padding:10px';const name=document.createElement('b');name.textContent=(p.emoji||'👤')+' '+p.name;card.append(name,bar('Açlık',p.hunger),bar('Sağlık',p.health),bar('Eğitim',p.education),bar('Sosyal yaşam',p.social));const m=document.createElement('div');m.className='sim-muted';m.style.marginTop='7px';m.textContent='Birikim: ₺'+fmt(p.savings||0)+' · Yaş: '+p.age;card.append(m);needs.append(card)})}
-  const count=$('companyCount');if(count)count.textContent=life.businesses.length;
+  const needs=$('citizenNeeds');if(needs){needs.innerHTML='';life.residents.slice(0,9).forEach(p=>{const card=document.createElement('div');card.style.cssText='background:#0e1829;border:1px solid var(--line);border-radius:10px;padding:10px';const name=document.createElement('b');name.textContent=(p.emoji||'👤')+' '+p.name;card.append(name,bar('Açlık',p.hunger),bar('Sağlık',p.health),bar('Eğitim',p.educationLevel),bar('Sosyal yaşam',p.social));const m=document.createElement('div');m.className='sim-muted';m.style.marginTop='7px';m.textContent='Birikim: ₺'+fmt(p.savings||0)+' · Yaş: '+p.age;card.append(m);needs.append(card)})}
+  $('lifeWorkers').textContent=fmt(life.residents.filter(p=>p.workStatus==='Çalışıyor').length);const jobSummary=$('jobMarketSummary');if(jobSummary){const employed=life.residents.filter(p=>p.workStatus==='Çalışıyor').length,unemployed=life.residents.filter(p=>p.workStatus==='İşsiz').length;jobSummary.textContent=employed+' çalışan · '+unemployed+' işsiz'}const count=$('companyCount');if(count)count.textContent=life.businesses.length;
   const prod=$('dailyProduction');if(prod)prod.textContent=fmt(life.businesses.reduce((n,b)=>n+(b.dailyProduction||0),0))+' birim';
   const sales=$('dailySales');if(sales)sales.textContent='₺'+fmt(life.businesses.reduce((n,b)=>n+(b.lastSales||0),0));
   const list=$('companyList');if(list){list.innerHTML='';life.businesses.forEach((b,i)=>{const row=document.createElement('div');row.className='rowitem';const info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=b.name;meta.textContent=b.type+' · '+b.product+' · Stok '+fmt(b.stock)+' · '+b.workers+' çalışan · Kasa ₺'+fmt(b.treasury);info.append(title,meta);const hire=document.createElement('button');hire.textContent='İşçi al';hire.disabled=(b.vacancies||0)<=0;hire.addEventListener('click',()=>hireResident(i));row.append(info,hire);list.append(row)})}
@@ -486,14 +486,14 @@ $('importFile').addEventListener('change',async e=>{
   });
   life.residents.forEach(p=>{
    p.hunger=Math.max(0,p.hunger-12);p.social=Math.max(0,p.social-3);
-   if(p.hunger<55){if(p.wallet>=market.foodPrice&&market.food>0){p.wallet-=market.foodPrice;market.food--;p.hunger=Math.min(100,p.hunger+34)}else{p.health=Math.max(0,p.health-4);p.mood=Math.max(5,p.mood-5)}}
+   if(p.hunger<55){const payer=p.workStatus==='Çocuk'?life.residents.find(x=>x.family===p.family&&x.workStatus==='Çalışıyor'&&x.wallet>=market.foodPrice):p;if(payer&&payer.wallet>=market.foodPrice&&market.food>0){payer.wallet-=market.foodPrice;market.food--;p.hunger=Math.min(100,p.hunger+34)}else{p.health=Math.max(0,p.health-4);p.mood=Math.max(5,p.mood-5)}}
    if(p.hunger>75)p.health=Math.min(100,p.health+1);
    if(p.workStatus==='Çalışıyor'){const wage=p.salary||175;p.wallet+=wage;const employer=life.businesses.find(b=>b.name===p.work);if(employer)employer.treasury=Math.max(0,employer.treasury-wage);payroll+=wage}
    else if(p.workStatus!=='Çocuk'){p.mood=Math.max(5,p.mood-1)}
    if(p.wallet>3000){const amount=Math.min(100,Math.round(p.wallet*.025));p.wallet-=amount;p.savings=(p.savings||0)+amount}
    if(p.rent&&p.housing==='Kiracı')p.wallet=Math.max(0,p.wallet-p.rent);
-   if(p.age<25&&p.education!=='Üniversite mezunu')p.educationProgress=(p.educationProgress||0)+1;
-   if((p.educationProgress||0)>=120){p.education='Meslek eğitimi';p.educationProgress=0;p.education=Math.min(100,Number(p.education)||35)+1}
+   if(p.age<25&&p.education!=='Üniversite mezunu'){p.educationProgress=(p.educationProgress||0)+1;p.educationLevel=Math.min(100,(p.educationLevel||35)+.02)}
+   if((p.educationProgress||0)>=120){p.education='Meslek eğitimi';p.educationProgress=0;p.educationLevel=Math.min(100,(p.educationLevel||35)+8)}
    p.ageDays=(p.ageDays||0)+1;if(p.ageDays>=365){p.ageDays=0;p.age++;if(p.age===18&&p.workStatus==='Çocuk'){p.workStatus='İşsiz';p.job='İş arıyor';p.mood=60;life.news.unshift(p.name+' reşit oldu ve iş aramaya başladı.')}if(p.age%10===0)life.news.unshift(p.name+' '+p.age+' yaşına girdi.')}
    if(p.hunger<25||p.health<30)p.mood=Math.max(0,p.mood-2);else if(p.health>70)p.mood=Math.min(100,p.mood+1);
   });
