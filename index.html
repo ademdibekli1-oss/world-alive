@@ -1427,7 +1427,7 @@ if('serviceWorker' in navigator){
   const list=(typeof state!=='undefined'&&state.life&&Array.isArray(state.life.residents))?state.life.residents:[];
   list.forEach((p,i)=>{if(typeof ensureResidentPosition==='function')ensureResidentPosition(p,i);const g=residents.get(String(p.id))||makeResident(p);
    const px=p.position?((p.position.x-50)*.52):((i%5-2)*2),pz=p.position?((p.position.y-50)*.52):((Math.floor(i/5)-1)*2);
-   g.position.set(px,0,pz);g.rotation.y=Math.sin(performance.now()*.001+i)*.08;
+   if(!g.userData.routeInitialized){g.position.set(px,0,pz);g.userData.routeInitialized=true;}if(!npcRoutes.has(String(p.id)))npcRoutes.set(String(p.id),routeFor(p,i));
   });
  }
 
