@@ -429,6 +429,10 @@ select option{background:#111d30;color:var(--text)}
 .city3d-interact{position:absolute;z-index:4;right:14px;bottom:20px;background:#c99c48!important;color:#172231!important;border-color:#f2d28b!important;font-weight:800}
 @media(min-width:800px){.city3d-joystick{width:100px;height:100px;left:20px;bottom:18px}.city3d-interact{bottom:22px}}
 @media(max-width:700px){.city3d-hud{top:10px}.city3d-player-hud{bottom:12px;left:12px}.city3d-joystick{bottom:52px}}
+
+.city3d-exit-interior{position:absolute;z-index:5;right:14px;bottom:64px;background:#f1d18a!important;color:#172231!important;border-color:#fff0c8!important;font-weight:800;display:none}
+.city3d-stage.in-interior .city3d-exit-interior{display:block}
+.city3d-stage.in-interior .city3d-hud b:after{content:" / İÇ MEKÂN";color:#f2d18b}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -533,6 +537,7 @@ select option{background:#111d30;color:var(--text)}
      <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div>
      <div class="city3d-player-hud" id="city3DPlayerHud">Karakter: hazırlanıyor · WASD / joystick</div>
      <button type="button" class="city3d-interact" id="city3DInteract">Etkileşim</button>
+     <button type="button" class="city3d-exit-interior" id="city3DExitInterior">← Şehre dön</button>
      <canvas id="city3DCanvas" aria-label="Etkileşimli üç boyutlu Yeni Ufuk şehri"></canvas>
     </div>
     <div class="city3d-caption"><span>🖱️ Sürükle: kamera · Kaydır: zoom · Dokun: bina seç</span><span id="city3DStatus">3D şehir hazırlanıyor…</span></div>
@@ -1343,6 +1348,8 @@ if('serviceWorker' in navigator){
  const grass=mat(0x718b63),road=mat(0x46515a),roadLine=mat(0xd8d1b3),sidewalk=mat(0xb7b6a3),trunk=mat(0x76533a),leaf=mat(0x47734d),windowMat=mat(0x9fc6d2,.45);
  const ground=new T.Mesh(new T.PlaneGeometry(90,90),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
  const cityRoot=new T.Group();scene.add(cityRoot);
+ const interiorRoot=new T.Group();interiorRoot.visible=false;scene.add(interiorRoot);
+ let activeInterior=null,interiorReturn={x:0,z:5};
  function block(w,h,d,x,y,z,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;cityRoot.add(mesh);return mesh}
  // Streets and pavements form a walkable-looking city grid.
  [-12,0,12].forEach(z=>{block(66,.12,5,0,-.04,z,road);block(66,.07,.55,0,.01,z-2.75,sidewalk);block(66,.07,.55,0,.01,z+2.75,sidewalk)});
@@ -1415,7 +1422,7 @@ if('serviceWorker' in navigator){
  }
 
  // Player avatar: a controllable third-person character.
- const player=new T.Group();cityRoot.add(player);player.position.set(0,0,5);
+ const player=new T.Group();scene.add(player);player.position.set(0,0,5);
  const playerParts={};
  const playerSkin=mat(0xe2b38f),playerClothes=mat(0x245f91),playerPants=mat(0x27384d),playerShoe=mat(0x202a33);
  const torso=new T.Mesh(new T.CylinderGeometry(.32,.36,.82,10),playerClothes);torso.position.y=1.12;torso.castShadow=true;player.add(torso);
@@ -1431,7 +1438,7 @@ if('serviceWorker' in navigator){
  if(joystick){joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystick.setPointerCapture(e.pointerId);joystick.classList.add('active');setJoystick(e)});joystick.addEventListener('pointermove',e=>{if(joystick.hasPointerCapture(e.pointerId))setJoystick(e)});const stop=()=>{moveX=0;moveZ=0;joystick.classList.remove('active');joystick.style.removeProperty('background')};joystick.addEventListener('pointerup',stop);joystick.addEventListener('pointercancel',stop)}
  window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys[e.code]=true;e.preventDefault()}});
  window.addEventListener('keyup',e=>{keys[e.code]=false});
- function blocked(x,z){if(Math.abs(x)>31||Math.abs(z)>31)return true;return structures.some(b=>b.h>1&&Math.abs(x-b.x)<b.w/2+.55&&Math.abs(z-b.z)<b.d/2+.55)}
+ function blocked(x,z){if(activeInterior)return Math.abs(x)>5.35||Math.abs(z)>4.35;if(Math.abs(x)>31||Math.abs(z)>31)return true;return structures.some(b=>b.h>1&&Math.abs(x-b.x)<b.w/2+.55&&Math.abs(z-b.z)<b.d/2+.55)}
  function updatePlayer(dt){
   let x=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   let z=moveZ+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
@@ -1445,11 +1452,48 @@ if('serviceWorker' in navigator){
   if(playerHud)playerHud.textContent=(moving?'Yürüyorsun':'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick';
   if(moving){cameraUpdate()}
  }
- function interactNearby(){let nearest=null,dist=Infinity;structures.forEach(b=>{const d=Math.hypot(player.position.x-b.x,player.position.z-b.z);if(d<dist){dist=d;nearest=b}});if(nearest&&dist<9){info.textContent=nearest.name+' · '+nearest.kind+' · Yakındasın. Bina etkileşimi sonraki aşamada genişletilecek.';if(typeof toast==='function')toast(nearest.name+' yakınındasın.')}else{info.textContent='Yakında etkileşime geçilecek bir bina yok. Şehirde dolaş.';if(typeof toast==='function')toast('Bir binaya yaklaşmalısın.')}} 
+ 
+ function interiorBox(w,h,d,x,y,z,material,group=interiorRoot){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
+ function clearInterior(){while(interiorRoot.children.length){const o=interiorRoot.children.pop();if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()}}
+ function addInteriorFurniture(kind){
+  const wood=mat(0x896548),darkWood=mat(0x57402f),fabric=mat(0x6e8797),white=mat(0xd8dedc),metal=mat(0x65737c),green=mat(0x4e8060);
+  const table=(x,z,w=2.8,d=1.25)=>{interiorBox(w,.14,d,x,.95,z,wood);[-1,1].forEach(a=>[-1,1].forEach(b=>interiorBox(.13,.9,.13,x+a*(w/2-.16),0,z+b*(d/2-.12),darkWood)))};
+  if(kind==='Konut'){table(0,-1,2.4,1.2);interiorBox(3,.55,1.5,-2,.35,-2,fabric);interiorBox(1.5,1.1,.12,-2,.55,-2.7,wood);interiorBox(1.3,.12,.8,2,.8,-2,white);interiorBox(.12,1.5,.12,2.5,0,-2.3,wood);interiorBox(.12,1.5,.12,1.5,0,-2.3,wood)}
+  else if(kind==='Eğitim'||kind==='Kültür'){table(-2,-1,1.5,.8);table(1,-1,1.5,.8);table(-2,1,1.5,.8);table(1,1,1.5,.8);interiorBox(5,.12,.2,0,1.7,-4.35,green)}
+  else if(kind==='Sağlık'){for(let z=-2;z<=2;z+=2){interiorBox(2.5,.45,1.1,-2,.6,z,white);interiorBox(.12,.8,.12,-3.1,.3,z,metal);interiorBox(.12,.8,.12,-.9,.3,z,metal)}interiorBox(1.5,.9,.8,2,.45,-2,metal)}
+  else if(kind==='Ticaret'||kind==='Restoran'){for(let z=-2;z<=2;z+=2){interiorBox(5,1,.55,0,0,z,wood);interiorBox(5,.1,.6,0,1,z,white)}table(0,-3,2.3,1)}
+  else if(kind==='Sanayi'||kind==='Atölye'){for(let x=-2;x<=2;x+=2){interiorBox(1.2,1.4,1.2,x,0,-2,metal);interiorBox(1.3,.12,1.3,x,1.4,-2,white)}interiorBox(5,.15,1,0,0,2,wood)}
+  else {table(0,0,2.8,1.5);interiorBox(1,.8,.8,-3,0,-2,green);interiorBox(1,.8,.8,3,0,-2,green)}
+ }
+ function enterInterior(b){
+  if(activeInterior)return;activeInterior=b;interiorReturn={x:b.x,z:b.z+b.d/2+2.5};player.position.set(0,0,2.7);player.rotation.y=Math.PI;
+  cityRoot.visible=false;interiorRoot.visible=true;clearInterior();
+  const floor=mat(b.kind==='Sanayi'?0x777b7b:0xb7a58b),wall=mat(b.kind==='Sağlık'?0xe2e8e6:0xd8d1c3),accent=mat(b.color),door=mat(0x594332),glass=mat(0x8ab6c5,.35);
+  interiorBox(12,.2,10,0,-.15,0,floor);
+  interiorBox(12,3.5,.2,0,0,-5,wall);interiorBox(.2,3.5,10,-6,0,0,wall);interiorBox(.2,3.5,10,6,0,0,wall);
+  // Front wall has a central doorway, leaving the room visually open to the camera.
+  interiorBox(4.4,3.5,.2,-3.8,0,5,wall);interiorBox(4.4,3.5,.2,3.8,0,5,wall);interiorBox(3.2,.55,.2,0,2.95,5,wall);
+  interiorBox(2.1,2.7,.12,0,0,4.82,door);
+  interiorBox(3.2,1.8,.08,0,1.4,-4.82,accent);
+  interiorBox(1.2,1.6,.1,-4.82,1,-1.8,glass);interiorBox(1.2,1.6,.1,4.82,1,-1.8,glass);
+  addInteriorFurniture(b.kind);
+  const lamp=new T.PointLight(0xffe3b2,1.5,24);lamp.position.set(0,3.1,0);interiorRoot.add(lamp);
+  const ambient=new T.HemisphereLight(0xffffff,0x665747,.8);interiorRoot.add(ambient);
+  stage.classList.add('in-interior');status.textContent=b.name+' · iç mekân';info.textContent=b.name+' içindesin. Joystick ile dolaşabilir, “Şehre dön” ile dışarı çıkabilirsin.';
+  theta=0;phi=.82;radius=10;cameraUpdate();
+ }
+ function exitInterior(){
+  if(!activeInterior)return;const b=activeInterior;activeInterior=null;interiorRoot.visible=false;cityRoot.visible=true;
+  player.position.set(interiorReturn.x,0,interiorReturn.z);stage.classList.remove('in-interior');status.textContent='3D şehir aktif · '+structures.length+' yapı · canlı NPC simülasyonu';
+  info.textContent=b.name+' dışındasın. Şehirde dolaşmaya devam edebilirsin.';theta=.72;phi=1.02;radius=15;cameraUpdate();
+ }
+ function interactNearby(){if(activeInterior){exitInterior();return}let nearest=null,dist=Infinity;structures.forEach(b=>{const d=Math.hypot(player.position.x-b.x,player.position.z-b.z);if(d<dist){dist=d;nearest=b}});if(nearest&&dist<10){enterInterior(nearest);if(typeof toast==='function')toast(nearest.name+' içine girdin.')}else{info.textContent='Bir binaya girmek için kapısına yaklaşmalısın.';if(typeof toast==='function')toast('Bir binanın kapısına yaklaşmalısın.')}}
+ document.getElementById('city3DExitInterior')?.addEventListener('click',exitInterior);
+ 
  document.getElementById('city3DInteract')?.addEventListener('click',interactNearby);
 
  const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=15,autoRotate=false;
- function cameraUpdate(){phi=Math.max(.28,Math.min(1.28,phi));radius=Math.max(8,Math.min(30,radius));const focus=player?player.position:new T.Vector3(0,0,0);const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+1.15,focus.z)}
+ function cameraUpdate(){phi=Math.max(.28,Math.min(1.28,phi));radius=Math.max(8,Math.min(30,radius));const focus=player?player.position:new T.Vector3(0,0,0);const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z)}
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi};canvas.setPointerCapture?.(e.pointerId)}
  function pointerMove(e){if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;theta=down.theta-dx*.006;phi=down.phi+dy*.0045;cameraUpdate()}
