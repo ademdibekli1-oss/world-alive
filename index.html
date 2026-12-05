@@ -866,10 +866,11 @@ render();
 renderLife();
 
 $('timePause').addEventListener('click',()=>{state.timeControl.paused=!state.timeControl.paused;$('timePause').textContent=state.timeControl.paused?'▶ Devam Et':'Ⅱ Duraklat';save(true)});
-$('timeSpeed').addEventListener('click',()=>{const speeds=[1,2,4,8],i=speeds.indexOf(state.timeControl.speed);state.timeControl.speed=speeds[(i+1)%speeds.length];$('timeSpeed').textContent='Hız: '+state.timeControl.speed+'×';save(true)});
-$('timePause').textContent=state.timeControl.paused?'▶ Devam Et':'Ⅱ Duraklat';$('timeSpeed').textContent='Hız: '+state.timeControl.speed+'×';
+function updateTimeSpeedLabel(){$('timeSpeed').textContent='Hız: '+state.timeControl.speed+'× · '+(state.timeControl.speed*5)+' dk/sn'}
+$('timeSpeed').addEventListener('click',()=>{const speeds=[1,2,4,8],i=speeds.indexOf(state.timeControl.speed);state.timeControl.speed=speeds[(i+1)%speeds.length];updateTimeSpeedLabel();save(true)});
+$('timePause').textContent=state.timeControl.paused?'▶ Devam Et':'Ⅱ Duraklat';updateTimeSpeedLabel();
 let realtimeTicks=0;
-setInterval(()=>{if(state.timeControl.paused)return;advanceGameMinutes(state.timeControl.speed);realtimeTicks++;if(realtimeTicks%10===0)save(true)},1000);
+setInterval(()=>{if(state.timeControl.paused)return;advanceGameMinutes(state.timeControl.speed*5);realtimeTicks++;if(realtimeTicks%10===0)save(true)},1000);
 
 $('exportBtn').addEventListener('click',()=>{
  const blob=new Blob([JSON.stringify({game:'WORLD ALIVE',version:1,savedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});
