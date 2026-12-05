@@ -163,7 +163,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
   
 <section class="view" id="view-character"><div class="section-head"><h2>Karakterim ve yaşam yolum</h2><span>VATANDAŞTAN DÜNYA LİDERLİĞİNE</span></div>
 <div class="notice">Karma ilerleme: karakterin sıradan vatandaş olarak başlar. Eğitim, meslek, ticaret, askerlik ve toplumsal katkıyla nüfuz kazanıp siyasete yükselebilirsin.</div>
-<div class="grid two"><div class="card"><div class="section-head"><h3>Karakter profili</h3><span id="characterStatus">VATANDAŞ</span></div><div class="sim-form"><input id="characterNameInput" maxlength="28" placeholder="Karakterinin adı"><button id="characterNameBtn">Adı kaydet</button></div><div class="sim-grid"><div><div class="sim-muted">Meslek / rol</div><div class="sim-metric" id="characterRole">Vatandaş</div></div><div><div class="sim-muted">Kişisel servet</div><div class="sim-metric" id="characterWallet">₺2.500</div></div><div><div class="sim-muted">Nüfuz</div><div class="sim-metric" id="characterInfluence">0</div></div></div><div class="rowitem"><div>Deneyim</div><b id="characterXP">0 XP</b></div><div class="rowitem"><div>İtibar</div><b id="characterReputation">Yeni</b></div><div class="sim-form"><select id="careerChoice"><option>Vatandaş</option><option>Çiftçi</option><option>İşçi</option><option>Tüccar</option><option>Girişimci</option><option>Gazeteci</option><option>Asker</option><option>Siyasetçi</option><option>Devlet Başkanı</option></select><button class="primary" id="careerChangeBtn">Kariyer yolunu seç</button></div></div>
+<div class="grid two"><div class="card"><div class="section-head"><h3>Karakter profili</h3><span id="characterStatus">VATANDAŞ</span></div><div class="sim-metric" id="characterDisplayName">Yeni Vatandaş</div><div class="sim-form"><input id="characterNameInput" maxlength="28" placeholder="Karakterinin adı"><button id="characterNameBtn">Adı kaydet</button></div><div class="sim-grid"><div><div class="sim-muted">Meslek / rol</div><div class="sim-metric" id="characterRole">Vatandaş</div></div><div><div class="sim-muted">Kişisel servet</div><div class="sim-metric" id="characterWallet">₺2.500</div></div><div><div class="sim-muted">Nüfuz</div><div class="sim-metric" id="characterInfluence">0</div></div></div><div class="rowitem"><div>Deneyim</div><b id="characterXP">0 XP</b></div><div class="rowitem"><div>İtibar</div><b id="characterReputation">Yeni</b></div><div class="sim-form"><button class="primary" id="characterWorkBtn">Mesleğimde çalış</button><button id="characterSpecialBtn">Mesleki faaliyet</button></div><div class="notice" id="characterWorkStatus">Mesleki faaliyetlerin burada görünecek.</div><div class="sim-form"><select id="careerChoice"><option>Vatandaş</option><option>Çiftçi</option><option>İşçi</option><option>Tüccar</option><option>Girişimci</option><option>Gazeteci</option><option>Asker</option><option>Siyasetçi</option><option>Devlet Başkanı</option></select><button class="primary" id="careerChangeBtn">Kariyer yolunu seç</button></div></div>
 <div class="card"><h3>Gelişim faaliyetleri</h3><p class="sim-muted">Eğitim ve toplumsal katkı deneyim, nüfuz ve itibar kazandırır.</p><div class="actions"><button id="characterStudyBtn">📚 Eğitim al · ₺500</button><button id="characterServiceBtn">🤝 Topluma katkı</button></div><div class="notice" id="careerNotice">Vatandaş olarak başladın. Bir meslek seçerek hikâyeni oluştur.</div><div class="rowitem"><div>Sonraki siyasi aşama</div><b id="nextCareer">Yerel temsilci · 20 nüfuz</b></div></div></div>
 <div class="card" style="margin-top:14px"><div class="section-head"><h3>Yaşam hedefleri</h3><span>UZUN VADELİ İLERLEME</span></div><div id="characterGoals"></div></div></section>
 <section class="view" id="view-chronicle"><div class="section-head"><h2>Alternatif Dünya ve tarihçe</h2><span>BU DÜNYANIN HİKÂYESİ</span></div>
@@ -548,7 +548,7 @@ $('importFile').addEventListener('change',async e=>{
  const put=(id,value)=>{const e=$(id);if(e)e.textContent=value};
  function paint(){
   if(!state.world||typeof state.world!=='object')state.world=freshWorld();if(!state.character||typeof state.character!=='object'){state.character={name:'Yeni Vatandaş',role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,age:20,history:[]};c=state.character}else if(c!==state.character)c=state.character;
-  put('characterRole',c.role);put('characterWallet','₺'+fmt(c.wallet));put('characterInfluence',fmt(c.influence));put('characterXP',fmt(c.xp)+' XP');put('characterStatus',c.role.toLocaleUpperCase('tr'));put('characterReputation',c.reputation>=80?'Çok yüksek':c.reputation>=50?'Güvenilir':c.reputation>=20?'Tanınan':'Yeni');
+  put('characterDisplayName',c.name||'Yeni Vatandaş');put('characterRole',c.role);put('characterWallet','₺'+fmt(c.wallet));put('characterInfluence',fmt(c.influence));put('characterXP',fmt(c.xp)+' XP');put('characterStatus',c.role.toLocaleUpperCase('tr'));put('characterReputation',c.reputation>=80?'Çok yüksek':c.reputation>=50?'Güvenilir':c.reputation>=20?'Tanınan':'Yeni');
   put('nextCareer',c.influence<20?'Yerel temsilci · 20 nüfuz':c.influence<50?'Milletvekili · 50 nüfuz':c.influence<80?'Bakan · 80 nüfuz':'Devlet başkanlığına aday olabilirsin');
   put('worldName',state.world.name);put('worldSeed',state.world.seed);put('worldEra',state.world.era);put('chronicleCount',state.world.chronicle.length);
   const lore=$('worldLore');if(lore)lore.textContent=state.world.lore;
@@ -562,6 +562,39 @@ $('importFile').addEventListener('change',async e=>{
  $('characterServiceBtn')?.addEventListener('click',()=>{c.xp+=5;c.influence=Math.min(100,c.influence+3);c.reputation=Math.min(100,c.reputation+5);event('Karakter yerel topluma katkıda bulundu.','🤝','Toplum');paint();save();toast('Toplumsal itibar arttı.')});
  $('worldNameBtn')?.addEventListener('click',()=>{const n=$('worldNameInput').value.trim();if(n.length<3){toast('Dünya adı en az 3 karakter olmalı.');return}state.world.name=n;record('Dünya '+n+' olarak adlandırıldı.','Dünya tarihi');paint();save();toast('Dünya adı kaydedildi.')});
  $('characterNameBtn')?.addEventListener('click',()=>{const n=$('characterNameInput').value.trim();if(n.length<2){toast('Karakter adı en az 2 karakter olmalı.');return}c.name=n;event(n+' yeni hayatına başladı.','🧑','Karakter');save();toast('Karakter adı kaydedildi.')});
+ const workBtn=$('characterWorkBtn'),specialBtn=$('characterSpecialBtn');
+ function currentDate(){const d=state.life.clock;return d.day+'.'+d.month+'.'+d.year}
+ if(workBtn)workBtn.addEventListener('click',()=>{
+  const date=currentDate();if(c.lastWorkDate===date){toast('Bugünkü mesaini zaten tamamladın.');return}
+  const jobs={'Vatandaş':80,'Çiftçi':180,'İşçi':160,'Tüccar':210,'Girişimci':0,'Gazeteci':130,'Asker':140,'Siyasetçi':60,'Devlet Başkanı':40};
+  const pay=jobs[c.role]??80;c.wallet+=pay;c.xp+=2;c.lastWorkDate=date;
+  if(c.role==='Çiftçi')state.production+=35;
+  if(c.role==='İşçi')state.production+=25;
+  if(c.role==='Asker')state.army+=2;
+  c.reputation=Math.min(100,c.reputation+1);
+  event(c.name+' günlük mesaisini tamamladı ve ₺'+fmt(pay)+' kazandı.','💼','Meslek');
+  put('characterWorkStatus','Bugünkü mesai tamamlandı · +₺'+fmt(pay)+' · '+c.role);
+  paint();save();toast('Mesai tamamlandı. ₺'+fmt(pay)+' kazandın.');
+ });
+ if(specialBtn)specialBtn.addEventListener('click',()=>{
+  if(c.role==='Girişimci'){
+   if(c.business&&c.business.active){const profit=180;c.wallet+=profit;c.business.days=(c.business.days||0)+1;put('characterWorkStatus','İşletmen bugün ₺'+fmt(profit)+' net kazanç sağladı.');event(c.name+' işletmesinden ₺'+fmt(profit)+' kazandı.','🏪','Ticaret')}
+   else {if(c.wallet<2000){toast('İşletme kurmak için ₺2.000 gerekiyor.');return}c.wallet-=2000;c.business={active:true,name:c.name+' İşletmesi',days:0};event(c.name+' ilk işletmesini kurdu.','🏭','Girişimcilik');put('characterWorkStatus',c.business.name+' kuruldu. Günlük işletme faaliyeti için bu düğmeye tekrar bas.')}
+  } else if(c.role==='Gazeteci'){
+   if(c.wallet<50){toast('Haber yayımlamak için ₺50 gerekiyor.');return}c.wallet-=50;c.influence=Math.min(100,c.influence+2);c.reputation=Math.min(100,c.reputation+2);const headline=c.name+' tarafından yayımlanan haber: Yeni Ufuk’ta ekonomik ve toplumsal değişim tartışılıyor.';state.life.news.unshift(headline);state.life.news=state.life.news.slice(0,12);event(headline,'📰','Basın');put('characterWorkStatus','Haber yayımlandı · +2 nüfuz · +2 itibar');
+  } else if(c.role==='Asker'){
+   if(c.wallet<100){toast('Eğitim için ₺100 gerekiyor.');return}c.wallet-=100;state.army+=10;c.xp+=3;event(c.name+' askerî eğitimini tamamladı. Orduya 10 personel katıldı.','🎖️','Askerî');put('characterWorkStatus','Askerî eğitim tamamlandı · Ordu +10');
+  } else if(c.role==='Siyasetçi'||c.role==='Devlet Başkanı'){
+   c.influence=Math.min(100,c.influence+2);c.reputation=Math.min(100,c.reputation+1);state.happiness=Math.min(100,state.happiness+1);event(c.name+' halka açık bir toplantı düzenledi.','🏛️','Siyaset');put('characterWorkStatus','Halk toplantısı yapıldı · +2 nüfuz · +1 itibar');
+  } else if(c.role==='Tüccar'){
+   if(c.wallet<100){toast('Ticaret için ₺100 sermaye gerekiyor.');return}c.wallet-=100;c.wallet+=230;c.xp+=2;event(c.name+' ticaret anlaşmasından ₺130 kâr elde etti.','📦','Ticaret');put('characterWorkStatus','Ticaret tamamlandı · net +₺130');
+  } else if(c.role==='Çiftçi'){
+   state.production+=100;c.wallet+=70;c.xp+=2;event(c.name+' yeni mahsul üretti. Şehir üretimi arttı.','🌾','Tarım');put('characterWorkStatus','Hasat yapıldı · üretim +100 · +₺70');
+  } else if(c.role==='İşçi'){
+   state.production+=80;c.wallet+=60;c.xp+=2;event(c.name+' üretim vardiyasını tamamladı.','🏗️','Üretim');put('characterWorkStatus','Vardiya tamamlandı · üretim +80 · +₺60');
+  } else {c.xp+=2;c.influence=Math.min(100,c.influence+1);c.reputation=Math.min(100,c.reputation+1);event(c.name+' şehir gönüllülüğü çalışmasına katıldı.','🤝','Toplum');put('characterWorkStatus','Gönüllü çalışma tamamlandı · +1 nüfuz')}
+  paint();save();toast('Mesleki faaliyet tamamlandı.');
+ });
  $('resetBtn')?.addEventListener('click',()=>{c=state.character={name:'Yeni Vatandaş',role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,age:20,history:[]};state.world=freshWorld();paint();save(true)});
  save(true);paint();
 })();
