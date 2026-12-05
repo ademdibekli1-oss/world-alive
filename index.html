@@ -128,6 +128,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
     <div class="card"><h3>🏔️ Doğu Cumhuriyeti</h3><div class="rowitem"><div>Ekonomi</div><b>Gelişen</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiEastArmy">2.900</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiEastRelation">Tarafsız</b></div></div>
     <div class="card"><h3>🌊 Güney Birliği</h3><div class="rowitem"><div>Ekonomi</div><b>Dengeli</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiSouthArmy">2.400</b></div><div class="rowitem"><div>Diplomasi</div><b>Mesafeli</b></div></div>
    </div>
+   <div class="card" style="margin-top:14px"><div class="section-head"><h3>Bot Ülkeler Arası Diplomasi</h3><span>İLİŞKİLER VE ÇATIŞMALAR</span></div><div class="notice">Bot devletler birbirlerinin askerî gücünü, ekonomik durumunu ve önceki kararlarını değerlendirir. İlişkiler zaman içinde değişir.</div><div id="aiDiplomacyList" class="feed"></div></div>
    <div class="card" style="margin-top:14px"><div class="section-head"><h3>AI Karar Günlüğü</h3><span>SON TUR</span></div><div id="aiLog" class="feed"><div class="event"><div class="event-icon">🤖</div><div><p>Devletler gelişmeleri değerlendiriyor.</p><small>Simülasyon beklemede</small></div></div></div></div>
    <div class="card" style="margin-top:14px"><h3>Otomasyon Politikası</h3><div class="actions"><button data-action="aiEconomy">Ekonomik İş Birliği</button><button data-action="aiDefence">Savunma Paktı</button><button data-action="aiTrade">Ticaret Ağı</button></div></div>
   </section>
@@ -140,6 +141,8 @@ const initial={money:125000,population:248500,happiness:72,army:4200,prestige:38
 let loadedState={};
 try{loadedState=JSON.parse(localStorage.getItem('worldAliveSave')||'{}')||{}}catch(error){console.warn('Kayıt okunamadı; yeni oyun başlatılıyor.',error)}
 let state={...initial,...loadedState,laws:{...initial.laws,...(loadedState.laws||{})},aiRelations:{...initial.aiRelations,...(loadedState.aiRelations||{})},aiNations:{...initial.aiNations,...(loadedState.aiNations||{})},aiLog:Array.isArray(loadedState.aiLog)?loadedState.aiLog:[],events:Array.isArray(loadedState.events)?loadedState.events:[]};
+state.aiDiplomacy=state.aiDiplomacy||{northEast:48,northSouth:42,eastSouth:55};
+state.aiConflicts=Array.isArray(state.aiConflicts)?state.aiConflicts:[];
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('tr-TR').format(Math.round(n));
 function render(){
@@ -189,6 +192,21 @@ render=function(){
  set('nationDisplay',state.nationName);set('membershipDisplay',state.membership);set('nationPrestige',state.prestige);
  set('supportValue',state.happiness+'%');set('electionValue',((state.turn-1)%4+1)+' / 4');
  set('warStatus',state.war?state.war:'Şu anda aktif savaş bulunmuyor.');
+ const relationList=$('aiDiplomacyList');
+ if(relationList){
+  relationList.innerHTML='';
+  const pairs=[['northEast','Kuzey Federasyonu','Doğu Cumhuriyeti'],['northSouth','Kuzey Federasyonu','Güney Birliği'],['eastSouth','Doğu Cumhuriyeti','Güney Birliği']];
+  pairs.forEach(([key,a,b])=>{
+   const score=state.aiDiplomacy[key]??50;
+   const status=score<20?'Çok gergin':score<40?'Gergin':score<65?'Mesafeli':'İyi ilişkiler';
+   const row=document.createElement('div');row.className='rowitem';
+   const label=document.createElement('div');label.textContent=a+' ↔ '+b;
+   const value=document.createElement('b');value.textContent=status+' · '+score+'/100';
+   row.append(label,value);relationList.appendChild(row);
+  });
+  state.aiConflicts.forEach(c=>{const row=document.createElement('div');row.className='event';const ic=document.createElement('div');ic.className='event-icon';ic.textContent='⚔️';const p=document.createElement('p');p.textContent=c.a+' ile '+c.b+' arasında çatışma sürüyor.';row.append(ic,p);relationList.appendChild(row)});
+  if(!state.aiConflicts.length){const p=document.createElement('small');p.style.color='var(--muted)';p.textContent='Şu anda bot ülkeler arasında aktif savaş yok.';relationList.appendChild(p)}
+ }
  set('aiNorthRelation',state.aiRelations.north);set('aiEastRelation',state.aiRelations.east);set('aiNorthEco',fmt(state.aiNations.north.treasury)+' ₺');set('aiNorthArmy',fmt(state.aiNations.north.army));set('aiEastArmy',fmt(state.aiNations.east.army));set('aiSouthArmy',fmt(state.aiNations.south.army));
  set('aiLog', '');
  const log=$('aiLog');if(log){log.innerHTML='';(state.aiLog.length?state.aiLog:['Yapay zekâ devletleri yeni tur kararlarını bekliyor.']).slice(0,5).forEach(t=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">🤖</div><div><p></p><small>Otonom devlet simülasyonu</small></div>';d.querySelector('p').textContent=t;log.appendChild(d)})}
@@ -242,7 +260,34 @@ turnButton.addEventListener('click',()=>{
      state.aiLog.unshift(name+' ekonomik istikrarı korumak için bütçe fazlası oluşturdu.');
    }
  });
- state.aiLog=state.aiLog.slice(0,10);
+ const pairs=[['northEast','north','east'],['northSouth','north','south'],['eastSouth','east','south']];
+ pairs.forEach(([key,a,b])=>{
+  const left=ai[a],right=ai[b],powerGap=Math.abs(left.army-right.army)/Math.max(left.army,right.army,1);
+  let score=state.aiDiplomacy[key]??50;
+  score+=Math.round((Math.random()-.48)*10);
+  if(left.treasury>right.treasury*1.7||right.treasury>left.treasury*1.7)score-=1;
+  if(powerGap>.55)score-=1;
+  state.aiDiplomacy[key]=Math.max(0,Math.min(100,score));
+  const conflict=state.aiConflicts.find(c=>c.key===key);
+  if(conflict){
+   conflict.turns++;
+   const winner=left.army>right.army?a:b;
+   const loser=winner===a?b:a;
+   ai[winner].army=Math.max(250,ai[winner].army-45);
+   ai[loser].army=Math.max(250,ai[loser].army-110);
+   if(conflict.turns>=3||Math.abs(ai[a].army-ai[b].army)>Math.max(ai[a].army,ai[b].army)*.45){
+    state.aiConflicts=state.aiConflicts.filter(c=>c.key!==key);
+    state.aiDiplomacy[key]=Math.max(12,(state.aiDiplomacy[key]||20)-8);
+    state.aiLog.unshift(botNames[winner]+' ile '+botNames[loser]+' arasında ateşkes sağlandı.');
+   }
+  }else if(state.aiDiplomacy[key]<13&&Math.random()<.28){
+   state.aiConflicts.push({key,a,b,turns:0});
+   state.aiLog.unshift(botNames[a]+' ile '+botNames[b]+' arasında sınır çatışması başladı!');
+  }else if(state.aiDiplomacy[key]>72&&Math.random()<.18){
+   state.aiLog.unshift(botNames[a]+' ile '+botNames[b]+' ticaret ve diplomasi görüşmelerini güçlendirdi.');
+  }
+ });
+ state.aiLog=state.aiLog.slice(0,12);
  render();save();
 });
 render();
