@@ -164,7 +164,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
 <section class="view" id="view-character"><div class="section-head"><h2>Karakterim ve yaşam yolum</h2><span>VATANDAŞTAN DÜNYA LİDERLİĞİNE</span></div>
 <div class="notice">Karma ilerleme: karakterin sıradan vatandaş olarak başlar. Eğitim, meslek, ticaret, askerlik ve toplumsal katkıyla nüfuz kazanıp siyasete yükselebilirsin.</div>
 <div class="grid two"><div class="card"><div class="section-head"><h3>Karakter profili</h3><span id="characterStatus">VATANDAŞ</span></div><div class="sim-metric" id="characterDisplayName">Yeni Vatandaş</div><div class="sim-form"><input id="characterNameInput" maxlength="28" placeholder="Karakterinin adı"><button id="characterNameBtn">Adı kaydet</button></div><div class="sim-grid"><div><div class="sim-muted">Meslek / rol</div><div class="sim-metric" id="characterRole">Vatandaş</div></div><div><div class="sim-muted">Kişisel servet</div><div class="sim-metric" id="characterWallet">₺2.500</div></div><div><div class="sim-muted">Nüfuz</div><div class="sim-metric" id="characterInfluence">0</div></div></div><div class="rowitem"><div>Deneyim</div><b id="characterXP">0 XP</b></div><div class="rowitem"><div>İtibar</div><b id="characterReputation">Yeni</b></div><div class="sim-form"><button class="primary" id="characterWorkBtn">Mesleğimde çalış</button><button id="characterSpecialBtn">Mesleki faaliyet</button></div><div class="notice" id="characterWorkStatus">Mesleki faaliyetlerin burada görünecek.</div><div class="sim-form"><select id="careerChoice"><option>Vatandaş</option><option>Çiftçi</option><option>İşçi</option><option>Tüccar</option><option>Girişimci</option><option>Gazeteci</option><option>Asker</option><option>Siyasetçi</option><option>Devlet Başkanı</option></select><button class="primary" id="careerChangeBtn">Kariyer yolunu seç</button></div></div>
-<div class="card"><h3>Gelişim faaliyetleri</h3><p class="sim-muted">Eğitim ve toplumsal katkı deneyim, nüfuz ve itibar kazandırır.</p><div class="actions"><button id="characterStudyBtn">📚 Eğitim al · ₺500</button><button id="characterServiceBtn">🤝 Topluma katkı</button></div><div class="notice" id="careerNotice">Vatandaş olarak başladın. Bir meslek seçerek hikâyeni oluştur.</div><div class="rowitem"><div>Sonraki siyasi aşama</div><b id="nextCareer">Yerel temsilci · 20 nüfuz</b></div></div></div>
+<div class="card" style="margin-top:14px"><div class="section-head"><h3>Toplumsal bağlar ve mülkler</h3><span>ŞEHİRDEKİ YERİN</span></div><div class="rowitem"><div>İş / işletme</div><b id="characterWorkplace">Henüz bağlı değil</b></div><div class="rowitem"><div>Tarım arazisi</div><b id="characterFarm">Yok</b></div><div class="rowitem"><div>Siyasi parti</div><b id="characterParty">Bağımsız</b></div><div class="actions"><button id="characterJoinJobBtn">Açık işe gir</button><button id="characterFarmBtn">Tarla kur · ₺1.000</button><button id="characterPartyBtn">Parti kur · ₺1.500</button><button id="characterCampaignBtn">Halk kampanyası · ₺300</button></div><div class="notice" id="characterSocietyStatus">Şehir ekonomisine ve siyasetine katıl.</div></div><div class="card"><h3>Gelişim faaliyetleri</h3><p class="sim-muted">Eğitim ve toplumsal katkı deneyim, nüfuz ve itibar kazandırır.</p><div class="actions"><button id="characterStudyBtn">📚 Eğitim al · ₺500</button><button id="characterServiceBtn">🤝 Topluma katkı</button></div><div class="notice" id="careerNotice">Vatandaş olarak başladın. Bir meslek seçerek hikâyeni oluştur.</div><div class="rowitem"><div>Sonraki siyasi aşama</div><b id="nextCareer">Yerel temsilci · 20 nüfuz</b></div></div></div>
 <div class="card" style="margin-top:14px"><div class="section-head"><h3>Yaşam hedefleri</h3><span>UZUN VADELİ İLERLEME</span></div><div id="characterGoals"></div></div></section>
 <section class="view" id="view-chronicle"><div class="section-head"><h2>Alternatif Dünya ve tarihçe</h2><span>BU DÜNYANIN HİKÂYESİ</span></div>
 <div class="notice">Alternatif tarih evreni. Bu prototipte dünya kimliği ve tarih kroniği çalışır; tam prosedürel harita ve tarihsel başlangıç üretimi sonraki aşamadır.</div>
@@ -548,7 +548,7 @@ $('importFile').addEventListener('change',async e=>{
  const put=(id,value)=>{const e=$(id);if(e)e.textContent=value};
  function paint(){
   if(!state.world||typeof state.world!=='object')state.world=freshWorld();if(!state.character||typeof state.character!=='object'){state.character={name:'Yeni Vatandaş',role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,age:20,history:[]};c=state.character}else if(c!==state.character)c=state.character;
-  put('characterDisplayName',c.name||'Yeni Vatandaş');put('characterRole',c.role);put('characterWallet','₺'+fmt(c.wallet));put('characterInfluence',fmt(c.influence));put('characterXP',fmt(c.xp)+' XP');put('characterStatus',c.role.toLocaleUpperCase('tr'));put('characterReputation',c.reputation>=80?'Çok yüksek':c.reputation>=50?'Güvenilir':c.reputation>=20?'Tanınan':'Yeni');
+  put('characterDisplayName',c.name||'Yeni Vatandaş');put('characterWorkplace',c.business?.active?c.business.name:(c.employment?.businessName||'Henüz bağlı değil'));put('characterFarm',c.farm?.active?'Yeni Ufuk · '+(c.farm.level||1)+'. seviye':'Yok');put('characterParty',c.party||'Bağımsız');put('characterRole',c.role);put('characterWallet','₺'+fmt(c.wallet));put('characterInfluence',fmt(c.influence));put('characterXP',fmt(c.xp)+' XP');put('characterStatus',c.role.toLocaleUpperCase('tr'));put('characterReputation',c.reputation>=80?'Çok yüksek':c.reputation>=50?'Güvenilir':c.reputation>=20?'Tanınan':'Yeni');
   put('nextCareer',c.influence<20?'Yerel temsilci · 20 nüfuz':c.influence<50?'Milletvekili · 50 nüfuz':c.influence<80?'Bakan · 80 nüfuz':'Devlet başkanlığına aday olabilirsin');
   put('worldName',state.world.name);put('worldSeed',state.world.seed);put('worldEra',state.world.era);put('chronicleCount',state.world.chronicle.length);
   const lore=$('worldLore');if(lore)lore.textContent=state.world.lore;
@@ -578,8 +578,8 @@ $('importFile').addEventListener('change',async e=>{
  });
  if(specialBtn)specialBtn.addEventListener('click',()=>{
   if(c.role==='Girişimci'){
-   if(c.business&&c.business.active){const profit=180;c.wallet+=profit;c.business.days=(c.business.days||0)+1;put('characterWorkStatus','İşletmen bugün ₺'+fmt(profit)+' net kazanç sağladı.');event(c.name+' işletmesinden ₺'+fmt(profit)+' kazandı.','🏪','Ticaret')}
-   else {if(c.wallet<2000){toast('İşletme kurmak için ₺2.000 gerekiyor.');return}c.wallet-=2000;c.business={active:true,name:c.name+' İşletmesi',days:0};event(c.name+' ilk işletmesini kurdu.','🏭','Girişimcilik');put('characterWorkStatus',c.business.name+' kuruldu. Günlük işletme faaliyeti için bu düğmeye tekrar bas.')}
+   if(c.business&&c.business.active){const biz=state.life.businesses.find(b=>b.name===c.business.name);if(biz){const profit=Math.max(40,Math.round(biz.income*.18));c.wallet+=profit;biz.treasury=Math.max(0,(biz.treasury||0)-profit);c.business.days=(c.business.days||0)+1;put('characterWorkStatus','Şehirdeki '+biz.name+' işletmenden ₺'+fmt(profit)+' kâr payı aldın.')}else{c.business.active=false;toast('İşletme kaydı bulunamadı.');return}}
+   else {if(c.wallet<2000){toast('İşletme kurmak için ₺2.000 gerekiyor.');return}c.wallet-=2000;const name=c.name+' İşletmesi';const biz={name,type:'Oyuncu işletmesi',workers:1,stock:80,income:420,treasury:2000,vacancies:1,owner:c.name};state.life.businesses.push(biz);c.business={active:true,name,days:0};event(c.name+' şehir ekonomisinde '+name+' adlı işletmeyi kurdu.','🏭','Girişimcilik');put('characterWorkStatus',name+' şehir işletmeleri listesine eklendi.')}
   } else if(c.role==='Gazeteci'){
    if(c.wallet<50){toast('Haber yayımlamak için ₺50 gerekiyor.');return}c.wallet-=50;c.influence=Math.min(100,c.influence+2);c.reputation=Math.min(100,c.reputation+2);const headline=c.name+' tarafından yayımlanan haber: Yeni Ufuk’ta ekonomik ve toplumsal değişim tartışılıyor.';state.life.news.unshift(headline);state.life.news=state.life.news.slice(0,12);event(headline,'📰','Basın');put('characterWorkStatus','Haber yayımlandı · +2 nüfuz · +2 itibar');
   } else if(c.role==='Asker'){
@@ -589,13 +589,48 @@ $('importFile').addEventListener('change',async e=>{
   } else if(c.role==='Tüccar'){
    if(c.wallet<100){toast('Ticaret için ₺100 sermaye gerekiyor.');return}c.wallet-=100;c.wallet+=230;c.xp+=2;event(c.name+' ticaret anlaşmasından ₺130 kâr elde etti.','📦','Ticaret');put('characterWorkStatus','Ticaret tamamlandı · net +₺130');
   } else if(c.role==='Çiftçi'){
-   state.production+=100;c.wallet+=70;c.xp+=2;event(c.name+' yeni mahsul üretti. Şehir üretimi arttı.','🌾','Tarım');put('characterWorkStatus','Hasat yapıldı · üretim +100 · +₺70');
+   if(!c.farm?.active){toast('Önce toplumsal bağlar bölümünden tarla kurmalısın.');return}state.production+=100*c.farm.level;c.wallet+=70*c.farm.level;c.xp+=2;event(c.name+' tarlasından mahsul aldı. Şehir üretimi arttı.','🌾','Tarım');put('characterWorkStatus','Hasat yapıldı · üretim +'+(100*c.farm.level)+' · +₺'+(70*c.farm.level));
   } else if(c.role==='İşçi'){
-   state.production+=80;c.wallet+=60;c.xp+=2;event(c.name+' üretim vardiyasını tamamladı.','🏗️','Üretim');put('characterWorkStatus','Vardiya tamamlandı · üretim +80 · +₺60');
+   if(!c.employment){toast('Önce açık bir işe girerek fabrikaya veya işletmeye bağlan.');return}state.production+=80;c.wallet+=60;c.xp+=2;event(c.name+' '+c.employment.businessName+' işletmesindeki vardiyasını tamamladı.','🏗️','Üretim');put('characterWorkStatus','Vardiya tamamlandı · üretim +80 · +₺60');
   } else {c.xp+=2;c.influence=Math.min(100,c.influence+1);c.reputation=Math.min(100,c.reputation+1);event(c.name+' şehir gönüllülüğü çalışmasına katıldı.','🤝','Toplum');put('characterWorkStatus','Gönüllü çalışma tamamlandı · +1 nüfuz')}
   paint();save();toast('Mesleki faaliyet tamamlandı.');
  });
+ const joinBtn=$('characterJoinJobBtn'),farmBtn=$('characterFarmBtn'),partyBtn=$('characterPartyBtn'),campaignBtn=$('characterCampaignBtn');
+ if(joinBtn)joinBtn.addEventListener('click',()=>{
+  if(!['İşçi','Tüccar','Vatandaş','Çiftçi'].includes(c.role)){toast('Bu kariyer için şehirdeki özel meslek faaliyetini kullan.');return}
+  if(c.employment){toast('Zaten bir işletmede çalışıyorsun.');return}
+  const biz=state.life.businesses.find(b=>(b.vacancies||0)>0);
+  if(!biz){toast('Şu anda açık iş ilanı yok. İş merkezinden NPC ilanları dolduğunda tekrar dene.');return}
+  const salary=c.role==='Tüccar'?210:c.role==='Çiftçi'?180:160;
+  biz.vacancies=Math.max(0,(biz.vacancies||0)-1);biz.workers=(biz.workers||0)+1;
+  c.employment={businessName:biz.name,salary,job:c.role};event(c.name+' '+biz.name+' işletmesinde '+c.role+' olarak işe başladı.','💼','İstihdam');put('characterSocietyStatus',biz.name+' işletmesinde işe başladın. Günlük ücret ₺'+salary+'.');paint();save();toast('İş sözleşmesi yapıldı.');
+ });
+ if(farmBtn)farmBtn.addEventListener('click',()=>{
+  if(c.role!=='Çiftçi'){toast('Tarla kurmak için önce Çiftçi kariyerini seç.');return}
+  if(c.farm?.active){toast('Zaten bir tarlan var. Mesleki faaliyet ile hasat yapabilirsin.');return}
+  if(c.wallet<1000){toast('Tarla kurmak için ₺1.000 gerekiyor.');return}
+  c.wallet-=1000;c.farm={active:true,level:1};state.production+=120;event(c.name+' şehir dışında ilk tarım arazisini kurdu.','🌱','Tarım');put('characterSocietyStatus','Tarım arazin kuruldu. Hasat için mesleki faaliyet düğmesini kullan.');paint();save();toast('Tarla kuruldu.');
+ });
+ if(partyBtn)partyBtn.addEventListener('click',()=>{
+  if(!['Siyasetçi','Devlet Başkanı'].includes(c.role)){toast('Parti kurmak için Siyasetçi kariyerine geçmelisin.');return}
+  if(c.party){toast('Zaten '+c.party+' adlı partinin üyesisin.');return}
+  if(c.wallet<1500){toast('Parti kurmak için ₺1.500 gerekiyor.');return}
+  c.wallet-=1500;c.party=c.name+' Halk Partisi';state.politicalParties=Array.isArray(state.politicalParties)?state.politicalParties:[];state.politicalParties.push({name:c.party,founder:c.name,support:5,members:1});event(c.name+' '+c.party+' adlı siyasi partiyi kurdu.','🏛️','Siyaset');put('characterSocietyStatus',c.party+' kuruldu. Halk kampanyasıyla destek toplayabilirsin.');paint();save();toast('Siyasi parti kuruldu.');
+ });
+ if(campaignBtn)campaignBtn.addEventListener('click',()=>{
+  if(!c.party){toast('Önce Siyasetçi kariyeriyle bir parti kurmalısın.');return}
+  if(c.wallet<300){toast('Kampanya için ₺300 gerekiyor.');return}
+  c.wallet-=300;c.influence=Math.min(100,c.influence+4);c.reputation=Math.min(100,c.reputation+3);const party=(state.politicalParties||[]).find(p=>p.name===c.party);if(party)party.support=Math.min(100,(party.support||0)+3);state.happiness=Math.min(100,state.happiness+1);event(c.party+' halk kampanyası düzenledi. Destek arttı.','📣','Siyaset');put('characterSocietyStatus','Kampanya tamamlandı. Parti desteği ve kişisel nüfuzun arttı.');paint();save();toast('Halk kampanyası tamamlandı.');
+ });
  $('resetBtn')?.addEventListener('click',()=>{c=state.character={name:'Yeni Vatandaş',role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,age:20,history:[]};state.world=freshWorld();paint();save(true)});
+ const previousDaily=advanceLifeDay;
+ advanceLifeDay=function(showToast=true){
+  previousDaily(showToast);
+  const d=state.life.clock,date=d.day+'.'+d.month+'.'+d.year;
+  if(c.employment&&c.lastSalaryDate!==date){c.wallet+=c.employment.salary;c.lastSalaryDate=date;event(c.name+' '+c.employment.businessName+' işinden ₺'+c.employment.salary+' günlük ücret aldı.','💰','İstihdam')}
+  if(c.business?.active){const biz=state.life.businesses.find(b=>b.name===c.business.name);if(biz&&biz.treasury>0){const dividend=Math.min(45,Math.max(0,Math.floor(biz.treasury*.02)));if(dividend>0){biz.treasury-=dividend;c.wallet+=dividend;event(c.name+' işletmesinden ₺'+dividend+' günlük kâr payı aldı.','🏪','Ticaret')}}}
+  paint();save(true);
+ };
  save(true);paint();
 })();
 
