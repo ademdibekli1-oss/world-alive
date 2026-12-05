@@ -215,6 +215,7 @@ turnButton.addEventListener('click',()=>{
  else if(roll<.7){state.aiLog.unshift('Doğu Cumhuriyeti askerî tatbikat düzenledi; sınır hareketliliği arttı.')}
  else{state.aiLog.unshift('Güney Birliği komşularına ticaret anlaşması teklif etti.')}
  state.aiLog=state.aiLog.slice(0,10);
+ render();save();
 });
 render();
 
