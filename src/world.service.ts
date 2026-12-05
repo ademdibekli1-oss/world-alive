@@ -9,9 +9,9 @@ export class WorldService implements OnModuleInit, OnModuleDestroy {
   private pool?: Pool;
   private turn = 1;
   private nationsState: Nation[] = [
-    { id: 'north', name: 'Kuzey Federasyonu', leader: 'AI Council', treasury: 180000, population: 420000, army: 3800, happiness: 68, prestige: 52, createdAt: new Date().toISOString() },
-    { id: 'east', name: 'Doğu Cumhuriyeti', leader: 'AI Council', treasury: 120000, population: 310000, army: 2900, happiness: 64, prestige: 41, createdAt: new Date().toISOString() },
-    { id: 'south', name: 'Güney Birliği', leader: 'AI Council', treasury: 95000, population: 260000, army: 2400, happiness: 71, prestige: 36, createdAt: new Date().toISOString() },
+    { id: '00000000-0000-4000-8000-000000000001', name: 'Kuzey Federasyonu', leader: 'AI Council', treasury: 180000, population: 420000, army: 3800, happiness: 68, prestige: 52, createdAt: new Date().toISOString() },
+    { id: '00000000-0000-4000-8000-000000000002', name: 'Doğu Cumhuriyeti', leader: 'AI Council', treasury: 120000, population: 310000, army: 2900, happiness: 64, prestige: 41, createdAt: new Date().toISOString() },
+    { id: '00000000-0000-4000-8000-000000000003', name: 'Güney Birliği', leader: 'AI Council', treasury: 95000, population: 260000, army: 2400, happiness: 71, prestige: 36, createdAt: new Date().toISOString() },
   ];
 
   async onModuleInit() {
