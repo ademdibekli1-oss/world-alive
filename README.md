@@ -1,53 +1,82 @@
 # WORLD ALIVE
 
-**Dünya senin kararlarınla yaşıyor.** WORLD ALIVE; ülke yönetimi, şehirleşme, ekonomi, askerî yapılanma, diplomasi ve araştırma sistemleri üzerine geliştirilen özgün bir strateji oyunu projesidir.
+**Dünya senin kararlarınla yaşıyor.** WORLD ALIVE; ülke yönetimi, şehirleşme, ekonomi, askerî yapılanma, diplomasi ve yapay zekâ kontrollü devletler üzerine geliştirilen özgün bir strateji oyunu projesidir.
 
-## Hemen çalıştır
+## Hemen oyna — kurulum gerektirmez
 
-İlk oynanabilir prototip kurulum gerektirmez:
+1. Depodan `index.html` dosyasını indir.
+2. Bilgisayarında veya Android cihazında bir tarayıcıyla aç.
+3. Oyun doğrudan çalışır; ilerleme bu tarayıcının yerel depolamasına kaydedilir.
 
-1. Depodaki `index.html` dosyasını indir.
-2. Bilgisayarında veya Android cihazında Chrome, Edge ya da Firefox ile aç.
-3. Oyunu oynamaya başla. İlerlemen tarayıcının yerel depolamasına kaydedilir.
+GitHub Pages etkinleştirildiğinde web üzerinden de yayınlanabilir: `https://ademdibekli1-oss.github.io/world-alive/`.
 
-**Canlı önizleme:** GitHub Pages etkinleştirildiğinde `https://ademdibekli1-oss.github.io/world-alive/` adresinden oynanabilir.
+## Oynanabilir prototipte bulunan sistemler
 
-## Bu sürümde neler var?
-
-- Genel bakış paneli ve ülke göstergeleri
+- Yönetim paneli, hazine, nüfus, mutluluk, askerî güç ve itibar
 - Temsili dünya haritası ve bölge seçimi
-- Şehir geliştirme ve yeni yerleşim kurma
-- Tarım, sanayi ve ulaşım yatırımları
-- Askerî birlik, eğitim ve savunma altyapısı
-- Diplomatik görüşmeler ve ticaret anlaşmaları
-- Teknoloji araştırmaları
-- Tur sistemi, gelir-gider hesabı ve nüfus artışı
-- Tarayıcıda kayıt, yükleme ve yeni oyun
+- Şehir geliştirme, liman ve yeni yerleşim kurma
+- Tarım, sanayi, ulaşım ve kamu yatırımları
+- Birlik kurma, askerî eğitim, savunma ve seferberlik
+- Diplomatik ilişkiler, ticaret ortaklıkları ve savunma iş birliği
+- Tur bazlı savaş/ateşkes simülasyonu
+- Seçimler, halk desteği, vergi kararları ve sosyal reformlar
+- Ülke kurma ve prototipte AI ülkelerine katılma
+- Kurallara dayalı otonom AI devlet kararları ve dünya gündemi
+- Araştırma, teknoloji, gelir-gider ve nüfus simülasyonu
+- Tarayıcıda kayıt ve sıfırlama
 
-## Proje yol haritası
+> Bu özellikler tek oyunculu prototip simülasyonudur. AI devletleri harici bir yapay zekâ servisi kullanmaz; oyun içi kurallarla karar verir. Harita temsili/kurgusaldır.
 
-Bu depo şu anda **tek dosyalı, yerel oynanabilir ön prototipi** içerir. Bu sürüm çevrimiçi çok oyunculu değildir; kayıtlar cihazın tarayıcısında tutulur.
+## Sunucu altyapısı
 
-Planlanan geliştirme aşamaları:
+Depoda çok oyunculu sürüme geçiş için NestJS + Node.js API temeli ve PostgreSQL bağlantı taslağı bulunur:
 
-1. Oyun arayüzü, ekonomi ve şehir simülasyonunu modülerleştirmek.
-2. Gerçek dünya haritası, bölgeler, kaynaklar ve şehir verilerini eklemek.
-3. Node.js + NestJS sunucu API'si ve PostgreSQL veri tabanı kurmak.
-4. Hesaplar, ülke oluşturma/katılma, oyuncu kayıtları ve sunucu taraflı tur sistemi.
-5. İttifaklar, seçimler, ticaret, savaşlar ve gerçek çok oyunculu etkileşim.
-6. Dengeli NPC/AI devletleri, olay sistemi ve otomatik dünya simülasyonu.
+- `src/`: NestJS API, sağlık kontrolü ve dünya/ülke uç noktaları
+- `database/schema.sql`: PostgreSQL ülke tablosu şeması
+- `Dockerfile`: konteyner derlemesi
+- `railway.toml`: Railway dağıtım ayarları
+- `.env.example`: gerekli ortam değişkenleri
 
-## Teknik notlar
+### API uç noktaları
 
-- İlk prototip: HTML5, CSS ve saf JavaScript.
-- Harici kütüphane veya kurulum gerektirmez.
-- Kayıt anahtarı: tarayıcı localStorage alanındaki `worldAliveSave`.
-- Çok oyunculu sürümde oyun durumu istemciye güvenilerek tutulmayacak; sunucu doğrulaması esas alınacaktır.
+| Metot | Yol | İşlev |
+|---|---|---|
+| GET | `/api/health` | Servis ve veritabanı durumu |
+| GET | `/api/world/snapshot` | Tur ve dünya özeti |
+| GET | `/api/world/nations` | Ülkeleri listele |
+| GET | `/api/world/nations/:id` | Ülke ayrıntısı |
+| POST | `/api/world/nations` | Yeni ülke oluştur |
+| POST | `/api/world/turn` | Sunucu simülasyon turunu ilerlet |
 
-## Geliştirme
+### Yerel sunucu geliştirme
 
-Önce `index.html` dosyasını doğrudan açarak prototipi deneyebilirsin. Kod büyüdükçe arayüz, oyun kuralları, veri modelleri ve sunucu birbirinden ayrılacaktır.
+Node.js 20.19+ ve PostgreSQL gerekir. Ardından:
+
+```bash
+npm install
+cp .env.example .env
+# .env içindeki DATABASE_URL değerini kendi PostgreSQL bağlantınla değiştir
+npm run start:dev
+```
+
+API varsayılan olarak `http://localhost:3000/api` adresinde açılır. Veritabanı bağlantısı tanımlanmadığında sağlık kontrolü veritabanını `not-configured` olarak bildirir.
+
+## Gerçek çok oyunculu için sıradaki işler
+
+Bu depo henüz tamamlanmış çevrimiçi oyun değildir. Gerçek oyuncu hesapları ve aynı dünyada eşzamanlı oyun için sıradaki zorunlu geliştirmeler:
+
+1. Kullanıcı kaydı/girişi, parola hashleme, JWT ve yetkilendirme
+2. PostgreSQL üzerinden kalıcı oyuncu, ülke, şehir ve kaynak kayıtları
+3. Sunucu taraflı doğrulanan ekonomi ve tur motoru
+4. WebSocket ile canlı dünya olayları ve oyuncu bildirimleri
+5. İttifak, savaş, seçim, ticaret ve diplomasi işlemlerinin veritabanı işlemleriyle güvenli yürütülmesi
+6. Gerçek harita/coğrafi veri ve bölge sahipliği
+7. AI devletleri için zamanlanmış karar motoru, denge testleri ve denetim kayıtları
+
+## Mimari karar
+
+NestJS uygulaması modül/controller/service ayrımına göre hazırlanmıştır. PostgreSQL bağlantısı `DATABASE_URL` üzerinden yapılandırılır. Canlı çok oyunculuya geçerken oyun kurallarının tek doğruluk kaynağı sunucu olmalıdır. NestJS modüler yapı ve veritabanı entegrasyonu için resmi rehber: https://docs.nestjs.com/ .
 
 ---
 
-*WORLD ALIVE — Erken prototip. Özellikler geliştirme sürecinde değişebilir.*
+*WORLD ALIVE — geliştirilmekte olan erken erişim prototipi.*
