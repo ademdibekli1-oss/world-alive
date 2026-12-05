@@ -567,7 +567,7 @@ $('importFile').addEventListener('change',async e=>{
  if(workBtn)workBtn.addEventListener('click',()=>{
   const date=currentDate();if(c.lastWorkDate===date){toast('Bugünkü mesaini zaten tamamladın.');return}
   const jobs={'Vatandaş':80,'Çiftçi':180,'İşçi':160,'Tüccar':210,'Girişimci':0,'Gazeteci':130,'Asker':140,'Siyasetçi':60,'Devlet Başkanı':40};
-  const pay=jobs[c.role]??80;c.wallet+=pay;c.xp+=2;c.lastWorkDate=date;
+  const pay=c.employment?.salary??(jobs[c.role]??80);c.wallet+=pay;c.xp+=2;c.lastWorkDate=date;if(c.employment)c.lastSalaryDate=date;
   if(c.role==='Çiftçi')state.production+=35;
   if(c.role==='İşçi')state.production+=25;
   if(c.role==='Asker')state.army+=2;
