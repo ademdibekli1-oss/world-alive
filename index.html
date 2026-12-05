@@ -59,7 +59,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
     <div class="grid">
      <div class="card"><div class="section-head"><h2>Ülkenin Konumu</h2><span>STRATEJİK GÖRÜNÜM</span></div><div class="map"><div class="map-title">KURGUSAL DÜNYA · MERKEZ BÖLGE</div><div class="land a"></div><div class="land b"></div><div class="land c"></div><div class="pin p1">⌂</div><div class="pin p2">⌂</div><div class="pin p3">⚑</div><div class="map-legend"><span>🟡 Başkent</span><span>🟢 Yerleşim</span><span>⚑ Sınır karakolu</span></div></div></div>
      <div class="grid two">
-      <div class="card"><div class="section-head"><h2>Ekonomik Durum</h2><span>BU TUR</span></div><div class="rowitem"><div>Vergi geliri<small>Halktan toplanan</small></div><b style="color:var(--green)">+₺ 8.400</b></div><div class="rowitem"><div>Üretim<small>Sanayi ve tarım</small></div><b style="color:var(--green)">+₺ 5.200</b></div><div class="rowitem"><div>Kamu gideri<small>Hizmet ve maaşlar</small></div><b style="color:var(--red)">−₺ 6.100</b></div></div>
+      <div class="card"><div class="section-head"><h2>Ekonomik Durum</h2><span>AYLIK EKONOMİ</span></div><div class="rowitem"><div>Vergi geliri<small>Halktan toplanan</small></div><b style="color:var(--green)">+₺ 8.400</b></div><div class="rowitem"><div>Üretim<small>Sanayi ve tarım</small></div><b style="color:var(--green)">+₺ 5.200</b></div><div class="rowitem"><div>Kamu gideri<small>Hizmet ve maaşlar</small></div><b style="color:var(--red)">−₺ 6.100</b></div></div>
       <div class="card"><div class="section-head"><h2>Şehir Gelişimi</h2><span>2 YERLEŞİM</span></div><div class="rowitem"><div>Yeni Ufuk<small>Başkent · Seviye 2</small></div><span class="pill">Gelişiyor</span></div><div class="rowitem"><div>Güney Limanı<small>Ticaret · Seviye 1</small></div><span class="pill">Aktif</span></div><div class="progress"><i style="width:64%"></i></div><small style="color:var(--muted)">Başkent gelişim seviyesi %64</small></div>
      </div>
     </div>
@@ -80,10 +80,10 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
    <div class="card action-card"><div style="font-size:25px">🏗️</div><h3>Yeni Yerleşim</h3><p>Yeni bir yerleşim merkezi kur, nüfus ve üretim kapasitesi kazan.</p><div class="cost">Kurulum maliyeti ₺40.000</div><button data-action="newCity">Şehir Kur · ₺40.000</button></div>
   </div></section>
   <section class="view" id="view-economy"><div class="section-head"><h2>Ekonomi ve Üretim</h2><span>GELİRİNİ YÖNET</span></div><div class="grid panel-grid">
-   <div class="card action-card"><div style="font-size:25px">🌾</div><h3>Tarım Arazileri</h3><p>Gıda üretimini ve kırsal istihdamı artır.</p><div class="cost">Maliyet ₺12.000 · Tur başına +₺1.800</div><button data-action="farm">Tarım Yatırımı</button></div>
-   <div class="card action-card"><div style="font-size:25px">🏭</div><h3>Sanayi Tesisi</h3><p>Üretim kapasitesini ve vergi gelirlerini artır.</p><div class="cost">Maliyet ₺30.000 · Tur başına +₺4.000</div><button data-action="factory">Fabrika Kur</button></div>
+   <div class="card action-card"><div style="font-size:25px">🌾</div><h3>Tarım Arazileri</h3><p>Gıda üretimini ve kırsal istihdamı artır.</p><div class="cost">Maliyet ₺12.000 · Aylık üretim +₺1.800</div><button data-action="farm">Tarım Yatırımı</button></div>
+   <div class="card action-card"><div style="font-size:25px">🏭</div><h3>Sanayi Tesisi</h3><p>Üretim kapasitesini ve vergi gelirlerini artır.</p><div class="cost">Maliyet ₺30.000 · Aylık üretim +₺4.000</div><button data-action="factory">Fabrika Kur</button></div>
    <div class="card action-card"><div style="font-size:25px">🛣️</div><h3>Ulaşım Ağı</h3><p>Şehirler arası lojistik ve ticaret verimliliğini geliştir.</p><div class="cost">Maliyet ₺20.000 · Mutluluk +3</div><button data-action="roads">Yol İnşa Et</button></div>
-  </div><div class="card" style="margin-top:14px"><h2 style="font-size:16px">Ekonomi Özeti</h2><table class="table"><tr><th>Kalem</th><th>Tur başına</th><th>Durum</th></tr><tr><td>Vergi gelirleri</td><td>₺8.400</td><td style="color:var(--green)">Aktif</td></tr><tr><td>Üretim gelirleri</td><td id="productionIncome">₺5.200</td><td style="color:var(--green)">Aktif</td></tr><tr><td>Kamu giderleri</td><td>−₺6.100</td><td style="color:var(--gold)">Kontrollü</td></tr></table></div></section>
+  </div><div class="card" style="margin-top:14px"><h2 style="font-size:16px">Ekonomi Özeti</h2><table class="table"><tr><th>Kalem</th><th>Aylık</th><th>Durum</th></tr><tr><td>Vergi gelirleri</td><td>₺8.400</td><td style="color:var(--green)">Aktif</td></tr><tr><td>Üretim gelirleri</td><td id="productionIncome">₺5.200</td><td style="color:var(--green)">Aktif</td></tr><tr><td>Kamu giderleri</td><td>−₺6.100</td><td style="color:var(--gold)">Kontrollü</td></tr></table></div></section>
   <section class="view" id="view-military"><div class="section-head"><h2>Askerî Yönetim</h2><span>SAVUNMA VE GÜVENLİK</span></div><div class="grid panel-grid">
    <div class="card action-card"><div style="font-size:25px">🛡️</div><h3>Sınır Muhafızları</h3><p>Sınır güvenliğini ve savunma kapasitesini artır.</p><div class="cost">Maliyet ₺15.000 · +500 personel</div><button data-action="guards">Birlik Kur</button></div>
    <div class="card action-card"><div style="font-size:25px">🎯</div><h3>Profesyonel Eğitim</h3><p>Mevcut askerlerin disiplin ve etkinliğini yükselt.</p><div class="cost">Maliyet ₺10.000 · +5 güç</div><button data-action="armyTraining">Eğitimi Başlat</button></div>
@@ -103,18 +103,18 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
   <section class="view" id="view-government">
    <div class="section-head"><h2>Devlet ve İç Politika</h2><span>YÖNETİM SİSTEMİ</span></div>
    <div class="grid panel-grid">
-    <div class="card action-card"><div style="font-size:25px">🗳️</div><h3>Genel Seçim</h3><p>Seçim düzenle. Halk desteği, mutluluk ve itibar seçim sonucunu etkiler.</p><div class="cost" id="electionStatus">Görev süresi: 4 tur</div><button data-action="election">Seçimi Başlat</button></div>
+    <div class="card action-card"><div style="font-size:25px">🗳️</div><h3>Genel Seçim</h3><p>Seçim düzenle. Halk desteği, mutluluk ve itibar seçim sonucunu etkiler.</p><div class="cost" id="electionStatus">Görev süresi: 4 ay</div><button data-action="election">Seçimi Başlat</button></div>
     <div class="card action-card"><div style="font-size:25px">📜</div><h3>Sosyal Reform</h3><p>Eğitim ve sağlık bütçesini artırarak halk desteğini güçlendir.</p><div class="cost">Maliyet ₺14.000 · Mutluluk +4</div><button data-action="socialReform">Reformu Uygula</button></div>
     <div class="card action-card"><div style="font-size:25px">🏛️</div><h3>Kamu Yönetimi</h3><p>Kurumları modernize et; vergi toplama ve hizmet verimliliği yükselsin.</p><div class="cost">Maliyet ₺16.000 · Tur geliri +₺1.200</div><button data-action="bureaucracy">Kurumları Yenile</button></div>
    </div>
    <div class="grid two" style="margin-top:14px">
-    <div class="card"><h3>Ülke Anayasası</h3><div class="rowitem"><div>Yönetim biçimi<small>Seçimli cumhuriyet</small></div><span class="pill">Aktif</span></div><div class="rowitem"><div>Halk desteği<small>Son seçim ve memnuniyet</small></div><b id="supportValue">72%</b></div><div class="rowitem"><div>Seçim dönemi<small>Her dört turda bir</small></div><b id="electionValue">1 / 4</b></div></div>
+    <div class="card"><h3>Ülke Anayasası</h3><div class="rowitem"><div>Yönetim biçimi<small>Seçimli cumhuriyet</small></div><span class="pill">Aktif</span></div><div class="rowitem"><div>Halk desteği<small>Son seçim ve memnuniyet</small></div><b id="supportValue">72%</b></div><div class="rowitem"><div>Seçim dönemi<small>Her 4 ayda bir</small></div><b id="electionValue">1 / 4 ay</b></div></div>
     <div class="card"><h3>Politika Kararları</h3><div class="actions"><button data-action="lowerTax">Vergiyi Düşür</button><button data-action="raiseTax">Vergiyi Artır</button><button data-action="publicWorks">Kamu Projesi</button></div><p style="color:var(--muted);font-size:12px">Her kararın bütçe, üretim ve halk desteği üzerinde etkisi vardır.</p></div>
    </div>
   </section>
   <section class="view" id="view-conflicts">
    <div class="section-head"><h2>Uluslararası Krizler ve Savaş</h2><span>ASKERÎ STRATEJİ</span></div>
-   <div class="notice">Savaşlar bu sürümde tur tabanlı simülasyondur. Sonuç; asker sayısı, savunma, teknoloji ve rastlantısal savaş koşullarına göre hesaplanır.</div>
+   <div class="notice">Savaşlar gerçek oyun zamanında ilerler. Her oyun günü cephe durumu, askerî güç ve savunma koşullarına göre çatışma sonucu hesaplanır.</div>
    <div class="grid panel-grid">
     <div class="card action-card"><div style="font-size:25px">⚔️</div><h3>Kuzey Federasyonu</h3><p>Sınır anlaşmazlığı. Savaş ilanı diplomatik itibarını düşürür.</p><div class="cost">Rakip tahmini güç: 3.800</div><button data-action="warNorth">Savaş İlan Et</button></div>
     <div class="card action-card"><div style="font-size:25px">🕊️</div><h3>Ateşkes Görüşmesi</h3><p>Devam eden çatışmayı sona erdirmek için diplomatik girişim.</p><div class="cost">Maliyet ₺3.000</div><button data-action="peace">Ateşkes İste</button></div>
@@ -151,14 +151,14 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
   </section>
   <section class="view" id="view-ai">
    <div class="section-head"><h2>Yapay Zekâ Dünya Simülasyonu</h2><span>OTONOM DEVLETLER</span></div>
-   <div class="notice">Yapay zekâ devletleri; ekonomi, halk desteği, askerî güç ve diplomatik ilişkilere göre her tur karar üretir. Bu sürümde kurallar tabanlı oyun içi simülasyondur; harici bir yapay zekâ servisine bağlı değildir.</div>
+   <div class="notice">Yapay zekâ devletleri; ekonomi, halk desteği, askerî güç ve diplomatik ilişkilere göre her hafta karar üretir. Bu sürümde kurallar tabanlı oyun içi simülasyondur; harici bir yapay zekâ servisine bağlı değildir.</div>
    <div class="grid panel-grid">
     <div class="card"><h3>🇳🇴 Kuzey Federasyonu</h3><div class="rowitem"><div>Ekonomi</div><b id="aiNorthEco">Güçlü</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiNorthArmy">3.800</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiNorthRelation">Dostane</b></div></div>
     <div class="card"><h3>🏔️ Doğu Cumhuriyeti</h3><div class="rowitem"><div>Ekonomi</div><b>Gelişen</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiEastArmy">2.900</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiEastRelation">Tarafsız</b></div></div>
     <div class="card"><h3>🌊 Güney Birliği</h3><div class="rowitem"><div>Ekonomi</div><b>Dengeli</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiSouthArmy">2.400</b></div><div class="rowitem"><div>Diplomasi</div><b>Mesafeli</b></div></div>
    </div>
    <div class="card" style="margin-top:14px"><div class="section-head"><h3>Bot Ülkeler Arası Diplomasi</h3><span>İLİŞKİLER VE ÇATIŞMALAR</span></div><div class="notice">Bot devletler birbirlerinin askerî gücünü, ekonomik durumunu ve önceki kararlarını değerlendirir. İlişkiler zaman içinde değişir.</div><div id="aiDiplomacyList" class="feed"></div></div>
-   <div class="card" style="margin-top:14px"><div class="section-head"><h3>AI Karar Günlüğü</h3><span>SON TUR</span></div><div id="aiLog" class="feed"><div class="event"><div class="event-icon">🤖</div><div><p>Devletler gelişmeleri değerlendiriyor.</p><small>Simülasyon beklemede</small></div></div></div></div>
+   <div class="card" style="margin-top:14px"><div class="section-head"><h3>AI Karar Günlüğü</h3><span>SON GELİŞMELER</span></div><div id="aiLog" class="feed"><div class="event"><div class="event-icon">🤖</div><div><p>Devletler gelişmeleri değerlendiriyor.</p><small>Simülasyon beklemede</small></div></div></div></div>
    <div class="card" style="margin-top:14px"><h3>Otomasyon Politikası</h3><div class="actions"><button data-action="aiEconomy">Ekonomik İş Birliği</button><button data-action="aiDefence">Savunma Paktı</button><button data-action="aiTrade">Ticaret Ağı</button></div></div>
   </section>
  </div>
@@ -182,7 +182,7 @@ const lifeDefaults={clock:{day:1,month:1,year:2026,hour:7,minute:0},residents:[
 {id:7,name:'Fatma Aydın',job:'Çiftçi',work:'Kuzey Tarlaları',home:'Kırsal Bölge',wallet:12800,energy:91,mood:86,start:6,end:14,emoji:'👩‍🌾'},
 {id:8,name:'Emre Koç',job:'Esnaf',work:'Koç Tamir Atölyesi',home:'Liman Mahallesi',wallet:19800,energy:79,mood:77,start:9,end:18,emoji:'🧑‍🔧'}],
 businesses:[{name:'Bereket Market',type:'Market',workers:2,stock:76,income:520,treasury:18000},{name:'Tekno Fabrika',type:'Sanayi',workers:18,stock:64,income:1450,treasury:24500},{name:'Liman Lokantası',type:'Restoran',workers:4,stock:82,income:680,treasury:31000},{name:'Koç Tamir Atölyesi',type:'Atölye',workers:2,stock:91,income:390,treasury:22500}],news:['Şehirde yeni bir gün başladı.','İşletmeler sabah hazırlıklarını yapıyor.']};
-state.life=state.life||JSON.parse(JSON.stringify(lifeDefaults));
+state.warState=state.warState||{active:!!state.war&&!String(state.war).startsWith('Zafer:')&&!String(state.war).startsWith('Yenilgi:'),days:0};state.aiConflicts=(state.aiConflicts||[]).map(c=>({...c,days:c.days??((c.turns||0)*7)}));state.life=state.life||JSON.parse(JSON.stringify(lifeDefaults));
 state.life.clock=state.life.clock||JSON.parse(JSON.stringify(lifeDefaults.clock));state.life.clock.minute=Number.isFinite(state.life.clock.minute)?state.life.clock.minute:0;state.timeControl={paused:state.timeControl?.paused??false,speed:[1,2,4,8].includes(state.timeControl?.speed)?state.timeControl.speed:1,lastSavedAt:state.timeControl?.lastSavedAt||Date.now()};
 state.life.residents=Array.isArray(state.life.residents)?state.life.residents:JSON.parse(JSON.stringify(lifeDefaults.residents));
 const residentProfiles=[
@@ -205,7 +205,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('tr-TR').format(Math.round(n));
 function render(){
  $('money').textContent='₺ '+fmt(state.money);$('population').textContent=fmt(state.population);$('happiness').textContent=state.happiness+'%';$('happyBar').style.width=state.happiness+'%';$('army').textContent=fmt(state.army);$('prestige').textContent=state.prestige;const gc=state.life.clock;$('turnLabel').textContent=gc.day+'.'+gc.month+'.'+gc.year+' · '+String(gc.hour).padStart(2,'0')+':'+String(gc.minute||0).padStart(2,'0');$('productionIncome').textContent='₺ '+fmt(state.production);
- const feed=$('feed');feed.innerHTML='';(state.events.length?state.events:[{icon:'📰',text:'Yeni yönetim dönemi başladı. Halk senden güçlü bir ekonomi bekliyor.',tag:'İç politika'},{icon:'🤝',text:'Komşu devletler bölgesel ticaret görüşmelerine açık.',tag:'Diplomasi'}]).slice(0,5).forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">'+e.icon+'</div><div><p></p><small></small></div>';d.querySelector('p').textContent=e.text;d.querySelector('small').textContent='Tur '+(e.turn||state.turn)+' · '+e.tag;feed.appendChild(d)});
+ const feed=$('feed');feed.innerHTML='';(state.events.length?state.events:[{icon:'📰',text:'Yeni yönetim dönemi başladı. Halk senden güçlü bir ekonomi bekliyor.',tag:'İç politika'},{icon:'🤝',text:'Komşu devletler bölgesel ticaret görüşmelerine açık.',tag:'Diplomasi'}]).slice(0,5).forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">'+e.icon+'</div><div><p></p><small></small></div>';d.querySelector('p').textContent=e.text;d.querySelector('small').textContent=(e.date||('Ay '+(e.turn||state.turn)))+' · '+e.tag;feed.appendChild(d)});
 }
 const cityPlaces=[
  {name:'Yeni Ufuk Konutları',x:16,y:24,kind:'home',icon:'🏘️'},
@@ -226,7 +226,7 @@ function ensureResidentPosition(p,i){if(!p.position)p.position={x:12+(i%5)*17,y:
 function updateResidentMovement(){state.life.residents.forEach((p,i)=>{ensureResidentPosition(p,i);const target=targetForResident(p);if(!target)return;p.destination={x:target.x+(p.id%3-1)*2,y:target.y+(p.id%4-1.5)*2};const dx=p.destination.x-p.position.x,dy=p.destination.y-p.position.y,dist=Math.hypot(dx,dy),step=.42;if(dist>.8){p.position.x+=dx/dist*Math.min(step,dist);p.position.y+=dy/dist*Math.min(step,dist)}else{p.position.x=p.destination.x;p.position.y=p.destination.y}})}
 function renderCityMap(){const map=$('cityMap');if(!map)return;map.innerHTML='';cityPlaces.forEach(place=>{const el=document.createElement('div');el.className='map-place';el.style.left=place.x+'%';el.style.top=place.y+'%';el.textContent=place.icon+' '+place.name;map.append(el)});state.life.residents.forEach((p,i)=>{ensureResidentPosition(p,i);const el=document.createElement('div');el.className='map-resident';el.style.left=p.position.x+'%';el.style.top=p.position.y+'%';el.title=p.name+' · '+residentStatus(p).status;const face=document.createElement('span');face.textContent=p.emoji||'👤';const label=document.createElement('small');label.textContent=p.name.split(' ')[0];el.append(face,label);map.append(el)});$('mapResidentCount').textContent=state.life.residents.length+' sakin haritada';}
 function residentStatus(p){const hour=state.life.clock.hour;if(hour>=p.start&&hour<p.end)return {where:p.work,status:'Çalışıyor'};if(hour>=22||hour<6)return {where:p.home,status:'Uyuyor'};if(hour>=p.end&&hour<Math.min(22,p.end+2))return {where:'Çarşı ve market',status:'Alışverişte'};if(hour>=6&&hour<p.start)return {where:'Ev / işe gidiş',status:'Hazırlanıyor'};return {where:p.home,status:'Dinleniyor'}}
-function renderLife(){const c=state.life.clock;$('lifeClock').textContent=String(c.hour).padStart(2,'0')+':00';$('lifeDate').textContent=c.day+' / '+c.month+' / '+c.year;$('lifePopulation').textContent=fmt(state.life.residents.length);$('lifeWorkers').textContent=fmt(state.life.residents.length);
+function renderLife(){const c=state.life.clock;$('lifeClock').textContent=String(c.hour).padStart(2,'0')+':00';$('lifeDate').textContent=c.day+' / '+c.month+' / '+c.year;$('lifePopulation').textContent=fmt(state.life.residents.length);$('lifeWorkers').textContent=fmt(state.life.residents.filter(p=>p.workStatus!=='İşsiz').length);
 const residents=$('lifeResidents');residents.innerHTML='';state.life.residents.forEach(p=>{const s=residentStatus(p),row=document.createElement('div');row.className='rowitem';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),place=document.createElement('small');name.textContent=p.emoji+' '+p.name;meta.textContent=p.job+' · '+p.work;place.textContent=(p.family||'Tek yaşayan')+' · '+(p.housing||'Konut bilgisi yok')+' · Cüzdan ₺'+fmt(p.wallet);left.append(name,meta,place);const badge=document.createElement('span');badge.className='pill';badge.textContent=s.status;row.append(left,badge);residents.appendChild(row)});
 const jobMarket=$('lifeJobMarket');if(jobMarket){jobMarket.innerHTML='';const employed=state.life.residents.filter(p=>p.workStatus!=='İşsiz').length;const unemployed=state.life.residents.length-employed;$('jobMarketSummary').textContent=employed+' çalışan · '+unemployed+' işsiz';const summary=document.createElement('div');summary.className='notice';summary.textContent='İşsizlik oranı: %'+(state.life.residents.length?Math.round(unemployed/state.life.residents.length*100):0)+'. İşletmelerin açık pozisyonları uygun adaylarla doldurulabilir.';jobMarket.append(summary);state.life.businesses.forEach((b,i)=>{const row=document.createElement('div');row.className='rowitem';const info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=b.name;meta.textContent=b.type+' · '+(b.vacancies||0)+' açık pozisyon · '+b.workers+' çalışan';info.append(title,meta);row.append(info);if((b.vacancies||0)>0&&unemployed>0){const btn=document.createElement('button');btn.textContent='İşe al';btn.addEventListener('click',()=>hireResident(i));row.append(btn)}jobMarket.append(row)})}
 const households=$('lifeHouseholds');if(households){households.innerHTML='';const groups={};state.life.residents.forEach(p=>{const key=p.family||'Tek yaşayan';(groups[key]||(groups[key]=[])).push(p)});Object.entries(groups).forEach(([family,members])=>{const row=document.createElement('div');row.className='rowitem';const label=document.createElement('div'),title=document.createElement('b'),detail=document.createElement('small');title.textContent=family;detail.textContent=members.length+' kişi · '+members.map(p=>p.name+' ('+(p.familyRole||'üye')+')').join(', ')+' · '+[...new Set(members.map(p=>p.housing||'Konut bilgisi yok'))].join(', ');label.append(title,detail);row.append(label);households.append(row)})}const economy=$('lifeEconomy');if(economy){economy.innerHTML='';const total=state.life.businesses.reduce((sum,b)=>sum+(b.treasury||0),0);const row=document.createElement('div');row.className='rowitem';row.innerHTML='<div>Toplam işletme kasası<small>Şehirdeki özel işletmeler</small></div>';const value=document.createElement('b');value.textContent='₺'+fmt(total);row.append(value);economy.append(row);const tax=document.createElement('div');tax.className='rowitem';tax.innerHTML='<div>Devlet vergi geliri<small>Günlük işletme vergisi</small></div>';const taxValue=document.createElement('b');taxValue.textContent='Aktif';tax.append(taxValue);economy.append(tax)}
@@ -238,12 +238,12 @@ function advanceLifeDay(showToast=true){const c=state.life.clock;c.day++;if(c.da
 state.life.residents.forEach(p=>{if(c.hour===0){p.energy=Math.min(100,p.energy+18);p.mood=Math.max(25,Math.min(100,p.mood+(p.energy<35?-3:1)));if(p.workStatus!=='İşsiz')p.wallet+=(p.salary||180);else{state.money=Math.max(0,state.money-35);p.mood=Math.max(10,p.mood-1)}const rent=(p.rent||0);if(rent&&p.housing==='Kiracı')p.wallet=Math.max(0,p.wallet-rent)}else p.energy=Math.max(15,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});
 state.life.businesses.forEach(b=>{const turnover=Math.round(b.income*(b.stock>15?1:.35));const payroll=b.workers*55;const businessTax=Math.round(turnover*.08);b.treasury=Math.max(0,(b.treasury||0)+turnover-payroll-businessTax);revenue+=turnover;wages+=payroll;tax+=businessTax;b.stock=Math.max(0,Math.min(100,b.stock-3));if(b.stock<25){b.stock=Math.min(100,b.stock+18);state.life.news.unshift(b.name+' stoklarını yenilemek için tedarik siparişi verdi.')}});
 let monthlyNet=0;if(c.day===1){monthlyNet=8400+state.production-6100;state.money+=monthlyNet;state.population=Math.round(state.population*1.003);state.happiness=Math.max(0,Math.min(100,state.happiness+(state.happiness<50?1:0)));}state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.'+(monthlyNet?' Aylık devlet bütçesi: ₺'+fmt(monthlyNet)+'.':''));state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save(true)}
-function advanceGameMinutes(minutes){const c=state.life.clock;for(let i=0;i<minutes;i++){updateResidentMovement();c.minute=(c.minute||0)+1;if(c.minute>=60){c.minute=0;c.hour++;state.life.residents.forEach(p=>{p.energy=Math.max(10,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});if(c.hour>=24){c.hour=0;advanceLifeDay(false);if(c.day%7===0)processWorldPolitics();if(c.day===1){state.turn++;event('Yeni yönetim ayı başladı. Ekonomi ve yönetim raporları güncellendi.','📅','Dünya zamanı')}}}}renderLife();render();save(true)}
+function advanceGameMinutes(minutes){const c=state.life.clock;for(let i=0;i<minutes;i++){updateResidentMovement();c.minute=(c.minute||0)+1;if(c.minute>=60){c.minute=0;c.hour++;state.life.residents.forEach(p=>{p.energy=Math.max(10,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});if(c.hour>=24){c.hour=0;advanceLifeDay(false);processWarDay();if(c.day%7===0)processWorldPolitics();if(c.day===1){state.turn++;event('Yeni yönetim ayı başladı. Ekonomi ve yönetim raporları güncellendi.','📅','Dünya zamanı')}}}}renderLife();render();save(true)}
 function advanceLifeHours(hours){advanceGameMinutes(hours*60)}
 $('lifeHour').addEventListener('click',()=>{advanceGameMinutes(60);toast('Oyun zamanı bir saat ilerletildi.')});$('lifeDay').addEventListener('click',()=>{advanceGameMinutes(1440);toast('Bir günlük simülasyon tamamlandı.')});$('lifeWeek').addEventListener('click',()=>{advanceGameMinutes(10080);toast('Yedi günlük simülasyon tamamlandı.')});
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function save(silent=false){try{state.timeControl.lastSavedAt=Date.now();localStorage.setItem('worldAliveSave',JSON.stringify(state));if(!silent)toast('Oyun bu tarayıcıda kaydedildi.')}catch(error){if(!silent)toast('Tarayıcı kalıcı kayda izin vermedi. Yedek indirmeni öneririm.');console.warn('Kayıt alanı kullanılamıyor:',error)}}
-function event(text,icon='📌',tag='Yönetim'){state.events.unshift({text,icon,tag,turn:state.turn});state.events=state.events.slice(0,12)}
+function event(text,icon='📌',tag='Yönetim'){const c=state.life.clock;state.events.unshift({text,icon,tag,turn:state.turn,date:c.day+'.'+c.month+'.'+c.year});state.events=state.events.slice(0,12)}
 function spend(cost){if(state.money<cost){toast('Yetersiz hazine!');return false}state.money-=cost;return true}
 const actions={
  infrastructure(){if(!spend(18000))return;state.happiness=Math.min(100,state.happiness+3);state.production+=700;event('Altyapı yatırımı tamamlandı. Şehir verimliliği arttı.','🛣️','Ekonomi')},
@@ -282,7 +282,7 @@ render=function(){
  baseRender();
  const set=(id,val)=>{const el=$(id);if(el)el.textContent=val};
  set('nationDisplay',state.nationName);set('membershipDisplay',state.membership);set('nationPrestige',state.prestige);
- set('supportValue',state.happiness+'%');set('electionValue',((state.turn-1)%4+1)+' / 4');
+ set('supportValue',state.happiness+'%');set('electionValue',((state.turn-1)%4+1)+' / 4 ay');
  set('warStatus',state.war?state.war:'Şu anda aktif savaş bulunmuyor.');
  const relationList=$('aiDiplomacyList');
  if(relationList){
@@ -301,17 +301,17 @@ render=function(){
  }
  set('aiNorthRelation',state.aiRelations.north);set('aiEastRelation',state.aiRelations.east);set('aiNorthEco',fmt(state.aiNations.north.treasury)+' ₺');set('aiNorthArmy',fmt(state.aiNations.north.army));set('aiEastArmy',fmt(state.aiNations.east.army));set('aiSouthArmy',fmt(state.aiNations.south.army));
  set('aiLog', '');
- const log=$('aiLog');if(log){log.innerHTML='';(state.aiLog.length?state.aiLog:['Yapay zekâ devletleri yeni tur kararlarını bekliyor.']).slice(0,5).forEach(t=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">🤖</div><div><p></p><small>Otonom devlet simülasyonu</small></div>';d.querySelector('p').textContent=t;log.appendChild(d)})}
+ const log=$('aiLog');if(log){log.innerHTML='';(state.aiLog.length?state.aiLog:['Yapay zekâ devletleri haftalık değerlendirmelerini sürdürüyor.']).slice(0,5).forEach(t=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">🤖</div><div><p></p><small>Otonom devlet simülasyonu</small></div>';d.querySelector('p').textContent=t;log.appendChild(d)})}
 };
 
-actions.election=()=>{if(state.turn-state.electionTurn<3){toast('Yeni seçim için en az 4 tur beklemelisin.');return}state.electionTurn=state.turn;const support=Math.max(0,Math.min(100,state.happiness+Math.floor(Math.random()*17)-8));if(support>=50){state.prestige+=3;state.happiness=Math.min(100,state.happiness+2);event('Seçimi kazandın. Halk desteği: %'+support,'🗳️','Devlet')}else{state.prestige=Math.max(0,state.prestige-4);state.happiness=Math.max(0,state.happiness-3);event('Seçim sonucu hükümet desteği zayıfladı. Halk desteği: %'+support,'🗳️','Devlet')}};
+actions.election=()=>{if(state.turn-state.electionTurn<3){toast('Yeni seçim için en az 4 ay beklemelisin.');return}state.electionTurn=state.turn;const support=Math.max(0,Math.min(100,state.happiness+Math.floor(Math.random()*17)-8));if(support>=50){state.prestige+=3;state.happiness=Math.min(100,state.happiness+2);event('Seçimi kazandın. Halk desteği: %'+support,'🗳️','Devlet')}else{state.prestige=Math.max(0,state.prestige-4);state.happiness=Math.max(0,state.happiness-3);event('Seçim sonucu hükümet desteği zayıfladı. Halk desteği: %'+support,'🗳️','Devlet')}};
 actions.socialReform=()=>{if(!spend(14000))return;state.happiness=Math.min(100,state.happiness+4);state.population+=1200;event('Sosyal reform paketi yürürlüğe girdi.','📜','Devlet')};
 actions.bureaucracy=()=>{if(!spend(16000))return;state.production+=1200;state.prestige+=1;event('Kamu kurumları modernize edildi.','🏛️','Devlet')};
 actions.lowerTax=()=>{state.money-=2500;state.happiness=Math.min(100,state.happiness+5);state.laws.tax=Math.max(0,state.laws.tax-1);event('Vergi oranı düşürüldü; halk desteği yükseldi.','📉','Devlet')};
 actions.raiseTax=()=>{state.money+=6500;state.happiness=Math.max(0,state.happiness-5);state.laws.tax++;event('Vergi oranı artırıldı; hazine güçlendi, memnuniyet azaldı.','💰','Devlet')};
 actions.publicWorks=()=>{if(!spend(10000))return;state.happiness=Math.min(100,state.happiness+2);state.production+=600;event('Kamu yatırım programı tamamlandı.','🏗️','Devlet')};
-actions.warNorth=()=>{if(state.war){toast('Zaten aktif bir savaş var.');return}if(state.army<1000){toast('Savaş için yeterli asker bulunmuyor.');return}state.war='Kuzey Federasyonu ile savaş devam ediyor.';state.prestige=Math.max(0,state.prestige-3);state.aiRelations.north='Düşman';event('Kuzey Federasyonu ile savaş başladı. Sonuçlar tur sonunda hesaplanacak.','⚔️','Savaş')};
-actions.peace=()=>{if(!state.war){toast('Aktif savaş bulunmuyor.');return}if(!spend(3000))return;state.war=null;state.aiRelations.north='Gergin';state.prestige+=1;event('Ateşkes imzalandı. Çatışmalar durdu.','🕊️','Diplomasi')};
+actions.warNorth=()=>{if(state.war){toast('Zaten aktif bir savaş var.');return}if(state.army<1000){toast('Savaş için yeterli asker bulunmuyor.');return}state.war='Kuzey Federasyonu ile savaş devam ediyor.';state.warState={active:true,days:0};state.prestige=Math.max(0,state.prestige-3);state.aiRelations.north='Düşman';event('Kuzey Federasyonu ile savaş başladı. Çatışmalar her oyun günü değerlendirilir.','⚔️','Savaş')};
+actions.peace=()=>{if(!state.war){toast('Aktif savaş bulunmuyor.');return}if(!spend(3000))return;state.war=null;state.warState={active:false,days:state.warState?.days||0};state.aiRelations.north='Gergin';state.prestige+=1;event('Ateşkes imzalandı. Çatışmalar durdu.','🕊️','Diplomasi')};
 actions.mobilize=()=>{if(!spend(12000))return;state.army+=700;state.happiness=Math.max(0,state.happiness-1);event('Seferberlik ilan edildi; 700 asker göreve çağrıldı.','🛡️','Askerî')};
 actions.createNation=()=>{const name=$('nationName').value.trim();if(name.length<3){toast('Ülke adı en az 3 karakter olmalı.');return}state.nationName=name;state.membership='Kurucu lider';event(name+' adlı yeni devlet kuruldu.','🏳️','Ülke');$('nationName').value='';toast('Yeni ülken kuruldu.')};
 actions.joinNorth=()=>{state.membership='Kuzey Federasyonu üyesi';state.aiRelations.north='Müttefik';state.prestige+=1;event('Kuzey Federasyonu topluluğuna katıldın.','🤝','Ülke')};
@@ -319,8 +319,22 @@ actions.joinEast=()=>{state.membership='Doğu Cumhuriyeti üyesi';state.aiRelati
 actions.aiEconomy=()=>{state.aiRelations.north='Ekonomik ortak';state.production+=900;state.aiLog.unshift('Kuzey Federasyonu karşılıklı ekonomik iş birliği önerisini kabul etti.');event('Kuzey Federasyonu ile ekonomik iş birliği kuruldu.','🤖','Yapay zekâ')};
 actions.aiDefence=()=>{if(!spend(9000))return;state.defence+=8;state.aiRelations.east='Savunma ortağı';state.aiLog.unshift('Doğu Cumhuriyeti savunma iş birliği protokolünü onayladı.');event('Bölgesel savunma protokolü imzalandı.','🛡️','Diplomasi')};
 actions.aiTrade=()=>{state.production+=1400;state.prestige+=1;state.aiRelations.north='Ticaret ortağı';state.aiLog.unshift('AI ülkeleri arasında yeni ticaret koridoru açıldı.');event('Bölgesel ticaret ağı genişletildi.','🌐','Ekonomi')};
+function processWarDay(){
+ if(!state.war||state.warState?.active===false)return;
+ state.warState=state.warState||{active:true,days:0};state.warState.days=(state.warState.days||0)+1;
+ const enemy=state.aiNations.north.army;
+ const ownPower=state.army+state.defence*100;
+ const enemyPower=enemy+Math.round(state.aiNations.north.population*.002);
+ const ownLoss=Math.max(20,Math.round(state.army*(ownPower>=enemyPower?.012:.035)));
+ const enemyLoss=Math.max(25,Math.round(enemy*(ownPower>=enemyPower?.025:.012)));
+ state.army=Math.max(0,state.army-ownLoss);state.aiNations.north.army=Math.max(250,enemy-enemyLoss);
+ if(ownPower>=enemyPower){state.prestige=Math.min(100,state.prestige+0.15);state.war='Cephede ilerleme sağlanıyor · '+state.warState.days+'. gün';}
+ else{state.happiness=Math.max(0,state.happiness-.15);state.war='Çatışmalar sürüyor · '+state.warState.days+'. gün';}
+ if(state.warState.days%5===0)event('Cephe raporu: '+state.warState.days+'. gün. Kendi kaybın '+fmt(ownLoss)+', karşı taraf kaybı '+fmt(enemyLoss)+' asker.','⚔️','Savaş');
+ if(state.army<=0){state.war='Yenilgi: Ordunun savaş gücü tükendi.';state.warState.active=false;state.aiRelations.north='Üstün taraf';event('Ordunun savaş gücü tükendi; yenilgi ve ateşkes süreci başladı.','🛑','Savaş');}
+ else if(state.aiNations.north.army<=300){state.war='Zafer: Kuzey Federasyonu ateşkes istedi.';state.warState.active=false;state.aiRelations.north='Yenilmiş';state.money+=Math.round(enemy*1.5);state.prestige+=5;event('Kuzey Federasyonu ateşkes istedi. Savaş sona erdi.','🏆','Savaş');}
+}
 function processWorldPolitics(){
- if(state.war){const strength=state.army+state.defence*100;const enemy=state.aiNations.north.army;const win=strength+Math.floor(Math.random()*1800)>enemy+Math.floor(Math.random()*1400);if(win){state.money+=Math.round(enemy*4);state.prestige+=5;state.war='Zafer: Kuzey Federasyonu geri çekildi. Ateşkes fırsatı doğdu.';state.aiRelations.north='Yenilmiş';state.aiNations.north.army=Math.max(250,state.aiNations.north.army- Math.round(enemy*.18));event('Savaşta üstünlük sağlandı; düşman ordusu zayıfladı.','🏆','Savaş')}else{state.army=Math.max(0,state.army-450);state.happiness=Math.max(0,state.happiness-4);state.aiNations.north.army=Math.max(250,state.aiNations.north.army-90);state.war='Çatışma sürüyor; birlik kaybı yaşandı.';event('Savaşta kayıp verildi. Kuzey Federasyonu da birlik kaybetti.','⚠️','Savaş')}}
  const ai=state.aiNations;
  const botNames={north:'Kuzey Federasyonu',east:'Doğu Cumhuriyeti',south:'Güney Birliği'};
  Object.entries(ai).forEach(([key,n])=>{
@@ -361,18 +375,18 @@ function processWorldPolitics(){
   state.aiDiplomacy[key]=Math.max(0,Math.min(100,score));
   const conflict=state.aiConflicts.find(c=>c.key===key);
   if(conflict){
-   conflict.turns++;
+   conflict.days=(conflict.days||((conflict.turns||0)*7))+7;delete conflict.turns;
    const winner=left.army>right.army?a:b;
    const loser=winner===a?b:a;
    ai[winner].army=Math.max(250,ai[winner].army-45);
    ai[loser].army=Math.max(250,ai[loser].army-110);
-   if(conflict.turns>=3||Math.abs(ai[a].army-ai[b].army)>Math.max(ai[a].army,ai[b].army)*.45){
+   if(conflict.days>=21||Math.abs(ai[a].army-ai[b].army)>Math.max(ai[a].army,ai[b].army)*.45){
     state.aiConflicts=state.aiConflicts.filter(c=>c.key!==key);
     state.aiDiplomacy[key]=Math.max(12,(state.aiDiplomacy[key]||20)-8);
     state.aiLog.unshift(botNames[winner]+' ile '+botNames[loser]+' arasında ateşkes sağlandı.');
    }
   }else if(state.aiDiplomacy[key]<13&&Math.random()<.28){
-   state.aiConflicts.push({key,a,b,turns:0});
+   state.aiConflicts.push({key,a,b,days:0});
    state.aiLog.unshift(botNames[a]+' ile '+botNames[b]+' arasında sınır çatışması başladı!');
   }else if(state.aiDiplomacy[key]>72&&Math.random()<.18){
    state.aiLog.unshift(botNames[a]+' ile '+botNames[b]+' ticaret ve diplomasi görüşmelerini güçlendirdi.');
