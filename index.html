@@ -669,7 +669,7 @@ function investWorldRegion(id,action){
 }
 function processRegionalEconomy(){
  let output=0,cash=0;
- state.worldRegions.filter(r=>r.owner==='player').forEach(r=>{const yieldValue=Math.round(r.output*r.level*(r.roads?1.15:1));output+=yieldValue;cash+=Math.round(yieldValue*.35);r.treasury=(r.treasury||0)+cash});
+ state.worldRegions.filter(r=>r.owner==='player').forEach(r=>{const yieldValue=Math.round(r.output*r.level*(r.roads?1.15:1));const regionalCash=Math.round(yieldValue*.35);output+=yieldValue;cash+=regionalCash;r.treasury=(r.treasury||0)+regionalCash});
  state.production+=output;state.money+=cash;
  if(output||cash)event('Bölgesel ekonomi: +'+fmt(output)+' üretim, +₺'+fmt(cash)+' hazine geliri.','📦','Bölgesel ekonomi');
 }
