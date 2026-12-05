@@ -516,6 +516,17 @@ select option{background:#111d30;color:var(--text)}
 <path class="coast-glow" d="M72 190 L126 112 235 86 330 112 390 170 368 240 410 298 370 390 300 450 204 432 143 370 86 300Z M435 100 L530 60 642 84 708 150 682 222 728 280 682 370 590 420 506 376 450 300 408 220Z M745 350 L820 318 918 354 948 435 900 520 814 550 744 488 710 414Z"/>
 </svg><div class="map-region region-central"></div><div class="map-region region-east"></div><div class="map-region region-south"></div><div class="map-route route-one"></div><div class="map-route route-two"></div><button class="map-node capital-node" data-region="Merkez Bölge"><span>⌂</span><b>Yeni Ufuk</b></button><button class="map-node east-node" data-region="Doğu Yaylası"><span>⌂</span><b>Doğu Yaylası</b></button><button class="map-node port-node" data-region="Güney Limanı"><span>⚓</span><b>Güney Limanı</b></button><button class="map-node north-node" data-region="Kuzey Federasyonu"><span>🏳</span><b>Kuzey Federasyonu</b></button><button class="map-node east-ai-node" data-region="Doğu Cumhuriyeti"><span>🏳</span><b>Doğu Cumhuriyeti</b></button><button class="map-node south-node" data-region="Güney Birliği"><span>🏳</span><b>Güney Birliği</b></button></div><div class="map-overlay-label">WORLD ALIVE <span>· KURGUSAL HARİTA</span></div><div class="map-legend"><span>🟡 Başkent</span><span>🟢 Yerleşim</span><span>⚓ Liman</span><span>🔵 AI devletleri</span><span>— Sınırlar</span></div></div><div class="map-footnote">İşaretlere dokunarak bölge bilgilerini görüntüle. Katmanlar mevcut oyun verilerini görsel olarak sunar.</div><div id="regionInfo" class="notice region-info" style="margin:12px 0 0">Bir bölge veya ülke seç.</div><div class="region-economy"><div class="section-head"><h3>Bölge yönetimi</h3><span>YATIRIM · KAYNAK · ULAŞIM</span></div><div id="worldRegionList" class="region-grid"></div></div></div></section>
   <section class="view" id="view-city"><div class="section-head"><h2>Şehir Yönetimi</h2><span>YERLEŞİMLERİNİ BÜYÜT</span></div><div class="grid panel-grid">
+   <div class="card city3d-card">
+    <div class="section-head"><h3>Yeni Ufuk · 3D Şehir</h3><span>ETKİLEŞİMLİ ŞEHİR SİMÜLASYONU</span></div>
+    <div class="city3d-stage" id="city3DStage">
+     <div class="city3d-hud"><b>WORLD ALIVE / 3D</b><small>Şehri sürükleyerek döndür · tekerlekle yakınlaş · binalara dokun</small></div>
+     <div class="city3d-toolbar"><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
+     <canvas id="city3DCanvas" aria-label="Etkileşimli üç boyutlu Yeni Ufuk şehri"></canvas>
+    </div>
+    <div class="city3d-caption"><span>🖱️ Sürükle: kamera · Kaydır: zoom · Dokun: bina seç</span><span id="city3DStatus">3D şehir hazırlanıyor…</span></div>
+    <div class="notice city3d-info" id="city3DInfo">Şehirdeki bir binaya dokunarak bilgi al.</div>
+   
+
    <div class="card action-card"><div style="font-size:25px">🏛️</div><h3>Yeni Ufuk</h3><p>Ülkenin başkenti. Yönetim, eğitim ve ticaret merkezi.</p><div class="cost">Nüfus 148.500 · Seviye 2</div><button data-action="upgradeCity">Şehri Geliştir · ₺25.000</button></div>
    <div class="card action-card"><div style="font-size:25px">⚓</div><h3>Güney Limanı</h3><p>Deniz ticaretinin ve lojistiğin geliştiği kıyı şehri.</p><div class="cost">Nüfus 100.000 · Seviye 1</div><button data-action="port">Limanı Geliştir · ₺18.000</button></div>
    <div class="card action-card"><div style="font-size:25px">🏗️</div><h3>Yeni Yerleşim</h3><p>Yeni bir yerleşim merkezi kur, nüfus ve üretim kapasitesi kazan.</p><div class="cost">Kurulum maliyeti ₺40.000</div><button data-action="newCity">Şehir Kur · ₺40.000</button></div>
@@ -582,15 +593,6 @@ select option{background:#111d30;color:var(--text)}
     <div class="card"><div class="stat-label">Çalışan nüfus</div><div class="stat-value" id="lifeWorkers">8</div><div class="stat-foot">Meslek sahibi</div></div>
    </div>
    <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Zamanı ilerlet</h3><span>NPC PROGRAMLARI GÜNCELLENİR</span></div><div class="actions"><button class="primary" id="lifeHour">1 Saat</button><button id="lifeDay">1 Gün</button><button id="lifeWeek">7 Gün</button></div><p style="color:var(--muted);font-size:12px;margin:10px 0 0">Her gün maaş ve işletme gelirleri hesaplanır. İlerleme oyun kaydına eklenir.</p></div>
-   <div class="card city3d-card">
-    <div class="section-head"><h3>Yeni Ufuk · 3D Şehir</h3><span>ETKİLEŞİMLİ ŞEHİR SİMÜLASYONU</span></div>
-    <div class="city3d-stage" id="city3DStage">
-     <div class="city3d-hud"><b>WORLD ALIVE / 3D</b><small>Şehri sürükleyerek döndür · tekerlekle yakınlaş · binalara dokun</small></div>
-     <div class="city3d-toolbar"><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
-     <canvas id="city3DCanvas" aria-label="Etkileşimli üç boyutlu Yeni Ufuk şehri"></canvas>
-    </div>
-    <div class="city3d-caption"><span>🖱️ Sürükle: kamera · Kaydır: zoom · Dokun: bina seç</span><span id="city3DStatus">3D şehir hazırlanıyor…</span></div>
-    <div class="notice city3d-info" id="city3DInfo">Şehirdeki bir binaya dokunarak bilgi al.</div>
    </div>
    <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Canlı şehir haritası</h3><span id="mapResidentCount">NPC KONUM TAKİBİ</span></div><div id="cityMap" class="city-map" aria-label="NPC hareketlerini gösteren şehir haritası"></div><div id="cityPlaceInfo" class="notice city-place-info">Haritadaki bir konuma dokunarak o bölgedeki NPC hareketlerini incele.</div><div class="map-legend"><span>🏠 Konut bölgeleri</span><span>🏭 İş yerleri</span><span>🛒 Alışveriş</span><span>🌳 Sosyal alanlar</span><span>👤 Şehir sakini</span></div></div>
    <div class="grid two" style="margin-bottom:14px">
