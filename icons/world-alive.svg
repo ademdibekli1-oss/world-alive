@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0c66d"/><stop offset="1" stop-color="#9b642e"/></linearGradient><linearGradient id="globe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#274b62"/><stop offset="1" stop-color="#101a2b"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="#0b1220"/>
+<circle cx="256" cy="246" r="164" fill="url(#bg)"/>
+<circle cx="256" cy="246" r="137" fill="url(#globe)" stroke="#f5d68d" stroke-width="7"/>
+<path d="M119 246h274M256 109c-42 39-62 85-62 137s20 98 62 137m0-274c42 39 62 85 62 137s-20 98-62 137M145 180c36 22 73 33 111 33s75-11 111-33M145 312c36-22 73-33 111-33s75 11 111 33" fill="none" stroke="#9fd3c1" stroke-width="9" stroke-linecap="round"/>
+<path d="M180 155l33-16 21 14-8 25-27 8-19-12zm91 2l33 5 18 26-13 21-27-5-15-25zm-79 139l28-10 19 19-9 31-29 9-20-20zm87 12l28-20 26 9 7 26-22 21-31-7z" fill="#55c59a" opacity=".9"/>
+<text x="256" y="461" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="800" letter-spacing="4" fill="#f3cf82">WORLD ALIVE</text>
+</svg>
