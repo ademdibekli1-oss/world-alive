@@ -35,7 +35,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
  <div class="side-bottom"><b style="color:#dbe7f6">Erken Erişim Prototipi</b><br>Tek oyunculu oyun döngüsü aktiftir. İlerlemen bu cihazda saklanır.</div>
 </aside>
 <main class="main">
- <header class="top"><div class="crumb">WORLD ALIVE <span style="color:#526781"> / </span><b id="crumb">Genel Bakış</b></div><div class="top-right"><span class="turn" id="turnLabel">1. TUR · 2026</span><button id="nextTurn" class="primary">Turu Bitir →</button><div class="avatar">L</div></div></header>
+ <header class="top"><div class="crumb">WORLD ALIVE <span style="color:#526781"> / </span><b id="crumb">Genel Bakış</b></div><div class="top-right"><span class="turn" id="turnLabel">1 Ocak 2026 · 07:00</span><button id="timePause" class="primary">Ⅱ Duraklat</button><button id="timeSpeed">Hız: 1×</button><div class="avatar">L</div></div></header>
  <div class="content">
   <section class="welcome"><div><div class="eyebrow">YENİ BİR DÜNYA, YENİ BİR DÜZEN</div><h1>Hoş geldin, Lider.</h1><p>Kararların ekonomiyi, şehirleri ve dünyanın geleceğini şekillendirir.</p></div><div class="actions"><button id="saveBtn">☑ Oyunu Kaydet</button><button id="exportBtn">⬇ Yedek İndir</button><button id="importBtn">⬆ Yedek Yükle</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="resetBtn" class="danger">Sıfırla</button></div></section>
   <section class="view active" id="view-overview">
@@ -161,7 +161,7 @@ try{loadedState=JSON.parse(localStorage.getItem('worldAliveSave')||'{}')||{}}cat
 let state={...initial,...loadedState,laws:{...initial.laws,...(loadedState.laws||{})},aiRelations:{...initial.aiRelations,...(loadedState.aiRelations||{})},aiNations:{...initial.aiNations,...(loadedState.aiNations||{})},aiLog:Array.isArray(loadedState.aiLog)?loadedState.aiLog:[],events:Array.isArray(loadedState.events)?loadedState.events:[]};
 state.aiDiplomacy=state.aiDiplomacy||{northEast:48,northSouth:42,eastSouth:55};
 state.aiConflicts=Array.isArray(state.aiConflicts)?state.aiConflicts:[];
-const lifeDefaults={clock:{day:1,month:1,year:2026,hour:7},residents:[
+const lifeDefaults={clock:{day:1,month:1,year:2026,hour:7,minute:0},residents:[
 {id:1,name:'Ayşe Demir',job:'Öğretmen',work:'Merkez Okulu',home:'Yeni Ufuk',wallet:18500,energy:82,mood:78,start:8,end:15,emoji:'👩‍🏫'},
 {id:2,name:'Mehmet Kaya',job:'Doktor',work:'Şehir Hastanesi',home:'Yeni Ufuk',wallet:26400,energy:76,mood:84,start:7,end:16,emoji:'👨‍⚕️'},
 {id:3,name:'Elif Yılmaz',job:'Market çalışanı',work:'Bereket Market',home:'Güney Mahallesi',wallet:9200,energy:68,mood:72,start:9,end:18,emoji:'🧑‍💼'},
@@ -172,7 +172,7 @@ const lifeDefaults={clock:{day:1,month:1,year:2026,hour:7},residents:[
 {id:8,name:'Emre Koç',job:'Esnaf',work:'Koç Tamir Atölyesi',home:'Liman Mahallesi',wallet:19800,energy:79,mood:77,start:9,end:18,emoji:'🧑‍🔧'}],
 businesses:[{name:'Bereket Market',type:'Market',workers:2,stock:76,income:520,treasury:18000},{name:'Tekno Fabrika',type:'Sanayi',workers:18,stock:64,income:1450,treasury:24500},{name:'Liman Lokantası',type:'Restoran',workers:4,stock:82,income:680,treasury:31000},{name:'Koç Tamir Atölyesi',type:'Atölye',workers:2,stock:91,income:390,treasury:22500}],news:['Şehirde yeni bir gün başladı.','İşletmeler sabah hazırlıklarını yapıyor.']};
 state.life=state.life||JSON.parse(JSON.stringify(lifeDefaults));
-state.life.clock=state.life.clock||JSON.parse(JSON.stringify(lifeDefaults.clock));
+state.life.clock=state.life.clock||JSON.parse(JSON.stringify(lifeDefaults.clock));state.life.clock.minute=Number.isFinite(state.life.clock.minute)?state.life.clock.minute:0;state.timeControl={paused:state.timeControl?.paused??false,speed:[1,2,4,8].includes(state.timeControl?.speed)?state.timeControl.speed:1,lastSavedAt:state.timeControl?.lastSavedAt||Date.now()};
 state.life.residents=Array.isArray(state.life.residents)?state.life.residents:JSON.parse(JSON.stringify(lifeDefaults.residents));
 state.life.residents.forEach((p,i)=>{p.family=p.family||(['Demir Hanesi','Kaya Hanesi','Yılmaz Hanesi','Arslan Hanesi'][Math.floor(i/2)]||'Tek yaşayan');p.housing=p.housing|| (i%3===0?'Ev sahibi':'Kiracı');p.rent=Number.isFinite(p.rent)?p.rent:(p.housing==='Kiracı'?120:0);p.workStatus=p.workStatus||'Çalışıyor'});
 state.life.businesses=Array.isArray(state.life.businesses)?state.life.businesses:JSON.parse(JSON.stringify(lifeDefaults.businesses));
@@ -181,7 +181,7 @@ state.life.news=Array.isArray(state.life.news)?state.life.news:lifeDefaults.news
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('tr-TR').format(Math.round(n));
 function render(){
- $('money').textContent='₺ '+fmt(state.money);$('population').textContent=fmt(state.population);$('happiness').textContent=state.happiness+'%';$('happyBar').style.width=state.happiness+'%';$('army').textContent=fmt(state.army);$('prestige').textContent=state.prestige;$('turnLabel').textContent=state.turn+'. TUR · '+state.year;$('productionIncome').textContent='₺ '+fmt(state.production);
+ $('money').textContent='₺ '+fmt(state.money);$('population').textContent=fmt(state.population);$('happiness').textContent=state.happiness+'%';$('happyBar').style.width=state.happiness+'%';$('army').textContent=fmt(state.army);$('prestige').textContent=state.prestige;const gc=state.life.clock;$('turnLabel').textContent=gc.day+'.'+gc.month+'.'+gc.year+' · '+String(gc.hour).padStart(2,'0')+':'+String(gc.minute||0).padStart(2,'0');$('productionIncome').textContent='₺ '+fmt(state.production);
  const feed=$('feed');feed.innerHTML='';(state.events.length?state.events:[{icon:'📰',text:'Yeni yönetim dönemi başladı. Halk senden güçlü bir ekonomi bekliyor.',tag:'İç politika'},{icon:'🤝',text:'Komşu devletler bölgesel ticaret görüşmelerine açık.',tag:'Diplomasi'}]).slice(0,5).forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">'+e.icon+'</div><div><p></p><small></small></div>';d.querySelector('p').textContent=e.text;d.querySelector('small').textContent='Tur '+(e.turn||state.turn)+' · '+e.tag;feed.appendChild(d)});
 }
 function residentStatus(p){const hour=state.life.clock.hour;if(hour>=p.start&&hour<p.end)return {where:p.work,status:'Çalışıyor'};if(hour>=22||hour<6)return {where:p.home,status:'Uyuyor'};if(hour>=p.end&&hour<Math.min(22,p.end+2))return {where:'Çarşı ve market',status:'Alışverişte'};if(hour>=6&&hour<p.start)return {where:'Ev / işe gidiş',status:'Hazırlanıyor'};return {where:p.home,status:'Dinleniyor'}}
@@ -190,15 +190,16 @@ const residents=$('lifeResidents');residents.innerHTML='';state.life.residents.f
 const households=$('lifeHouseholds');if(households){households.innerHTML='';const groups={};state.life.residents.forEach(p=>{const key=p.family||'Tek yaşayan';(groups[key]||(groups[key]=[])).push(p)});Object.entries(groups).forEach(([family,members])=>{const row=document.createElement('div');row.className='rowitem';const label=document.createElement('div'),title=document.createElement('b'),detail=document.createElement('small');title.textContent=family;detail.textContent=members.length+' kişi · '+[...new Set(members.map(p=>p.housing||'Konut bilgisi yok'))].join(', ');label.append(title,detail);row.append(label);households.append(row)})}const economy=$('lifeEconomy');if(economy){economy.innerHTML='';const total=state.life.businesses.reduce((sum,b)=>sum+(b.treasury||0),0);const row=document.createElement('div');row.className='rowitem';row.innerHTML='<div>Toplam işletme kasası<small>Şehirdeki özel işletmeler</small></div>';const value=document.createElement('b');value.textContent='₺'+fmt(total);row.append(value);economy.append(row);const tax=document.createElement('div');tax.className='rowitem';tax.innerHTML='<div>Devlet vergi geliri<small>Günlük işletme vergisi</small></div>';const taxValue=document.createElement('b');taxValue.textContent='Aktif';tax.append(taxValue);economy.append(tax)}
 const businesses=$('lifeBusinesses');businesses.innerHTML='';state.life.businesses.forEach(b=>{const row=document.createElement('div');row.className='rowitem';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),income=document.createElement('b');name.textContent=b.name;meta.textContent=b.type+' · '+b.workers+' çalışan · Stok %'+b.stock;income.textContent='₺'+fmt(b.income)+'/gün · Kasa ₺'+fmt(b.treasury||0);left.append(name,meta);row.append(left,income);businesses.appendChild(row)});
 const news=$('lifeNews');news.innerHTML='';state.life.news.slice(0,8).forEach(item=>{const row=document.createElement('div');row.className='event';const icon=document.createElement('div');icon.className='event-icon';icon.textContent='🏙️';const p=document.createElement('p');p.textContent=item;row.append(icon,p);news.appendChild(row)})}
-function advanceLifeHour(){const c=state.life.clock;c.hour++;if(c.hour>=24){c.hour=0;advanceLifeDay(false)}renderLife();save()}
-function advanceLifeDay(showToast=true){const c=state.life.clock;c.day++;if(c.day>30){c.day=1;c.month++;if(c.month>12){c.month=1;c.year++}}let revenue=0,wages=0,tax=0;
+function advanceLifeHour(){advanceGameMinutes(60)}
+function advanceLifeDay(showToast=true){const c=state.life.clock;c.day++;if(c.day>30){c.day=1;c.month++;if(c.month>12){c.month=1;c.year++;state.year=c.year}}let revenue=0,wages=0,tax=0;
 state.life.residents.forEach(p=>{if(c.hour===0){p.energy=Math.min(100,p.energy+18);p.mood=Math.max(25,Math.min(100,p.mood+(p.energy<35?-3:1)));if(p.workStatus!=='İşsiz')p.wallet+=180;const rent=(p.rent||0);if(rent&&p.housing==='Kiracı')p.wallet=Math.max(0,p.wallet-rent)}else p.energy=Math.max(15,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});
 state.life.businesses.forEach(b=>{const turnover=Math.round(b.income*(b.stock>15?1:.35));const payroll=b.workers*55;const businessTax=Math.round(turnover*.08);b.treasury=Math.max(0,(b.treasury||0)+turnover-payroll-businessTax);revenue+=turnover;wages+=payroll;tax+=businessTax;b.stock=Math.max(0,Math.min(100,b.stock-3));if(b.stock<25){b.stock=Math.min(100,b.stock+18);state.life.news.unshift(b.name+' stoklarını yenilemek için tedarik siparişi verdi.')}});
-state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.');state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save()}
-function advanceLifeHours(hours){const c=state.life.clock;for(let i=0;i<hours;i++){c.hour++;if(c.hour>=24){c.hour=0;advanceLifeDay(false)}}renderLife();render();save()}
-$('lifeHour').addEventListener('click',advanceLifeHour);$('lifeDay').addEventListener('click',()=>{advanceLifeHours(24);toast('Bir günlük şehir simülasyonu tamamlandı.')});$('lifeWeek').addEventListener('click',()=>{advanceLifeHours(168);toast('Yedi günlük şehir simülasyonu tamamlandı.')});
+state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.');state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save(true)}
+function advanceGameMinutes(minutes){const c=state.life.clock;for(let i=0;i<minutes;i++){c.minute=(c.minute||0)+1;if(c.minute>=60){c.minute=0;c.hour++;state.life.residents.forEach(p=>{p.energy=Math.max(10,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});if(c.hour>=24){c.hour=0;advanceLifeDay(false);if(c.day%7===0)processWorldPolitics();if(c.day===1){state.turn++;event('Yeni yönetim ayı başladı. Ekonomi ve yönetim raporları güncellendi.','📅','Dünya zamanı')}}}}renderLife();render();save(true)}
+function advanceLifeHours(hours){advanceGameMinutes(hours*60)}
+$('lifeHour').addEventListener('click',()=>{advanceGameMinutes(60);toast('Oyun zamanı bir saat ilerletildi.')});$('lifeDay').addEventListener('click',()=>{advanceGameMinutes(1440);toast('Bir günlük simülasyon tamamlandı.')});$('lifeWeek').addEventListener('click',()=>{advanceGameMinutes(10080);toast('Yedi günlük simülasyon tamamlandı.')});
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-function save(){try{localStorage.setItem('worldAliveSave',JSON.stringify(state));toast('Oyun bu tarayıcıda kaydedildi.')}catch(error){toast('Tarayıcı kalıcı kayda izin vermedi. Yedek indirmeni öneririm.');console.warn('Kayıt alanı kullanılamıyor:',error)}}
+function save(silent=false){try{state.timeControl.lastSavedAt=Date.now();localStorage.setItem('worldAliveSave',JSON.stringify(state));if(!silent)toast('Oyun bu tarayıcıda kaydedildi.')}catch(error){if(!silent)toast('Tarayıcı kalıcı kayda izin vermedi. Yedek indirmeni öneririm.');console.warn('Kayıt alanı kullanılamıyor:',error)}}
 function event(text,icon='📌',tag='Yönetim'){state.events.unshift({text,icon,tag,turn:state.turn});state.events=state.events.slice(0,12)}
 function spend(cost){if(state.money<cost){toast('Yetersiz hazine!');return false}state.money-=cost;return true}
 const actions={
@@ -226,7 +227,7 @@ document.addEventListener('click',e=>{
  const act=e.target.closest('[data-action]');if(act){actions[act.dataset.action]?.();render();save();return}
  const region=e.target.closest('[data-region]');if(region){$('regionInfo').textContent=region.dataset.region+' seçildi. Bölge kontrolü, kaynaklar ve nüfus detayları sonraki geliştirme aşamasında genişletilecek.'}
 });
-$('nextTurn').addEventListener('click',()=>{state.turn++;if(state.turn%4===0)state.year++;const income=8400+state.production;state.money+=income-6100;state.population=Math.round(state.population*1.003);state.happiness=Math.max(0,Math.min(100,state.happiness+(state.happiness<50?1:0)));event('Yeni tur başladı. Net bütçe değişimi: +₺ '+fmt(income-6100),'⏳','Tur raporu');render();save();toast('Tur tamamlandı. Gelirler bütçeye eklendi.')});
+
 $('saveBtn').addEventListener('click',save);
 $('resetBtn').addEventListener('click',()=>{if(confirm('Tüm ilerlemen silinsin ve oyun baştan başlasın mı?')){state=JSON.parse(JSON.stringify(initial));save();render();toast('Yeni oyun başlatıldı.')}});
 render();
@@ -275,8 +276,7 @@ actions.joinEast=()=>{state.membership='Doğu Cumhuriyeti üyesi';state.aiRelati
 actions.aiEconomy=()=>{state.aiRelations.north='Ekonomik ortak';state.production+=900;state.aiLog.unshift('Kuzey Federasyonu karşılıklı ekonomik iş birliği önerisini kabul etti.');event('Kuzey Federasyonu ile ekonomik iş birliği kuruldu.','🤖','Yapay zekâ')};
 actions.aiDefence=()=>{if(!spend(9000))return;state.defence+=8;state.aiRelations.east='Savunma ortağı';state.aiLog.unshift('Doğu Cumhuriyeti savunma iş birliği protokolünü onayladı.');event('Bölgesel savunma protokolü imzalandı.','🛡️','Diplomasi')};
 actions.aiTrade=()=>{state.production+=1400;state.prestige+=1;state.aiRelations.north='Ticaret ortağı';state.aiLog.unshift('AI ülkeleri arasında yeni ticaret koridoru açıldı.');event('Bölgesel ticaret ağı genişletildi.','🌐','Ekonomi')};
-const turnButton=$('nextTurn');
-turnButton.addEventListener('click',()=>{
+function processWorldPolitics(){
  if(state.war){const strength=state.army+state.defence*100;const enemy=state.aiNations.north.army;const win=strength+Math.floor(Math.random()*1800)>enemy+Math.floor(Math.random()*1400);if(win){state.money+=Math.round(enemy*4);state.prestige+=5;state.war='Zafer: Kuzey Federasyonu geri çekildi. Ateşkes fırsatı doğdu.';state.aiRelations.north='Yenilmiş';state.aiNations.north.army=Math.max(250,state.aiNations.north.army- Math.round(enemy*.18));event('Savaşta üstünlük sağlandı; düşman ordusu zayıfladı.','🏆','Savaş')}else{state.army=Math.max(0,state.army-450);state.happiness=Math.max(0,state.happiness-4);state.aiNations.north.army=Math.max(250,state.aiNations.north.army-90);state.war='Çatışma sürüyor; birlik kaybı yaşandı.';event('Savaşta kayıp verildi. Kuzey Federasyonu da birlik kaybetti.','⚠️','Savaş')}}
  const ai=state.aiNations;
  const botNames={north:'Kuzey Federasyonu',east:'Doğu Cumhuriyeti',south:'Güney Birliği'};
@@ -337,9 +337,16 @@ turnButton.addEventListener('click',()=>{
  });
  state.aiLog=state.aiLog.slice(0,12);
  render();save();
-});
+}
+
 render();
 renderLife();
+
+$('timePause').addEventListener('click',()=>{state.timeControl.paused=!state.timeControl.paused;$('timePause').textContent=state.timeControl.paused?'▶ Devam Et':'Ⅱ Duraklat';save(true)});
+$('timeSpeed').addEventListener('click',()=>{const speeds=[1,2,4,8],i=speeds.indexOf(state.timeControl.speed);state.timeControl.speed=speeds[(i+1)%speeds.length];$('timeSpeed').textContent='Hız: '+state.timeControl.speed+'×';save(true)});
+$('timePause').textContent=state.timeControl.paused?'▶ Devam Et':'Ⅱ Duraklat';$('timeSpeed').textContent='Hız: '+state.timeControl.speed+'×';
+let realtimeTicks=0;
+setInterval(()=>{if(state.timeControl.paused)return;advanceGameMinutes(state.timeControl.speed);realtimeTicks++;if(realtimeTicks%10===0)save(true)},1000);
 
 $('exportBtn').addEventListener('click',()=>{
  const blob=new Blob([JSON.stringify({game:'WORLD ALIVE',version:1,savedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});
