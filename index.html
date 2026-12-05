@@ -143,6 +143,61 @@ select option{background:#111d30;color:var(--text)}
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* WORLD ALIVE — Overview dashboard refinement (visual only) */
+#view-overview{--dash-border:#344b69}
+#view-overview>.stats{gap:12px;margin-bottom:20px}
+#view-overview>.stats>.card{position:relative;isolation:isolate;overflow:hidden;min-height:124px;padding:18px 18px 16px;border-color:var(--dash-border);background:linear-gradient(145deg,#1b2d47 0%,#142239 58%,#111d30 100%)}
+#view-overview>.stats>.card:after{content:"";position:absolute;z-index:-1;width:94px;height:94px;right:-27px;top:-30px;border:1px solid #91a9c51c;border-radius:28px;transform:rotate(28deg);box-shadow:0 0 0 13px #91a9c50a,0 0 0 27px #91a9c507}
+#view-overview>.stats>.card:nth-child(1){border-top:2px solid #e9bd68}
+#view-overview>.stats>.card:nth-child(2){border-top:2px solid #78b8e8}
+#view-overview>.stats>.card:nth-child(3){border-top:2px solid #62d2a5}
+#view-overview>.stats>.card:nth-child(4){border-top:2px solid #e58b83}
+#view-overview>.stats>.card:nth-child(5){border-top:2px solid #a99be8}
+#view-overview .stat-label{font-weight:650;color:#b6c5d9}
+#view-overview .stat-value{position:relative;z-index:1;margin:9px 0 4px;font-size:clamp(23px,2.1vw,30px)}
+#view-overview .stat-foot{font-size:11px;color:#9eb2cb}
+#view-overview .layout{grid-template-columns:minmax(0,1.55fr) minmax(290px,.9fr);gap:16px;align-items:start}
+#view-overview .layout>.grid{gap:16px;align-content:start}
+#view-overview .layout>.grid:first-child>.card:first-child{padding:19px}
+#view-overview .layout>.grid:first-child>.card:first-child .section-head{margin-bottom:15px}
+#view-overview .layout>.grid:first-child>.card:first-child .map{min-height:350px;box-shadow:inset 0 0 70px #07132166}
+#view-overview .layout>.grid:first-child>.card:first-child .map-title{font-weight:750;letter-spacing:.17em}
+#view-overview .layout>.grid:first-child>.card:first-child .map-legend{padding:7px 10px;border:1px solid #7893a533;border-radius:9px;background:#0b1b29b8;backdrop-filter:blur(5px)}
+#view-overview .layout>.grid:first-child>.card:first-child .pin{width:34px;height:34px;box-shadow:0 0 0 7px #e7b75b20,0 5px 15px #0005}
+#view-overview .layout>.grid:first-child>.two>.card{min-height:190px}
+#view-overview .layout>.grid:first-child>.two .rowitem{font-size:12px}
+#view-overview .layout>.grid:first-child>.two .rowitem b{font-variant-numeric:tabular-nums}
+#view-overview .layout>.grid:last-child>.card{padding:18px}
+#view-overview .layout>.grid:last-child>.card:first-child{border-color:#405675;background:linear-gradient(145deg,#1a2b44,#121f33)}
+#view-overview .layout>.grid:last-child>.card:first-child .rowitem{padding:13px 0}
+#view-overview .layout>.grid:last-child>.card:first-child .rowitem button{min-width:82px;border-color:#526b8b;background:#263d5b;font-weight:700}
+#view-overview .layout>.grid:last-child>.card:first-child .rowitem button:hover{border-color:var(--gold);color:#f5d58e}
+#view-overview .feed{gap:0}
+#view-overview .feed .event{padding:12px 0;border-bottom:1px solid #293d58}
+#view-overview .feed .event:last-child{border-bottom:0;padding-bottom:2px}
+#view-overview .event-icon{border:1px solid #3a506d;background:#20334e}
+#view-overview .event p{line-height:1.55;color:#e0e9f5}
+#view-overview .event small{display:inline-block;margin-top:4px;color:#91a7c2}
+@media(max-width:1050px){
+ #view-overview .layout{grid-template-columns:minmax(0,1fr)}
+ #view-overview .layout>.grid:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ #view-overview>.stats{gap:9px}
+ #view-overview>.stats>.card{min-height:108px;padding:13px}
+ #view-overview>.stats>.card:after{width:70px;height:70px;right:-24px;top:-23px}
+ #view-overview .stat-value{margin:7px 0 3px;font-size:21px}
+ #view-overview .layout{gap:12px}
+ #view-overview .layout>.grid{gap:12px}
+ #view-overview .layout>.grid:first-child>.card:first-child{padding:13px}
+ #view-overview .layout>.grid:first-child>.card:first-child .map{min-height:270px;padding:14px}
+ #view-overview .layout>.grid:first-child>.two>.card{min-height:0}
+ #view-overview .layout>.grid:last-child{grid-template-columns:minmax(0,1fr)}
+ #view-overview .layout>.grid:last-child>.card{padding:14px}
+ #view-overview .layout>.grid:last-child>.card:first-child .rowitem{padding:11px 0}
+}
+
 </style>
 </head>
 <body>
