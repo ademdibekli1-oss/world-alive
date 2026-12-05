@@ -1,0 +1,24 @@
+{
+  "name": "WORLD ALIVE — Yaşayan Dünya",
+  "short_name": "WORLD ALIVE",
+  "description": "Yapay zekâ ülkeleri, yaşayan şehirler ve gerçek zamanlı dünya simülasyonu.",
+  "lang": "tr-TR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#101a2b",
+  "icons": [
+    {
+      "src": "./icons/world-alive.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
