@@ -361,6 +361,29 @@ select option{background:#111d30;color:var(--text)}
 .region-card button{font-size:10px;padding:7px 9px}
 @media(max-width:640px){.region-grid{grid-template-columns:1fr}.region-card{padding:11px}}
 
+
+/* WORLD ALIVE — vector political atlas */
+.strategic-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;filter:drop-shadow(0 14px 16px #0005)}
+.strategic-svg .continent{fill:url(#continentFill);stroke:#91b49a;stroke-width:5;stroke-linejoin:round}
+.strategic-svg .territory{stroke:#d4e0c6;stroke-width:3;stroke-linejoin:round;stroke-dasharray:9 5;transition:fill .2s,opacity .2s}
+.strategic-svg .player-territory,.strategic-svg .player-east-territory,.strategic-svg .player-south-territory{fill:url(#playerTerritory)}
+.strategic-svg .ai-north-territory{fill:#4777a3;fill-opacity:.68}
+.strategic-svg .ai-east-territory{fill:#8b668e;fill-opacity:.68}
+.strategic-svg .border-line{fill:none;stroke:#f1d99a;stroke-width:4;stroke-dasharray:12 7;opacity:.9}
+.strategic-svg .terrain-line{fill:none;stroke:#a5c5a1;stroke-width:5;opacity:.2}
+.strategic-svg .coast-glow{fill:none;stroke:#a4d0c1;stroke-width:8;opacity:.24;stroke-linejoin:round}
+.map-world-art .map-grid-glow{z-index:0}
+.map-world-art .map-route{z-index:2}
+.map-world-art .map-region{z-index:2;border-color:#f1d99a88;border-style:dashed}
+.map-world-art .map-node{z-index:4}
+.east-ai-node{left:72%;top:39%;border-color:#c99acb}
+.world-map[data-layer="economy"] .strategic-svg .territory{fill:#a8894d;fill-opacity:.65}
+.world-map[data-layer="population"] .strategic-svg .territory{fill:#3f8791;fill-opacity:.68}
+.world-map[data-layer="transport"] .strategic-svg .territory{fill:#477a69;fill-opacity:.66}
+.world-map[data-layer="transport"] .strategic-svg .border-line{stroke:#7ce0e2;stroke-width:6}
+.world-map[data-layer="economy"] .strategic-svg .border-line{stroke:#f4c66c}
+@media(max-width:640px){.strategic-svg .territory{stroke-width:4;stroke-dasharray:12 7}.east-ai-node{left:73%;top:40%}}
+
 </style>
 </head>
 <body>
@@ -416,7 +439,20 @@ select option{background:#111d30;color:var(--text)}
     </div>
    </div>
   </section>
-  <section class="view" id="view-world"><div class="notice">Kurgusal dünya haritası · Katmanları değiştir, yakınlaştır ve bölgeleri seçerek mevcut simülasyon verilerini incele.</div><div class="card world-map-card"><div class="section-head"><h2>Dünya Haritası</h2><span id="mapStatus">3 BÖLGE · 2 AI DEVLETİ</span></div><div class="map-toolbar"><div class="map-layers"><button class="map-layer active" data-map-layer="political">Siyasi</button><button class="map-layer" data-map-layer="economy">Ekonomi</button><button class="map-layer" data-map-layer="population">Nüfus</button><button class="map-layer" data-map-layer="transport">Ulaşım</button></div><div class="map-zoom"><button data-map-zoom="-1" aria-label="Uzaklaştır">−</button><button data-map-zoom="reset">Sıfırla</button><button data-map-zoom="1" aria-label="Yakınlaştır">+</button></div></div><div class="map world-map" id="worldMap" data-layer="political"><div class="map-world-art" id="mapWorldArt"><div class="map-grid-glow"></div><div class="map-ocean-label ocean-north">KUZEY DENİZİ</div><div class="map-ocean-label ocean-south">GÜNEY OKYANUSU</div><div class="land a"></div><div class="land b"></div><div class="land c"></div><div class="map-region region-central"></div><div class="map-region region-east"></div><div class="map-region region-south"></div><div class="map-route route-one"></div><div class="map-route route-two"></div><button class="map-node capital-node" data-region="Merkez Bölge"><span>⌂</span><b>Yeni Ufuk</b></button><button class="map-node east-node" data-region="Doğu Yaylası"><span>⌂</span><b>Doğu Yaylası</b></button><button class="map-node port-node" data-region="Güney Limanı"><span>⚓</span><b>Güney Limanı</b></button><button class="map-node north-node" data-region="Kuzey Federasyonu"><span>🏳</span><b>Kuzey Federasyonu</b></button><button class="map-node south-node" data-region="Güney Birliği"><span>🏳</span><b>Güney Birliği</b></button></div><div class="map-overlay-label">WORLD ALIVE <span>· KURGUSAL HARİTA</span></div><div class="map-legend"><span>🟡 Başkent</span><span>🟢 Yerleşim</span><span>⚓ Liman</span><span>🔵 AI devletleri</span></div></div><div class="map-footnote">İşaretlere dokunarak bölge bilgilerini görüntüle. Katmanlar mevcut oyun verilerini görsel olarak sunar.</div><div id="regionInfo" class="notice region-info" style="margin:12px 0 0">Bir bölge veya ülke seç.</div><div class="region-economy"><div class="section-head"><h3>Bölge yönetimi</h3><span>YATIRIM · KAYNAK · ULAŞIM</span></div><div id="worldRegionList" class="region-grid"></div></div></div></section>
+  <section class="view" id="view-world"><div class="notice">Kurgusal dünya haritası · Katmanları değiştir, yakınlaştır ve bölgeleri seçerek mevcut simülasyon verilerini incele.</div><div class="card world-map-card"><div class="section-head"><h2>Dünya Haritası</h2><span id="mapStatus">3 BÖLGE · 3 AI DEVLETİ</span></div><div class="map-toolbar"><div class="map-layers"><button class="map-layer active" data-map-layer="political">Siyasi</button><button class="map-layer" data-map-layer="economy">Ekonomi</button><button class="map-layer" data-map-layer="population">Nüfus</button><button class="map-layer" data-map-layer="transport">Ulaşım</button></div><div class="map-zoom"><button data-map-zoom="-1" aria-label="Uzaklaştır">−</button><button data-map-zoom="reset">Sıfırla</button><button data-map-zoom="1" aria-label="Yakınlaştır">+</button></div></div><div class="map world-map" id="worldMap" data-layer="political"><div class="map-world-art" id="mapWorldArt"><div class="map-grid-glow"></div><div class="map-ocean-label ocean-north">KUZEY DENİZİ</div><div class="map-ocean-label ocean-south">GÜNEY OKYANUSU</div><svg class="strategic-svg" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-label="Kurgusal kıta ve ülke sınırları" role="img">
+<defs><linearGradient id="continentFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#527967"/><stop offset="1" stop-color="#294e49"/></linearGradient><linearGradient id="playerTerritory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4a45b" stop-opacity=".78"/><stop offset="1" stop-color="#8f7544" stop-opacity=".55"/></linearGradient></defs>
+<path class="continent" d="M72 190 L126 112 235 86 330 112 390 170 368 240 410 298 370 390 300 450 204 432 143 370 86 300Z"/>
+<path class="continent" d="M435 100 L530 60 642 84 708 150 682 222 728 280 682 370 590 420 506 376 450 300 408 220Z"/>
+<path class="continent" d="M745 350 L820 318 918 354 948 435 900 520 814 550 744 488 710 414Z"/>
+<path class="territory player-territory" d="M100 192 L160 126 260 108 338 146 365 224 326 282 240 304 152 270Z"/>
+<path class="territory ai-north-territory" d="M468 112 L536 78 632 100 682 160 658 222 572 246 492 204Z"/>
+<path class="territory ai-east-territory" d="M490 250 L572 246 658 222 710 280 676 354 592 386 510 340 450 300Z"/>
+<path class="territory player-east-territory" d="M160 270 L240 304 326 282 370 390 300 450 204 432 143 370Z"/>
+<path class="territory player-south-territory" d="M745 350 L820 318 918 354 948 435 900 520 814 550 744 488 710 414Z"/>
+<path class="border-line" d="M160 270 L240 304 326 282 M492 204 L510 250 572 246 658 222 M710 414 L744 488"/>
+<path class="terrain-line" d="M126 210 Q220 150 300 210 T370 310 M490 130 Q570 170 650 130 M500 310 Q580 350 650 310 M760 420 Q830 390 900 450"/>
+<path class="coast-glow" d="M72 190 L126 112 235 86 330 112 390 170 368 240 410 298 370 390 300 450 204 432 143 370 86 300Z M435 100 L530 60 642 84 708 150 682 222 728 280 682 370 590 420 506 376 450 300 408 220Z M745 350 L820 318 918 354 948 435 900 520 814 550 744 488 710 414Z"/>
+</svg><div class="map-region region-central"></div><div class="map-region region-east"></div><div class="map-region region-south"></div><div class="map-route route-one"></div><div class="map-route route-two"></div><button class="map-node capital-node" data-region="Merkez Bölge"><span>⌂</span><b>Yeni Ufuk</b></button><button class="map-node east-node" data-region="Doğu Yaylası"><span>⌂</span><b>Doğu Yaylası</b></button><button class="map-node port-node" data-region="Güney Limanı"><span>⚓</span><b>Güney Limanı</b></button><button class="map-node north-node" data-region="Kuzey Federasyonu"><span>🏳</span><b>Kuzey Federasyonu</b></button><button class="map-node east-ai-node" data-region="Doğu Cumhuriyeti"><span>🏳</span><b>Doğu Cumhuriyeti</b></button><button class="map-node south-node" data-region="Güney Birliği"><span>🏳</span><b>Güney Birliği</b></button></div><div class="map-overlay-label">WORLD ALIVE <span>· KURGUSAL HARİTA</span></div><div class="map-legend"><span>🟡 Başkent</span><span>🟢 Yerleşim</span><span>⚓ Liman</span><span>🔵 AI devletleri</span><span>— Sınırlar</span></div></div><div class="map-footnote">İşaretlere dokunarak bölge bilgilerini görüntüle. Katmanlar mevcut oyun verilerini görsel olarak sunar.</div><div id="regionInfo" class="notice region-info" style="margin:12px 0 0">Bir bölge veya ülke seç.</div><div class="region-economy"><div class="section-head"><h3>Bölge yönetimi</h3><span>YATIRIM · KAYNAK · ULAŞIM</span></div><div id="worldRegionList" class="region-grid"></div></div></div></section>
   <section class="view" id="view-city"><div class="section-head"><h2>Şehir Yönetimi</h2><span>YERLEŞİMLERİNİ BÜYÜT</span></div><div class="grid panel-grid">
    <div class="card action-card"><div style="font-size:25px">🏛️</div><h3>Yeni Ufuk</h3><p>Ülkenin başkenti. Yönetim, eğitim ve ticaret merkezi.</p><div class="cost">Nüfus 148.500 · Seviye 2</div><button data-action="upgradeCity">Şehri Geliştir · ₺25.000</button></div>
    <div class="card action-card"><div style="font-size:25px">⚓</div><h3>Güney Limanı</h3><p>Deniz ticaretinin ve lojistiğin geliştiği kıyı şehri.</p><div class="cost">Nüfus 100.000 · Seviye 1</div><button data-action="port">Limanı Geliştir · ₺18.000</button></div>
@@ -680,7 +716,8 @@ function showMapRegion(name){
  if(name==='Merkez Bölge'){description='Yeni Ufuk başkentinin bulunduğu yönetim ve ticaret merkezi.';population=fmt(state.population||148500);activity=businesses.length+' aktif işletme';status='Başkent · Yönetim merkezi'}
  else if(name==='Doğu Yaylası'){description='Tarım, yerleşim ve üretim potansiyeli bulunan doğu bölgesi.';population=fmt(Math.round((state.population||148500)*.42));activity='Tarım ve kırsal üretim';status='Yerleşim · Üretim bölgesi'}
  else if(name==='Güney Limanı'){description='Deniz ticareti ve lojistik bağlantılarının toplandığı kıyı yerleşimi.';population='100.000';activity='Liman · Ticaret';status='Kıyı şehri · Ticaret kapısı'}
- else if(name==='Kuzey Federasyonu'){const n=state.aiNations?.north||{};description='Otonom yapay zekâ tarafından yönetilen komşu devlet.';population=fmt(n.population||0);activity='Hazine '+fmt(n.treasury||0)+' ₺ · Ordu '+fmt(n.army||0);status='AI devlet · Diplomatik ilişki: '+(state.aiRelations?.north||'Belirsiz')}
+ else if(name==='Kuzey Federasyonu'){const n=state.aiNations?.north||{};description='Otonom yapay zekâ tarafından yönetilen kuzey komşusu.';population=fmt(n.population||0);activity='Hazine '+fmt(n.treasury||0)+' ₺ · Ordu '+fmt(n.army||0);status='AI devlet · Diplomatik ilişki: '+(state.aiRelations?.north||'Belirsiz')}
+ else if(name==='Doğu Cumhuriyeti'){const n=state.aiNations?.east||{};description='Sınır komşusu; sanayi ve kara ticareti odaklı otonom AI devleti.';population=fmt(n.population||0);activity='Hazine '+fmt(n.treasury||0)+' ₺ · Ordu '+fmt(n.army||0);status='AI devlet · Diplomatik ilişki: '+(state.aiRelations?.east||'Belirsiz')}
  else if(name==='Güney Birliği'){const n=state.aiNations?.south||{};description='Otonom yapay zekâ tarafından yönetilen güney komşusu.';population=fmt(n.population||0);activity='Hazine '+fmt(n.treasury||0)+' ₺ · Ordu '+fmt(n.army||0);status='AI devlet · Diplomatik ilişki: '+(state.aiDiplomacy?.northSouth??50)+'/100'}
  const regionId=name==='Merkez Bölge'?'central':name==='Doğu Yaylası'?'east':name==='Güney Limanı'?'south':null;
  const region=regionId?getWorldRegion(regionId):null;
