@@ -343,6 +343,13 @@ select option{background:#111d30;color:var(--text)}
 @media(max-width:640px){.map{height:390px;min-height:390px!important}.map-node{padding:5px 6px;gap:3px}.map-node b{font-size:9px}.map-node span{font-size:13px}.map-layers button,.map-zoom button{padding:7px 8px}.world-map .map-legend{max-width:calc(100% - 20px);font-size:9px;gap:7px}.map-overlay-label{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.map-world-art,.map-node{transition:none}}
 
+
+.city-map{background:radial-gradient(ellipse at 50% 48%,#315b4c 0,#1b3c3c 54%,#102b35 100%);background-image:linear-gradient(25deg,transparent 46%,#83b5a326 47%,#83b5a326 48%,transparent 49%),linear-gradient(115deg,transparent 39%,#83b5a326 40%,#83b5a326 41%,transparent 42%),radial-gradient(ellipse at 50% 48%,#315b4c 0,#1b3c3c 54%,#102b35 100%)}
+.map-place{font:600 10px/1.2 inherit;cursor:pointer;z-index:2;box-shadow:0 4px 12px #0005;max-width:145px;white-space:normal;min-height:26px}
+.map-place:hover,.map-place.selected{border-color:#f0c66d;background:#233d46;box-shadow:0 0 0 3px #e7b75b33,0 5px 14px #0006}
+.map-resident{pointer-events:none}
+.city-place-info{margin-top:9px;min-height:48px}
+
 </style>
 </head>
 <body>
@@ -466,7 +473,7 @@ select option{background:#111d30;color:var(--text)}
     <div class="card"><div class="stat-label">Çalışan nüfus</div><div class="stat-value" id="lifeWorkers">8</div><div class="stat-foot">Meslek sahibi</div></div>
    </div>
    <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Zamanı ilerlet</h3><span>NPC PROGRAMLARI GÜNCELLENİR</span></div><div class="actions"><button class="primary" id="lifeHour">1 Saat</button><button id="lifeDay">1 Gün</button><button id="lifeWeek">7 Gün</button></div><p style="color:var(--muted);font-size:12px;margin:10px 0 0">Her gün maaş ve işletme gelirleri hesaplanır. İlerleme oyun kaydına eklenir.</p></div>
-   <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Canlı şehir haritası</h3><span id="mapResidentCount">NPC KONUM TAKİBİ</span></div><div id="cityMap" class="city-map" aria-label="NPC hareketlerini gösteren şehir haritası"></div><div class="map-legend"><span>🏠 Konut bölgeleri</span><span>🏭 İş yerleri</span><span>🛒 Alışveriş</span><span>🌳 Sosyal alanlar</span><span>👤 Şehir sakini</span></div></div>
+   <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Canlı şehir haritası</h3><span id="mapResidentCount">NPC KONUM TAKİBİ</span></div><div id="cityMap" class="city-map" aria-label="NPC hareketlerini gösteren şehir haritası"></div><div id="cityPlaceInfo" class="notice city-place-info">Haritadaki bir konuma dokunarak o bölgedeki NPC hareketlerini incele.</div><div class="map-legend"><span>🏠 Konut bölgeleri</span><span>🏭 İş yerleri</span><span>🛒 Alışveriş</span><span>🌳 Sosyal alanlar</span><span>👤 Şehir sakini</span></div></div>
    <div class="grid two" style="margin-bottom:14px">
     <div class="card"><div class="section-head"><h3>İş ve kariyer merkezi</h3><span id="jobMarketSummary">İŞ PİYASASI</span></div><div id="lifeJobMarket"></div></div>
     <div class="card"><div class="section-head"><h3>Haneler ve konutlar</h3><span>AİLE YAŞAMI</span></div><div id="lifeHouseholds"></div></div>
@@ -564,7 +571,7 @@ const cityPlaces=[
 function targetForResident(p){const h=state.life.clock.hour;if(p.workStatus!=='İşsiz'&&h>=p.start&&h<p.end){const match=cityPlaces.find(v=>v.name===p.work);return match||cityPlaces.find(v=>v.kind==='work')}if(h>=22||h<6)return cityPlaces.find(v=>v.name==='Yeni Ufuk Konutları');if(h>=p.end&&h<Math.min(22,p.end+2))return cityPlaces.find(v=>v.name==='Bereket Market');if(h>=18&&h<21)return cityPlaces.find(v=>v.name==='Kent Parkı');return cityPlaces.find(v=>v.name==='Yeni Ufuk Konutları')}
 function ensureResidentPosition(p,i){if(!p.position)p.position={x:12+(i%5)*17,y:30+Math.floor(i/5)*22};if(!p.destination)p.destination={x:p.position.x,y:p.position.y};}
 function updateResidentMovement(){state.life.residents.forEach((p,i)=>{ensureResidentPosition(p,i);const target=targetForResident(p);if(!target)return;p.destination={x:target.x+(p.id%3-1)*2,y:target.y+(p.id%4-1.5)*2};const dx=p.destination.x-p.position.x,dy=p.destination.y-p.position.y,dist=Math.hypot(dx,dy),step=.42;if(dist>.8){p.position.x+=dx/dist*Math.min(step,dist);p.position.y+=dy/dist*Math.min(step,dist)}else{p.position.x=p.destination.x;p.position.y=p.destination.y}})}
-function renderCityMap(){const map=$('cityMap');if(!map)return;map.innerHTML='';cityPlaces.forEach(place=>{const el=document.createElement('div');el.className='map-place';el.style.left=place.x+'%';el.style.top=place.y+'%';el.textContent=place.icon+' '+place.name;map.append(el)});state.life.residents.forEach((p,i)=>{ensureResidentPosition(p,i);const el=document.createElement('div');el.className='map-resident';el.style.left=p.position.x+'%';el.style.top=p.position.y+'%';el.title=p.name+' · '+residentStatus(p).status;const face=document.createElement('span');face.textContent=p.emoji||'👤';const label=document.createElement('small');label.textContent=p.name.split(' ')[0];el.append(face,label);map.append(el)});$('mapResidentCount').textContent=state.life.residents.length+' sakin haritada';}
+function renderCityMap(){const map=$('cityMap');if(!map)return;map.innerHTML='';cityPlaces.forEach(place=>{const el=document.createElement('button');el.type='button';el.className='map-place';el.dataset.cityPlace=place.name;el.style.left=place.x+'%';el.style.top=place.y+'%';el.textContent=place.icon+' '+place.name;el.setAttribute('aria-label',place.name+' konum bilgisi');map.append(el)});state.life.residents.forEach((p,i)=>{ensureResidentPosition(p,i);const el=document.createElement('div');el.className='map-resident';el.style.left=p.position.x+'%';el.style.top=p.position.y+'%';el.title=p.name+' · '+residentStatus(p).status;const face=document.createElement('span');face.textContent=p.emoji||'👤';const label=document.createElement('small');label.textContent=p.name.split(' ')[0];el.append(face,label);map.append(el)});$('mapResidentCount').textContent=state.life.residents.length+' sakin haritada';}
 function residentStatus(p){const hour=state.life.clock.hour;if(hour>=p.start&&hour<p.end)return {where:p.work,status:'Çalışıyor'};if(hour>=22||hour<6)return {where:p.home,status:'Uyuyor'};if(hour>=p.end&&hour<Math.min(22,p.end+2))return {where:'Çarşı ve market',status:'Alışverişte'};if(hour>=6&&hour<p.start)return {where:'Ev / işe gidiş',status:'Hazırlanıyor'};return {where:p.home,status:'Dinleniyor'}}
 function renderLife(){const c=state.life.clock;$('lifeClock').textContent=String(c.hour).padStart(2,'0')+':'+String(c.minute||0).padStart(2,'0');$('lifeDate').textContent=c.day+' / '+c.month+' / '+c.year;$('lifePopulation').textContent=fmt(state.life.residents.length);$('lifeWorkers').textContent=fmt(state.life.residents.filter(p=>p.workStatus!=='İşsiz').length);
 const residents=$('lifeResidents');residents.innerHTML='';state.life.residents.forEach(p=>{const s=residentStatus(p),row=document.createElement('div');row.className='rowitem';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),place=document.createElement('small');name.textContent=p.emoji+' '+p.name;meta.textContent=p.job+' · '+p.work;place.textContent=(p.family||'Tek yaşayan')+' · '+(p.housing||'Konut bilgisi yok')+' · Cüzdan ₺'+fmt(p.wallet);left.append(name,meta,place);const badge=document.createElement('span');badge.className='pill';badge.textContent=s.status;row.append(left,badge);residents.appendChild(row)});
@@ -605,6 +612,17 @@ const actions={
  techEducation(){if(!spend(18000))return;state.happiness=Math.min(100,state.happiness+5);state.tech++;event('Eğitim reformu hayata geçirildi.','📚','Araştırma')},
  techFuture(){if(!spend(28000))return;state.prestige+=6;state.tech++;event('İleri teknoloji programı başarıyla tamamlandı.','🛰️','Araştırma')}
 };
+function showCityPlace(name){
+ const place=(typeof cityPlaces!=='undefined'?cityPlaces:[]).find(p=>p.name===name);if(!place)return;
+ const people=state.life?.residents||[];
+ const visitors=people.filter(p=>{const status=residentStatus(p);return status.where===name||p.work===name});
+ const workers=people.filter(p=>p.work===name&&p.workStatus==='Çalışıyor');
+ const business=(state.life?.businesses||[]).find(b=>b.name===name);
+ const info=$('cityPlaceInfo');if(!info)return;
+ const kind={home:'Konut ve hane bölgesi',work:'İş ve hizmet noktası',shop:'Ticaret ve alışveriş',social:'Sosyal yaşam alanı'}[place.kind]||'Şehir noktası';
+ info.innerHTML='<b>'+place.icon+' '+place.name+'</b><div style="color:var(--muted);font-size:12px;margin:3px 0 7px">'+kind+'</div><div class="rowitem"><span>Çalışan NPC</span><b>'+workers.length+'</b></div><div class="rowitem"><span>Şu an burada / bağlantılı sakin</span><b>'+visitors.length+'</b></div>'+(business?'<div class="rowitem"><span>İşletme kasası</span><b>₺'+fmt(business.treasury||0)+'</b></div><div class="rowitem"><span>Stok</span><b>'+fmt(business.stock||0)+'</b></div>':'<small style="color:var(--muted)">Bu konum için ayrı işletme kaydı bulunmuyor.</small>');
+ document.querySelectorAll('[data-city-place]').forEach(b=>b.classList.toggle('selected',b.dataset.cityPlace===name));
+}
 function showMapRegion(name){
  const el=$('regionInfo');if(!el)return;
  const residents=state.life?.residents||[],businesses=(state.life?.businesses||[]).filter(b=>!b.closed);
@@ -623,6 +641,7 @@ document.addEventListener('click',e=>{
  const act=e.target.closest('[data-action]');if(act){actions[act.dataset.action]?.();render();save();return}
  const layer=e.target.closest('[data-map-layer]');if(layer){document.querySelectorAll('[data-map-layer]').forEach(b=>b.classList.toggle('active',b===layer));$('worldMap')?.setAttribute('data-layer',layer.dataset.mapLayer);return}
  const zoom=e.target.closest('[data-map-zoom]');if(zoom){const art=$('mapWorldArt');if(art){let z=Number(art.dataset.zoom||1);z=zoom.dataset.mapZoom==='reset'?1:Math.max(.85,Math.min(1.55,z+Number(zoom.dataset.mapZoom)*.1));art.dataset.zoom=String(z);art.style.transform='scale('+z+')'}return}
+ const cityPlace=e.target.closest('[data-city-place]');if(cityPlace){showCityPlace(cityPlace.dataset.cityPlace);return}
  const region=e.target.closest('[data-region]');if(region){showMapRegion(region.dataset.region)}
 });
 
