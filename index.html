@@ -1365,7 +1365,7 @@ if('serviceWorker' in navigator){
  const ground=new T.Mesh(new T.PlaneGeometry(90,90),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
  const cityRoot=new T.Group();scene.add(cityRoot);
  const interiorRoot=new T.Group();interiorRoot.visible=false;scene.add(interiorRoot);
- let activeInterior=null,interiorReturn={x:0,z:5},interiorWorkstations=[],interiorWorker=null,interiorWorkerArms=[];
+ let activeInterior=null,interiorReturn={x:0,z:5},interiorWorkstations=[],interiorWorker=null,interiorWorkerArms=[],interiorVisitors=[];
  function block(w,h,d,x,y,z,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;cityRoot.add(mesh);return mesh}
  // Streets and pavements form a walkable-looking city grid.
  [-12,0,12].forEach(z=>{block(66,.12,5,0,-.04,z,road);block(66,.07,.55,0,.01,z-2.75,sidewalk);block(66,.07,.55,0,.01,z+2.75,sidewalk)});
@@ -1650,6 +1650,44 @@ if('serviceWorker' in navigator){
   const ws=interiorWorkstations[0];if(ws){interiorWorker.position.set(ws.x+1.15,0,ws.z);interiorWorker.rotation.y=-Math.PI/2;interiorRoot.add(interiorWorker)}
  }
  window.worldAliveWorkplaceStatus=function(character){if(!activeInterior)return {ok:false,reason:'Mesai için önce 3D şehirde uygun iş yerine gir.'};const kind=activeInterior.kind,role=character.role;const allowed=role==='Çiftçi'?['Tarım']:role==='İşçi'?['Sanayi','Atölye']:role==='Tüccar'?['Ticaret','Restoran']:role==='Gazeteci'?['Kültür','Eğitim']:role==='Asker'?['Sanayi']:['Konut','Eğitim','Kültür','Ticaret','Restoran','Sanayi','Atölye'];if(!allowed.includes(kind))return {ok:false,reason:role+' mesaisi için uygun yer değil. Şu an: '+activeInterior.name+'.'};return {ok:true,name:activeInterior.name,kind}};
+ function spawnInteriorVisitors(kind){
+  interiorVisitors=[];
+  const hour=worldMinutes/60;
+  const residentsList=state?.life?.residents||[];
+  const count=(hour>=8&&hour<18)?3:1;
+  const paths={
+   'Ticaret':[[[-3,3],[-1,2],[1,2],[3,3]],[[-3,1],[0,1],[2,1],[3,3]]],
+   'Restoran':[[[-3,3],[-1,1],[1,1],[3,3]],[[-3,1],[0,1],[2,1],[3,3]]],
+   'Eğitim':[[[-3,3],[-2,0],[2,0],[3,3]],[[-3,2],[1,2],[2,0],[3,3]]],
+   'Kültür':[[[-3,3],[-2,0],[2,0],[3,3]],[[-3,2],[1,2],[2,0],[3,3]]],
+   'Sağlık':[[[-3,3],[-2,-2],[2,-2],[3,3]],[[-3,2],[2,2],[2,-2],[3,3]]],
+   'Sanayi':[[[-3,3],[-2,-2],[0,-2],[2,-2]],[[-3,2],[0,2],[2,-2],[3,3]]],
+   'Atölye':[[[-3,3],[-2,-2],[0,-2],[2,-2]],[[-3,2],[0,2],[2,-2],[3,3]]],
+   'Tarım':[[[-3,3],[-1,-2],[1,-2],[3,3]]]
+  };
+  const routes=paths[kind]||[[[-3,3],[-1,0],[2,0],[3,3]]];
+  for(let i=0;i<count;i++){
+   const resident=residentsList.length?residentsList[(Math.max(0,Math.floor(Math.random()*residentsList.length)))]:null;
+   const group=new T.Group(),shirt=mat([0x477eb0,0xb45f50,0x648e69,0x9a79b2,0xc08b48][i%5]),skin=mat(0xe3b995),pants=mat(0x34465b);
+   const body=new T.Mesh(new T.CylinderGeometry(.2,.25,.72,7),shirt);body.position.y=.96;group.add(body);
+   const head=new T.Mesh(new T.SphereGeometry(.19,9,8),skin);head.position.y=1.48;group.add(head);
+   const arms=[];
+   for(const side of [-1,1]){const arm=new T.Mesh(new T.BoxGeometry(.12,.5,.13),skin);arm.position.set(side*.28,.98,0);group.add(arm);arms.push(arm);const leg=new T.Mesh(new T.BoxGeometry(.14,.45,.15),pants);leg.position.set(side*.11,.22,0);group.add(leg)}
+   const raw=routes[i%routes.length],points=raw.map(([x,z])=>({x,z}));
+   group.position.set(points[0].x,0,points[0].z);interiorRoot.add(group);
+   interiorVisitors.push({group,arms,points,index:1,wait:.4+i*.35,resident,phase:i});
+   if(resident){resident.activity=kind==='Sağlık'?'Hastanede hizmet alıyor':kind==='Eğitim'?'Eğitim görüyor':kind==='Kültür'?'Kütüphanede çalışıyor':kind==='Sanayi'||kind==='Atölye'?'İş yerinde üretim yapıyor':kind==='Tarım'?'Tarım işiyle uğraşıyor':kind==='Restoran'?'Restoranda yemek yiyor':'Alışveriş yapıyor';resident.workplace=activeInterior?.name||kind}
+  }
+ }
+ function updateInteriorVisitors(dt,now){
+  interiorVisitors.forEach(actor=>{
+   if(actor.wait>0){actor.wait-=dt/1000;actor.arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*Math.sin(now*.003+actor.phase)*.08);return}
+   const target=actor.points[actor.index],dx=target.x-actor.group.position.x,dz=target.z-actor.group.position.z,dist=Math.hypot(dx,dz);
+   if(dist<.16){actor.index=(actor.index+1)%actor.points.length;actor.wait=actor.index===0?1.2: .35;return}
+   const step=Math.min(dist,.022*dt/16.67);actor.group.position.x+=dx/dist*step;actor.group.position.z+=dz/dist*step;actor.group.rotation.y=Math.atan2(dx,dz);
+   const swing=Math.sin(now*.012+actor.phase)*.3;actor.arms.forEach((arm,i)=>arm.rotation.x=(i?-1:1)*swing);
+  });
+ }
  function enterInterior(b){
   if(activeInterior)return;activeInterior=b;interiorReturn={x:b.x,z:b.z+b.d/2+2.5};player.position.set(0,0,2.7);player.rotation.y=Math.PI;
   cityRoot.visible=false;interiorRoot.visible=true;clearInterior();
@@ -1661,14 +1699,14 @@ if('serviceWorker' in navigator){
   interiorBox(2.1,2.7,.12,0,0,4.82,door);
   interiorBox(3.2,1.8,.08,0,1.4,-4.82,accent);
   interiorBox(1.2,1.6,.1,-4.82,1,-1.8,glass);interiorBox(1.2,1.6,.1,4.82,1,-1.8,glass);
-  addInteriorFurniture(b.kind);createInteriorWorker();
+  addInteriorFurniture(b.kind);createInteriorWorker();spawnInteriorVisitors(b.kind);
   const lamp=new T.PointLight(0xffe3b2,1.5,24);lamp.position.set(0,3.1,0);interiorRoot.add(lamp);
   const ambient=new T.HemisphereLight(0xffffff,0x665747,.8);interiorRoot.add(ambient);
   stage.classList.add('in-interior');status.textContent=b.name+' · iç mekân';info.textContent=b.name+' içindesin. Joystick ile dolaşabilir, “Şehre dön” ile dışarı çıkabilirsin.';
   theta=0;phi=.82;radius=10;cameraUpdate();
  }
  function exitInterior(){
-  if(!activeInterior)return;const b=activeInterior;activeInterior=null;interiorWorkstations=[];interiorWorker=null;interiorWorkerArms=[];interiorRoot.visible=false;cityRoot.visible=true;
+  if(!activeInterior)return;const b=activeInterior;activeInterior=null;interiorWorkstations=[];interiorWorker=null;interiorWorkerArms=[];interiorVisitors=[];interiorRoot.visible=false;cityRoot.visible=true;
   player.position.set(interiorReturn.x,0,interiorReturn.z);stage.classList.remove('in-interior');status.textContent='3D şehir aktif · '+structures.length+' yapı · canlı NPC simülasyonu';
   info.textContent=b.name+' dışındasın. Şehirde dolaşmaya devam edebilirsin.';theta=.72;phi=1.02;radius=15;cameraUpdate();
  }
@@ -1711,7 +1749,7 @@ function interactNearby(){if(activeInterior){
  document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=15;autoRotate=false;cameraUpdate()});
  document.getElementById("city3DCameraMode")?.addEventListener("click",()=>{cameraMode=cameraMode==="third"?"first":"third";const b=document.getElementById("city3DCameraMode");if(b)b.textContent=cameraMode==="first"?"👤 3. şahıs":"👁️ 1. şahıs";autoRotate=false;cameraUpdate();if(typeof toast==="function")toast(cameraMode==="first"?"Birinci şahıs görünümü":"Üçüncü şahıs görünümü")});
  cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
- let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);if(interiorWorker){const swing=Math.sin(now*.006)*.22;interiorWorkerArms.forEach((arm,i)=>{arm.rotation.z=(i===0?-1:1)*(.12+swing*(i===0?1:-1))})}updateTraffic(dt);updatePeople();updateWalkingNPCs(dt);updateSky(dt);updateSignals();renderer.render(scene,camera)}
+ let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);if(interiorWorker){const swing=Math.sin(now*.006)*.22;interiorWorkerArms.forEach((arm,i)=>{arm.rotation.z=(i===0?-1:1)*(.12+swing*(i===0?1:-1))})}if(activeInterior)updateInteriorVisitors(dt,now);updateTraffic(dt);updatePeople();updateWalkingNPCs(dt);updateSky(dt);updateSignals();renderer.render(scene,camera)}
  animate();applyWeather();if(status)status.textContent='3D şehir aktif · '+structures.length+' yapı · yaşayan şehir simülasyonu';
  // Re-size after the life tab becomes visible, since hidden tabs report zero width.
  document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{setTimeout(resize,80)}));
