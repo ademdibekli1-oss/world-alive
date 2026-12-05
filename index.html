@@ -433,6 +433,12 @@ select option{background:#111d30;color:var(--text)}
 .city3d-exit-interior{position:absolute;z-index:5;right:14px;bottom:64px;background:#f1d18a!important;color:#172231!important;border-color:#fff0c8!important;font-weight:800;display:none}
 .city3d-stage.in-interior .city3d-exit-interior{display:block}
 .city3d-stage.in-interior .city3d-hud b:after{content:" / İÇ MEKÂN";color:#f2d18b}
+
+.city3d-vehicle-button{position:absolute;z-index:4;right:14px;bottom:72px;background:#d9e7f2!important;color:#15263a!important;border-color:#fff!important;font-weight:800}
+.city3d-stage.driving .city3d-vehicle-button{background:#e5b95f!important;color:#172231!important}
+.city3d-vehicle-hud{position:absolute;z-index:4;right:14px;top:58px;padding:8px 10px;border-radius:9px;background:#102033dc;color:#fff;font-size:11px;display:none;pointer-events:none}
+.city3d-stage.driving .city3d-vehicle-hud{display:block}
+@media(max-width:700px){.city3d-vehicle-button{bottom:72px;right:12px}.city3d-vehicle-hud{top:56px;right:10px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -537,6 +543,8 @@ select option{background:#111d30;color:var(--text)}
      <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div>
      <div class="city3d-player-hud" id="city3DPlayerHud">Karakter: hazırlanıyor · WASD / joystick</div>
      <button type="button" class="city3d-interact" id="city3DInteract">Etkileşim</button>
+     <button type="button" class="city3d-vehicle-button" id="city3DVehicleButton">🚗 Araca bin</button>
+     <div class="city3d-vehicle-hud" id="city3DVehicleHud">SÜRÜŞ MODU · WASD / JOYSTICK</div>
      <button type="button" class="city3d-exit-interior" id="city3DExitInterior">← Şehre dön</button>
      <canvas id="city3DCanvas" aria-label="Etkileşimli üç boyutlu Yeni Ufuk şehri"></canvas>
     </div>
@@ -1421,6 +1429,64 @@ if('serviceWorker' in navigator){
   });
  }
 
+
+ // Driveable personal car and ambient traffic.
+ const trafficRoot=new T.Group();cityRoot.add(trafficRoot);
+ let inVehicle=false,activeCar=null,carHeading=0,carSpeed=0;
+ function makeCar(color=0x376f9c){
+  const g=new T.Group(),paint=mat(color,.48),glass=mat(0x8fb5c6,.3),rubber=mat(0x20252b),rim=mat(0xaab3b9,.45),lamp=mat(0xffe5a8);
+  const chassis=new T.Mesh(new T.BoxGeometry(1.65,.48,3.05),paint);chassis.position.y=.62;chassis.castShadow=true;g.add(chassis);
+  const cabin=new T.Mesh(new T.BoxGeometry(1.35,.62,1.55),glass);cabin.position.set(0,1.13,-.12);cabin.castShadow=true;g.add(cabin);
+  const roof=new T.Mesh(new T.BoxGeometry(1.25,.12,1.4),paint);roof.position.set(0,1.48,-.12);g.add(roof);
+  for(const x of [-.82,.82])for(const z of [-.95,.95]){
+   const w=new T.Mesh(new T.CylinderGeometry(.31,.31,.18,12),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.34,z);w.castShadow=true;g.add(w);
+   const hub=new T.Mesh(new T.CylinderGeometry(.14,.14,.19,10),rim);hub.rotation.z=Math.PI/2;hub.position.set(x,.34,z);g.add(hub);
+  }
+  for(const x of [-.48,.48]){const l=new T.Mesh(new T.BoxGeometry(.3,.16,.06),lamp);l.position.set(x,.7,1.54);g.add(l)}
+  g.userData.wheels=g.children.filter(o=>o.geometry&&o.geometry.type==='CylinderGeometry');return g;
+ }
+ const playerCar=makeCar(0x286b9a);playerCar.position.set(-6,0,4);cityRoot.add(playerCar);
+ const traffic=[];
+ const trafficLanes=[
+  {x:-18,z:-28,axis:'z',dir:1,color:0xb85e4d},{x:6,z:28,axis:'z',dir:-1,color:0xd5b65d},
+  {x:18,z:-28,axis:'z',dir:1,color:0x5e8a69},{x:-30,z:-12,axis:'x',dir:1,color:0x7b78ad},
+  {x:30,z:0,axis:'x',dir:-1,color:0xb9c1c8},{x:-30,z:12,axis:'x',dir:1,color:0x9c704d}
+ ];
+ trafficLanes.forEach((lane,i)=>{const car=makeCar(lane.color);car.position.set(lane.x,0,lane.z);car.rotation.y=lane.axis==='z'?(lane.dir>0?0:Math.PI):(lane.dir>0?Math.PI/2:-Math.PI/2);trafficRoot.add(car);traffic.push({car,lane,speed:.035+(i%3)*.012})});
+ function toggleVehicle(){
+  if(activeInterior){if(typeof toast==='function')toast('Önce binadan çıkmalısın.');return}
+  const button=document.getElementById('city3DVehicleButton');
+  if(!inVehicle){
+   const d=Math.hypot(player.position.x-playerCar.position.x,player.position.z-playerCar.position.z);
+   if(d>8){info.textContent='Araca binmek için mavi otomobile yaklaşmalısın.';if(typeof toast==='function')toast('Araca yaklaşmalısın.');return}
+   inVehicle=true;activeCar=playerCar;player.visible=false;activeCar.visible=true;activeCar.position.set(player.position.x,0,player.position.z);carHeading=player.rotation.y;activeCar.rotation.y=carHeading;
+   stage.classList.add('driving');button.textContent='🚶 Araçtan in';info.textContent='Araca bindin. Joystick veya WASD ile sür; aracı durdurup düğmeye basarak in.';
+  }else{
+   inVehicle=false;carSpeed=0;player.position.set(activeCar.position.x+1.8,0,activeCar.position.z);player.visible=true;activeCar=null;stage.classList.remove('driving');button.textContent='🚗 Araca bin';info.textContent='Araçtan indin. Şehirde yürümeye devam edebilirsin.';
+  }
+  cameraUpdate();
+ }
+ document.getElementById('city3DVehicleButton')?.addEventListener('click',toggleVehicle);
+ function updateTraffic(dt){
+  traffic.forEach(({car,lane,speed})=>{
+   if(lane.axis==='z'){car.position.z+=lane.dir*speed*dt/16.67;if(car.position.z>34)car.position.z=-34;if(car.position.z< -34)car.position.z=34}
+   else{car.position.x+=lane.dir*speed*dt/16.67;if(car.position.x>34)car.position.x=-34;if(car.position.x< -34)car.position.x=34}
+  });
+ }
+ function updateCar(dt){
+  if(!inVehicle||!activeCar)return;
+  let throttle=moveZ+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+  let steer=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  carSpeed+=throttle*.0028*(dt/16.67);carSpeed*=Math.pow(.985,dt/16.67);carSpeed=Math.max(-.16,Math.min(.28,carSpeed));
+  if(Math.abs(carSpeed)>.003)carHeading+=steer*.035*(dt/16.67)*(carSpeed>=0?1:-1);
+  const nx=activeCar.position.x+Math.sin(carHeading)*carSpeed*(dt/16.67),nz=activeCar.position.z+Math.cos(carHeading)*carSpeed*(dt/16.67);
+  if(!blocked(nx,nz)){activeCar.position.x=nx;activeCar.position.z=nz}else carSpeed=0;
+  activeCar.rotation.y=carHeading;
+  activeCar.userData.wheels.forEach(w=>{w.rotation.x+=carSpeed*dt*.09});
+  const hud=document.getElementById('city3DVehicleHud');if(hud)hud.textContent='SÜRÜŞ · '+Math.round(Math.abs(carSpeed)*420)+' km/sa · W/S gaz-fren · A/D yön';
+  cameraUpdate();
+ }
+
  // Player avatar: a controllable third-person character.
  const player=new T.Group();scene.add(player);player.position.set(0,0,5);
  const playerParts={};
@@ -1450,7 +1516,7 @@ if('serviceWorker' in navigator){
   const swing=moving?Math.sin(walkPhase)*.62:0;
   playerParts.armL.rotation.x=swing;playerParts.armR.rotation.x=-swing;playerParts.legL.rotation.x=-swing;playerParts.legR.rotation.x=swing;
   if(playerHud)playerHud.textContent=(moving?'Yürüyorsun':'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick';
-  if(moving){cameraUpdate()}
+  if(moving&&!inVehicle){cameraUpdate()}
  }
  
  function interiorBox(w,h,d,x,y,z,material,group=interiorRoot){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
@@ -1493,7 +1559,7 @@ if('serviceWorker' in navigator){
  document.getElementById('city3DInteract')?.addEventListener('click',interactNearby);
 
  const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=15,autoRotate=false;
- function cameraUpdate(){phi=Math.max(.28,Math.min(1.28,phi));radius=Math.max(8,Math.min(30,radius));const focus=player?player.position:new T.Vector3(0,0,0);const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z)}
+ function cameraUpdate(){phi=Math.max(.28,Math.min(1.28,phi));radius=Math.max(8,Math.min(30,radius));const focus=(inVehicle&&activeCar)?activeCar.position:(player?player.position:new T.Vector3(0,0,0));const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z)}
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi};canvas.setPointerCapture?.(e.pointerId)}
  function pointerMove(e){if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;theta=down.theta-dx*.006;phi=down.phi+dy*.0045;cameraUpdate()}
@@ -1508,7 +1574,7 @@ if('serviceWorker' in navigator){
  document.getElementById('city3DRotate')?.addEventListener('click',()=>{autoRotate=!autoRotate;status.textContent=autoRotate?'Otomatik kamera dönüşü açık':'Kamera dönüşü kapalı'});
  document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=15;autoRotate=false;cameraUpdate()});
  cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
- let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;if(autoRotate&&!down){theta+=.0018;cameraUpdate()}updatePlayer(dt);updatePeople();renderer.render(scene,camera)}
+ let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);updateTraffic(dt);updatePeople();renderer.render(scene,camera)}
  animate();if(status)status.textContent='3D şehir aktif · '+structures.length+' yapı · canlı NPC simülasyonu';
  // Re-size after the life tab becomes visible, since hidden tabs report zero width.
  document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{setTimeout(resize,80)}));
