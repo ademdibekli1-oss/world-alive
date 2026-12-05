@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
 <main class="main">
  <header class="top"><div class="crumb">WORLD ALIVE <span style="color:#526781"> / </span><b id="crumb">Genel Bakış</b></div><div class="top-right"><span class="turn" id="turnLabel">1. TUR · 2026</span><button id="nextTurn" class="primary">Turu Bitir →</button><div class="avatar">L</div></div></header>
  <div class="content">
-  <section class="welcome"><div><div class="eyebrow">YENİ BİR DÜNYA, YENİ BİR DÜZEN</div><h1>Hoş geldin, Lider.</h1><p>Kararların ekonomiyi, şehirleri ve dünyanın geleceğini şekillendirir.</p></div><div class="actions"><button id="saveBtn">☑ Oyunu Kaydet</button><button id="resetBtn" class="danger">Sıfırla</button></div></section>
+  <section class="welcome"><div><div class="eyebrow">YENİ BİR DÜNYA, YENİ BİR DÜZEN</div><h1>Hoş geldin, Lider.</h1><p>Kararların ekonomiyi, şehirleri ve dünyanın geleceğini şekillendirir.</p></div><div class="actions"><button id="saveBtn">☑ Oyunu Kaydet</button><button id="exportBtn">⬇ Yedek İndir</button><button id="importBtn">⬆ Yedek Yükle</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="resetBtn" class="danger">Sıfırla</button></div></section>
   <section class="view active" id="view-overview">
    <div class="grid stats">
     <div class="card"><div class="stat-label">Hazine</div><div class="stat-value" id="money">₺ 125.000</div><div class="stat-foot">▲ Devlet bütçesi</div></div>
@@ -147,7 +147,7 @@ function render(){
  const feed=$('feed');feed.innerHTML='';(state.events.length?state.events:[{icon:'📰',text:'Yeni yönetim dönemi başladı. Halk senden güçlü bir ekonomi bekliyor.',tag:'İç politika'},{icon:'🤝',text:'Komşu devletler bölgesel ticaret görüşmelerine açık.',tag:'Diplomasi'}]).slice(0,5).forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">'+e.icon+'</div><div><p></p><small></small></div>';d.querySelector('p').textContent=e.text;d.querySelector('small').textContent='Tur '+(e.turn||state.turn)+' · '+e.tag;feed.appendChild(d)});
 }
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-function save(){localStorage.setItem('worldAliveSave',JSON.stringify(state));toast('Oyun bu cihazda kaydedildi.')}
+function save(){try{localStorage.setItem('worldAliveSave',JSON.stringify(state));toast('Oyun bu tarayıcıda kaydedildi.')}catch(error){toast('Tarayıcı kalıcı kayda izin vermedi. Yedek indirmeni öneririm.');console.warn('Kayıt alanı kullanılamıyor:',error)}}
 function event(text,icon='📌',tag='Yönetim'){state.events.unshift({text,icon,tag,turn:state.turn});state.events=state.events.slice(0,12)}
 function spend(cost){if(state.money<cost){toast('Yetersiz hazine!');return false}state.money-=cost;return true}
 const actions={
@@ -224,6 +224,22 @@ turnButton.addEventListener('click',()=>{
  render();save();
 });
 render();
+
+$('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({game:'WORLD ALIVE',version:1,savedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='world-alive-kayit.json';a.click();URL.revokeObjectURL(url);toast('Kayıt yedeği indirildi.');
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());const incoming=data.state||data;
+  if(!incoming||typeof incoming!=='object'||!Number.isFinite(Number(incoming.turn))||!Number.isFinite(Number(incoming.money)))throw new Error('Geçersiz kayıt');
+  state={...JSON.parse(JSON.stringify(initial)),...incoming,laws:{...initial.laws,...(incoming.laws||{})},aiRelations:{...initial.aiRelations,...(incoming.aiRelations||{})},aiNations:{...initial.aiNations,...(incoming.aiNations||{})},events:Array.isArray(incoming.events)?incoming.events:[],aiLog:Array.isArray(incoming.aiLog)?incoming.aiLog:[]};
+  save();render();toast('Kayıt yedeği başarıyla yüklendi.');
+ }catch(error){toast('Yedek dosyası okunamadı.');console.error(error)}
+ e.target.value='';
+});
 
 </script>
 </body>
