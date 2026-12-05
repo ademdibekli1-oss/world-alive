@@ -48,7 +48,7 @@ export class WorldService implements OnModuleInit, OnModuleDestroy {
     this.nationsState.push(nation);
     return nation;
   }
-  advanceTurn() {
+  async advanceTurn() {
     this.turn += 1;
     for (const nation of this.nationsState) {
       nation.treasury += Math.round(nation.population * 0.025) - nation.army * 2;
