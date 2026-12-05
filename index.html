@@ -420,6 +420,15 @@ select option{background:#111d30;color:var(--text)}
 .city3d-caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:9px}
 .city3d-info{margin-top:10px}
 @media(max-width:700px){.city3d-stage{height:58vh;min-height:340px}.city3d-hud{max-width:70%;padding:7px 9px}.city3d-toolbar{top:8px;right:8px}.city3d-toolbar button{min-height:34px;padding:5px 9px}}
+
+/* Third-person player controls */
+.city3d-player-hud{position:absolute;left:12px;bottom:12px;z-index:3;padding:8px 11px;border-radius:10px;background:#102033dc;color:#fff;font-size:11px;pointer-events:none}
+.city3d-joystick{position:absolute;z-index:4;left:16px;bottom:58px;width:116px;height:116px;border:2px solid #ffffff88;border-radius:50%;background:#14263b88;touch-action:none;display:grid;place-items:center;user-select:none}
+.city3d-joystick:before{content:"";width:44px;height:44px;border-radius:50%;background:#dce9f2cc;border:2px solid #fff;box-shadow:0 2px 9px #0006}
+.city3d-joystick.active:before{opacity:.8}
+.city3d-interact{position:absolute;z-index:4;right:14px;bottom:20px;background:#c99c48!important;color:#172231!important;border-color:#f2d28b!important;font-weight:800}
+@media(min-width:800px){.city3d-joystick{width:100px;height:100px;left:20px;bottom:18px}.city3d-interact{bottom:22px}}
+@media(max-width:700px){.city3d-hud{top:10px}.city3d-player-hud{bottom:12px;left:12px}.city3d-joystick{bottom:52px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -521,6 +530,9 @@ select option{background:#111d30;color:var(--text)}
     <div class="city3d-stage" id="city3DStage">
      <div class="city3d-hud"><b>WORLD ALIVE / 3D</b><small>Şehri sürükleyerek döndür · tekerlekle yakınlaş · binalara dokun</small></div>
      <div class="city3d-toolbar"><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
+     <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div>
+     <div class="city3d-player-hud" id="city3DPlayerHud">Karakter: hazırlanıyor · WASD / joystick</div>
+     <button type="button" class="city3d-interact" id="city3DInteract">Etkileşim</button>
      <canvas id="city3DCanvas" aria-label="Etkileşimli üç boyutlu Yeni Ufuk şehri"></canvas>
     </div>
     <div class="city3d-caption"><span>🖱️ Sürükle: kamera · Kaydır: zoom · Dokun: bina seç</span><span id="city3DStatus">3D şehir hazırlanıyor…</span></div>
@@ -1401,8 +1413,43 @@ if('serviceWorker' in navigator){
    g.position.set(px,0,pz);g.rotation.y=Math.sin(performance.now()*.001+i)*.08;
   });
  }
- const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=54,autoRotate=false;
- function cameraUpdate(){phi=Math.max(.25,Math.min(1.42,phi));radius=Math.max(22,Math.min(78,radius));camera.position.set(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.lookAt(0,0,0)}
+
+ // Player avatar: a controllable third-person character.
+ const player=new T.Group();cityRoot.add(player);player.position.set(0,0,5);
+ const playerParts={};
+ const playerSkin=mat(0xe2b38f),playerClothes=mat(0x245f91),playerPants=mat(0x27384d),playerShoe=mat(0x202a33);
+ const torso=new T.Mesh(new T.CapsuleGeometry(.34,.62,4,8),playerClothes);torso.position.y=1.12;torso.castShadow=true;player.add(torso);
+ const head=new T.Mesh(new T.SphereGeometry(.25,12,10),playerSkin);head.position.y=1.85;head.castShadow=true;player.add(head);
+ const hair=new T.Mesh(new T.SphereGeometry(.255,10,7,0,Math.PI*2,0,Math.PI*.52),mat(0x382b25));hair.position.y=1.94;player.add(hair);
+ function limb(w,h,d,material,x,y){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y,0);m.castShadow=true;player.add(m);return m}
+ playerParts.armL=limb(.16,.62,.18,playerSkin,-.43,1.2);playerParts.armR=limb(.16,.62,.18,playerSkin,.43,1.2);
+ playerParts.legL=limb(.2,.62,.22,playerPants,-.17,.48);playerParts.legR=limb(.2,.62,.22,playerPants,.17,.48);
+ const shadow=new T.Mesh(new T.CircleGeometry(.55,18),new T.MeshBasicMaterial({color:0x17202a,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;player.add(shadow);
+ let moveX=0,moveZ=0,walkPhase=0;const keys={};
+ const joystick=document.getElementById('city3DJoystick'),playerHud=document.getElementById('city3DPlayerHud');
+ function setJoystick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len}moveX=x;moveZ=y;joystick.style.setProperty('--jx',(x*28)+'px');joystick.style.setProperty('--jy',(y*28)+'px');joystick.style.setProperty('background','radial-gradient(circle at calc(50% + '+(x*28)+'px) calc(50% + '+(y*28)+'px),#e5edf5 0 19px,#14263b99 21px)')}
+ if(joystick){joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystick.setPointerCapture(e.pointerId);joystick.classList.add('active');setJoystick(e)});joystick.addEventListener('pointermove',e=>{if(joystick.hasPointerCapture(e.pointerId))setJoystick(e)});const stop=()=>{moveX=0;moveZ=0;joystick.classList.remove('active');joystick.style.removeProperty('background')};joystick.addEventListener('pointerup',stop);joystick.addEventListener('pointercancel',stop)}
+ window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys[e.code]=true;e.preventDefault()}});
+ window.addEventListener('keyup',e=>{keys[e.code]=false});
+ function blocked(x,z){if(Math.abs(x)>31||Math.abs(z)>31)return true;return structures.some(b=>b.h>1&&Math.abs(x-b.x)<b.w/2+.55&&Math.abs(z-b.z)<b.d/2+.55)}
+ function updatePlayer(dt){
+  let x=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  let z=moveZ+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}
+  const moving=len>.08,speed=.105*(dt/16.67);
+  if(moving){const nx=player.position.x+x*speed,nz=player.position.z+z*speed;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;
+   player.rotation.y=Math.atan2(x,z);walkPhase+=dt*.012;
+  }
+  const swing=moving?Math.sin(walkPhase)*.62:0;
+  playerParts.armL.rotation.x=swing;playerParts.armR.rotation.x=-swing;playerParts.legL.rotation.x=-swing;playerParts.legR.rotation.x=swing;
+  if(playerHud)playerHud.textContent=(moving?'Yürüyorsun':'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick';
+  if(moving){cameraUpdate()}
+ }
+ function interactNearby(){let nearest=null,dist=Infinity;structures.forEach(b=>{const d=Math.hypot(player.position.x-b.x,player.position.z-b.z);if(d<dist){dist=d;nearest=b}});if(nearest&&dist<9){info.textContent=nearest.name+' · '+nearest.kind+' · Yakındasın. Bina etkileşimi sonraki aşamada genişletilecek.';if(typeof toast==='function')toast(nearest.name+' yakınındasın.')}else{info.textContent='Yakında etkileşime geçilecek bir bina yok. Şehirde dolaş.';if(typeof toast==='function')toast('Bir binaya yaklaşmalısın.')}} 
+ document.getElementById('city3DInteract')?.addEventListener('click',interactNearby);
+
+ const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=15,autoRotate=false;
+ function cameraUpdate(){phi=Math.max(.28,Math.min(1.28,phi));radius=Math.max(8,Math.min(30,radius));const focus=player?player.position:new T.Vector3(0,0,0);const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+1.15,focus.z)}
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi};canvas.setPointerCapture?.(e.pointerId)}
  function pointerMove(e){if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;theta=down.theta-dx*.006;phi=down.phi+dy*.0045;cameraUpdate()}
@@ -1415,9 +1462,9 @@ if('serviceWorker' in navigator){
  document.getElementById('city3DZoomIn')?.addEventListener('click',()=>{radius-=5;cameraUpdate()});
  document.getElementById('city3DZoomOut')?.addEventListener('click',()=>{radius+=5;cameraUpdate()});
  document.getElementById('city3DRotate')?.addEventListener('click',()=>{autoRotate=!autoRotate;status.textContent=autoRotate?'Otomatik kamera dönüşü açık':'Kamera dönüşü kapalı'});
- document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=54;autoRotate=false;cameraUpdate()});
+ document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=15;autoRotate=false;cameraUpdate()});
  cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
- function animate(){requestAnimationFrame(animate);if(autoRotate&&!down){theta+=.0018;cameraUpdate()}updatePeople();renderer.render(scene,camera)}
+ let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;if(autoRotate&&!down){theta+=.0018;cameraUpdate()}updatePlayer(dt);updatePeople();renderer.render(scene,camera)}
  animate();if(status)status.textContent='3D şehir aktif · '+structures.length+' yapı · canlı NPC simülasyonu';
  // Re-size after the life tab becomes visible, since hidden tabs report zero width.
  document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{setTimeout(resize,80)}));
