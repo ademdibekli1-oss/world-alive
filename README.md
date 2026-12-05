@@ -8,7 +8,7 @@
 2. Dosyayı Android telefonunda veya bilgisayarında bir tarayıcıyla aç.
 3. Oyuna başla. İnternet bağlantısı oyun sırasında gerekli değildir.
 
-**Kayıt:** İlerlemen tarayıcının yerel hafızasına otomatik kaydedilir. Aynı cihazda ve aynı tarayıcıda dosyayı yeniden açtığında kaldığın yerden devam edersin. Tarayıcı verilerini temizlersen kayıt silinebilir; bu nedenle kayıt yedeği özelliği sonraki geliştirme hedefidir.
+**Kayıt:** Oyun desteklenen tarayıcı ortamlarda otomatik kaydeder. Ayrıca **Yedek İndir** ile JSON kayıt dosyası alabilir, **Yedek Yükle** ile daha sonra devam edebilirsin. Tarayıcıdan doğrudan `file://` ile açıldığında yerel depolama davranışı tarayıcıya göre değişebilir; bu durumda yedek dosyası kullan. Gizli sekme veya tarayıcı verilerini temizlemek de yerel kayıtları silebilir.
 
 ## Oyunda bulunan sistemler
 
