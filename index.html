@@ -1685,7 +1685,7 @@ function interactNearby(){if(activeInterior){
    info.textContent=nearestStation.label+' · '+nearestStation.task+'. Mesaiyi başlatmak için Kariyer bölümündeki “Mesai yap” düğmesini kullan.';
    if(typeof toast==='function')toast(nearestStation.label+' noktasındasın. Mesai yapabilirsin.');
    const workButton=document.getElementById('characterWorkBtn');
-   if(workButton)workButton.scrollIntoView?.({behavior:'smooth',block:'nearest'});
+   if(workButton){workButton.click();}else if(typeof toast==='function')toast('Mesai düğmesi bulunamadı.');
    return;
   }
   exitInterior();return
