@@ -49,6 +49,8 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
   <button data-view="countries"><span class="ico">🌐</span>Ülkeler</button>
   <button data-view="ai"><span class="ico">◉</span>Yapay Zekâ</button>
   <button data-view="life"><span class="ico">🏙</span>Yaşayan Şehir</button>
+  <button data-view="character"><span class="ico">🧑</span>Karakterim</button>
+  <button data-view="chronicle"><span class="ico">📜</span>Dünya Tarihi</button>
  </nav>
  <div class="side-bottom"><b style="color:#dbe7f6">Erken Erişim Prototipi</b><br>Tek oyunculu oyun döngüsü aktiftir. İlerlemen bu cihazda saklanır.</div>
 </aside>
@@ -158,7 +160,18 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
    <div class="grid layout"><div class="card"><div class="section-head"><h3>Şehir sakinleri</h3><span>MESLEK, AİLE VE KONUT</span></div><div id="lifeResidents" class="feed"></div></div>
    <div class="grid"><div class="card"><div class="section-head"><h3>İşletmeler</h3><span>ŞEHİR EKONOMİSİ</span></div><div id="lifeBusinesses"></div></div><div class="card"><div class="section-head"><h3>Şehir haberleri</h3><span>SON GELİŞMELER</span></div><div id="lifeNews" class="feed"></div></div></div></div>
   </section>
-  <section class="view" id="view-ai">
+  
+<section class="view" id="view-character"><div class="section-head"><h2>Karakterim ve yaşam yolum</h2><span>VATANDAŞTAN DÜNYA LİDERLİĞİNE</span></div>
+<div class="notice">Karma ilerleme: karakterin sıradan vatandaş olarak başlar. Eğitim, meslek, ticaret, askerlik ve toplumsal katkıyla nüfuz kazanıp siyasete yükselebilirsin.</div>
+<div class="grid two"><div class="card"><div class="section-head"><h3>Karakter profili</h3><span id="characterStatus">VATANDAŞ</span></div><div class="sim-grid"><div><div class="sim-muted">Meslek / rol</div><div class="sim-metric" id="characterRole">Vatandaş</div></div><div><div class="sim-muted">Kişisel servet</div><div class="sim-metric" id="characterWallet">₺2.500</div></div><div><div class="sim-muted">Nüfuz</div><div class="sim-metric" id="characterInfluence">0</div></div></div><div class="rowitem"><div>Deneyim</div><b id="characterXP">0 XP</b></div><div class="rowitem"><div>İtibar</div><b id="characterReputation">Yeni</b></div><div class="sim-form"><select id="careerChoice"><option>Vatandaş</option><option>Çiftçi</option><option>İşçi</option><option>Tüccar</option><option>Girişimci</option><option>Gazeteci</option><option>Asker</option><option>Siyasetçi</option><option>Devlet Başkanı</option></select><button class="primary" id="careerChangeBtn">Kariyer yolunu seç</button></div></div>
+<div class="card"><h3>Gelişim faaliyetleri</h3><p class="sim-muted">Eğitim ve toplumsal katkı deneyim, nüfuz ve itibar kazandırır.</p><div class="actions"><button id="characterStudyBtn">📚 Eğitim al · ₺500</button><button id="characterServiceBtn">🤝 Topluma katkı</button></div><div class="notice" id="careerNotice">Vatandaş olarak başladın. Bir meslek seçerek hikâyeni oluştur.</div><div class="rowitem"><div>Sonraki siyasi aşama</div><b id="nextCareer">Yerel temsilci · 20 nüfuz</b></div></div></div>
+<div class="card" style="margin-top:14px"><div class="section-head"><h3>Yaşam hedefleri</h3><span>UZUN VADELİ İLERLEME</span></div><div id="characterGoals"></div></div></section>
+<section class="view" id="view-chronicle"><div class="section-head"><h2>Alternatif Dünya ve tarihçe</h2><span>BU DÜNYANIN HİKÂYESİ</span></div>
+<div class="notice">Alternatif tarih evreni. Bu prototipte dünya kimliği ve tarih kroniği çalışır; tam prosedürel harita ve tarihsel başlangıç üretimi sonraki aşamadır.</div>
+<div class="grid two"><div class="card"><div class="section-head"><h3>Dünya kimliği</h3><span id="worldEra">ALTERNATİF TARİH</span></div><div class="sim-metric" id="worldName">Yeni Ufuk Evreni</div><div class="rowitem"><div>Dünya tohumu</div><b id="worldSeed">—</b></div><div class="rowitem"><div>Tarihî olay</div><b id="chronicleCount">0</b></div><div class="sim-form"><input id="worldNameInput" maxlength="36" placeholder="Dünyana isim ver"><button class="primary" id="worldNameBtn">Adlandır</button></div></div>
+<div class="card"><h3>Alternatif tarih başlangıcı</h3><p id="worldLore" class="sim-muted">Bölgesel güç dengeleri ve ticaret yolları kararlarla şekillenecek.</p><div class="notice">Tek oyunculu oyun ve yapay zekâ ülkeleri aktif. Çok oyunculu sistem daha sonra açılacak.</div></div></div>
+<div class="card" style="margin-top:14px"><div class="section-head"><h3>Dünya kroniği</h3><span>ÖNEMLİ GELİŞMELER</span></div><div id="chronicleList" class="feed"></div></div></section>
+<section class="view" id="view-ai">
    <div class="section-head"><h2>Yapay Zekâ Dünya Simülasyonu</h2><span>OTONOM DEVLETLER</span></div>
    <div class="notice">Yapay zekâ devletleri; ekonomi, halk desteği, askerî güç ve diplomatik ilişkilere göre her hafta karar üretir. Bu sürümde kurallar tabanlı oyun içi simülasyondur; harici bir yapay zekâ servisine bağlı değildir.</div>
    <div class="grid panel-grid">
@@ -520,6 +533,34 @@ $('importFile').addEventListener('change',async e=>{
  advanceLifeDay=function(showToast=true){dailyWithBirth(false);if(life.clock.day%30===0)maybeBirth();renderLife();render();save(true);if(showToast)toast('Gün tamamlandı: ihtiyaçlar, ekonomi ve nüfus güncellendi.')};
  const oldAdvance=advanceGameMinutes;
  advanceGameMinutes=function(minutes){oldAdvance(minutes);life.residents.forEach(p=>{if(life.clock.hour>=p.start&&life.clock.hour<p.end&&p.workStatus==='Çalışıyor')p.energy=Math.max(5,p.energy-.2);if(life.clock.hour>=18&&life.clock.hour<=21)p.social=Math.min(100,p.social+.35)});renderLife()};
+})();
+
+
+/* WORLD ALIVE: alternatif tarih, vatandaş kariyeri ve kronik */
+(function(){
+ const freshWorld=()=>({name:'Yeni Ufuk Evreni',seed:'WA-'+Math.random().toString(36).slice(2,9).toUpperCase(),era:'Alternatif tarih · 2026',lore:'2026 yılında üç bölgesel güç yeni bir düzenin eşiğinde. Ticaret yolları, enerji kaynakları ve siyasi ittifaklar henüz kesinleşmedi. Bu evrenin tarihini vatandaşlar ve devletler yazacak.',chronicle:[]});
+ if(!state.world||typeof state.world!=='object')state.world=freshWorld();
+ if(!Array.isArray(state.world.chronicle))state.world.chronicle=[];
+ if(!state.character||typeof state.character!=='object')state.character={name:'Yeni Vatandaş',role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,age:20,history:[]};
+ const c=state.character,requirements={'Vatandaş':0,'Çiftçi':0,'İşçi':0,'Tüccar':5,'Girişimci':10,'Gazeteci':10,'Asker':5,'Siyasetçi':20,'Devlet Başkanı':80};
+ function record(text,category){const d=state.life.clock;state.world.chronicle.unshift({text,category,date:d.day+'.'+d.month+'.'+d.year});state.world.chronicle=state.world.chronicle.slice(0,100)}
+ const oldEvent=event;event=function(text,icon='📌',tag='Yönetim'){oldEvent(text,icon,tag);record(text,tag)};
+ const put=(id,value)=>{const e=$(id);if(e)e.textContent=value};
+ function paint(){
+  put('characterRole',c.role);put('characterWallet','₺'+fmt(c.wallet));put('characterInfluence',fmt(c.influence));put('characterXP',fmt(c.xp)+' XP');put('characterStatus',c.role.toLocaleUpperCase('tr'));put('characterReputation',c.reputation>=80?'Çok yüksek':c.reputation>=50?'Güvenilir':c.reputation>=20?'Tanınan':'Yeni');
+  put('nextCareer',c.influence<20?'Yerel temsilci · 20 nüfuz':c.influence<50?'Milletvekili · 50 nüfuz':c.influence<80?'Bakan · 80 nüfuz':'Devlet başkanlığına aday olabilirsin');
+  put('worldName',state.world.name);put('worldSeed',state.world.seed);put('worldEra',state.world.era);put('chronicleCount',state.world.chronicle.length);
+  const lore=$('worldLore');if(lore)lore.textContent=state.world.lore;
+  const list=$('chronicleList');if(list){list.innerHTML='';const entries=state.world.chronicle.length?state.world.chronicle:[{text:'Alternatif dünya kuruldu. Henüz tarihî kayıt yok.',category:'Başlangıç',date:'1.1.2026'}];entries.slice(0,30).forEach(x=>{const row=document.createElement('div');row.className='event';const icon=document.createElement('div');icon.className='event-icon';icon.textContent='📜';const body=document.createElement('div'),p=document.createElement('p'),small=document.createElement('small');p.textContent=x.text;small.textContent=x.date+' · '+x.category;body.append(p,small);row.append(icon,body);list.append(row)})}
+  const goals=$('characterGoals');if(goals){goals.innerHTML='';[['Meslek deneyimi',c.xp>=10],['Toplumda tanınma',c.influence>=20],['Siyasi nüfuz',c.influence>=50],['Devlet yönetimi',c.influence>=80]].forEach(([t,done])=>{const row=document.createElement('div');row.className='rowitem';const a=document.createElement('span'),b=document.createElement('b');a.textContent=t;b.textContent=done?'✓ Tamamlandı':'Devam ediyor';row.append(a,b);goals.append(row)})}
+ }
+ const previousRender=render;render=function(){previousRender();paint()};
+ $('careerChoice')?.addEventListener('change',()=>{const role=$('careerChoice').value,need=requirements[role]||0;put('careerNotice',c.influence<need?role+' olmak için '+need+' nüfuz gerekiyor.':role+' yolunu seçebilirsin.')});
+ $('careerChangeBtn')?.addEventListener('click',()=>{const role=$('careerChoice').value,need=requirements[role]||0;if(c.influence<need){toast('Bu kariyer için '+need+' nüfuz gerekiyor.');return}c.role=role;c.xp+=5;c.reputation=Math.min(100,c.reputation+2);event('Karakter '+role+' yoluna girdi.','🧭','Kariyer');paint();save();toast('Kariyer güncellendi.')});
+ $('characterStudyBtn')?.addEventListener('click',()=>{if(c.wallet<500){toast('Eğitim için ₺500 gerekiyor.');return}c.wallet-=500;c.xp+=12;c.influence=Math.min(100,c.influence+1);c.reputation=Math.min(100,c.reputation+2);event('Karakter eğitim aldı ve deneyim kazandı.','📚','Eğitim');paint();save();toast('Eğitim tamamlandı.')});
+ $('characterServiceBtn')?.addEventListener('click',()=>{c.xp+=5;c.influence=Math.min(100,c.influence+3);c.reputation=Math.min(100,c.reputation+5);event('Karakter yerel topluma katkıda bulundu.','🤝','Toplum');paint();save();toast('Toplumsal itibar arttı.')});
+ $('worldNameBtn')?.addEventListener('click',()=>{const n=$('worldNameInput').value.trim();if(n.length<3){toast('Dünya adı en az 3 karakter olmalı.');return}state.world.name=n;record('Dünya '+n+' olarak adlandırıldı.','Dünya tarihi');paint();save();toast('Dünya adı kaydedildi.')});
+ save(true);paint();
 })();
 
 // WORLD ALIVE PWA: Android ana ekrana kurulum ve çevrimdışı uygulama kabuğu.
