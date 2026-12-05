@@ -350,6 +350,17 @@ select option{background:#111d30;color:var(--text)}
 .map-resident{pointer-events:none}
 .city-place-info{margin-top:9px;min-height:48px}
 
+
+.region-economy{margin-top:16px}
+.region-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.region-card{border:1px solid var(--line);background:#111f32;border-radius:12px;padding:13px;min-width:0}
+.region-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.region-card-head b{font-size:13px}
+.region-card-details,.region-road-status{font-size:11px;color:var(--muted);margin-top:8px}
+.region-card .actions{margin-top:10px}
+.region-card button{font-size:10px;padding:7px 9px}
+@media(max-width:640px){.region-grid{grid-template-columns:1fr}.region-card{padding:11px}}
+
 </style>
 </head>
 <body>
@@ -405,7 +416,7 @@ select option{background:#111d30;color:var(--text)}
     </div>
    </div>
   </section>
-  <section class="view" id="view-world"><div class="notice">Kurgusal dünya haritası · Katmanları değiştir, yakınlaştır ve bölgeleri seçerek mevcut simülasyon verilerini incele.</div><div class="card world-map-card"><div class="section-head"><h2>Dünya Haritası</h2><span id="mapStatus">3 BÖLGE · 2 AI DEVLETİ</span></div><div class="map-toolbar"><div class="map-layers"><button class="map-layer active" data-map-layer="political">Siyasi</button><button class="map-layer" data-map-layer="economy">Ekonomi</button><button class="map-layer" data-map-layer="population">Nüfus</button><button class="map-layer" data-map-layer="transport">Ulaşım</button></div><div class="map-zoom"><button data-map-zoom="-1" aria-label="Uzaklaştır">−</button><button data-map-zoom="reset">Sıfırla</button><button data-map-zoom="1" aria-label="Yakınlaştır">+</button></div></div><div class="map world-map" id="worldMap" data-layer="political"><div class="map-world-art" id="mapWorldArt"><div class="map-grid-glow"></div><div class="map-ocean-label ocean-north">KUZEY DENİZİ</div><div class="map-ocean-label ocean-south">GÜNEY OKYANUSU</div><div class="land a"></div><div class="land b"></div><div class="land c"></div><div class="map-region region-central"></div><div class="map-region region-east"></div><div class="map-region region-south"></div><div class="map-route route-one"></div><div class="map-route route-two"></div><button class="map-node capital-node" data-region="Merkez Bölge"><span>⌂</span><b>Yeni Ufuk</b></button><button class="map-node east-node" data-region="Doğu Yaylası"><span>⌂</span><b>Doğu Yaylası</b></button><button class="map-node port-node" data-region="Güney Limanı"><span>⚓</span><b>Güney Limanı</b></button><button class="map-node north-node" data-region="Kuzey Federasyonu"><span>🏳</span><b>Kuzey Federasyonu</b></button><button class="map-node south-node" data-region="Güney Birliği"><span>🏳</span><b>Güney Birliği</b></button></div><div class="map-overlay-label">WORLD ALIVE <span>· KURGUSAL HARİTA</span></div><div class="map-legend"><span>🟡 Başkent</span><span>🟢 Yerleşim</span><span>⚓ Liman</span><span>🔵 AI devletleri</span></div></div><div class="map-footnote">İşaretlere dokunarak bölge bilgilerini görüntüle. Katmanlar mevcut oyun verilerini görsel olarak sunar.</div><div id="regionInfo" class="notice region-info" style="margin:12px 0 0">Bir bölge veya ülke seç.</div></div></section>
+  <section class="view" id="view-world"><div class="notice">Kurgusal dünya haritası · Katmanları değiştir, yakınlaştır ve bölgeleri seçerek mevcut simülasyon verilerini incele.</div><div class="card world-map-card"><div class="section-head"><h2>Dünya Haritası</h2><span id="mapStatus">3 BÖLGE · 2 AI DEVLETİ</span></div><div class="map-toolbar"><div class="map-layers"><button class="map-layer active" data-map-layer="political">Siyasi</button><button class="map-layer" data-map-layer="economy">Ekonomi</button><button class="map-layer" data-map-layer="population">Nüfus</button><button class="map-layer" data-map-layer="transport">Ulaşım</button></div><div class="map-zoom"><button data-map-zoom="-1" aria-label="Uzaklaştır">−</button><button data-map-zoom="reset">Sıfırla</button><button data-map-zoom="1" aria-label="Yakınlaştır">+</button></div></div><div class="map world-map" id="worldMap" data-layer="political"><div class="map-world-art" id="mapWorldArt"><div class="map-grid-glow"></div><div class="map-ocean-label ocean-north">KUZEY DENİZİ</div><div class="map-ocean-label ocean-south">GÜNEY OKYANUSU</div><div class="land a"></div><div class="land b"></div><div class="land c"></div><div class="map-region region-central"></div><div class="map-region region-east"></div><div class="map-region region-south"></div><div class="map-route route-one"></div><div class="map-route route-two"></div><button class="map-node capital-node" data-region="Merkez Bölge"><span>⌂</span><b>Yeni Ufuk</b></button><button class="map-node east-node" data-region="Doğu Yaylası"><span>⌂</span><b>Doğu Yaylası</b></button><button class="map-node port-node" data-region="Güney Limanı"><span>⚓</span><b>Güney Limanı</b></button><button class="map-node north-node" data-region="Kuzey Federasyonu"><span>🏳</span><b>Kuzey Federasyonu</b></button><button class="map-node south-node" data-region="Güney Birliği"><span>🏳</span><b>Güney Birliği</b></button></div><div class="map-overlay-label">WORLD ALIVE <span>· KURGUSAL HARİTA</span></div><div class="map-legend"><span>🟡 Başkent</span><span>🟢 Yerleşim</span><span>⚓ Liman</span><span>🔵 AI devletleri</span></div></div><div class="map-footnote">İşaretlere dokunarak bölge bilgilerini görüntüle. Katmanlar mevcut oyun verilerini görsel olarak sunar.</div><div id="regionInfo" class="notice region-info" style="margin:12px 0 0">Bir bölge veya ülke seç.</div><div class="region-economy"><div class="section-head"><h3>Bölge yönetimi</h3><span>YATIRIM · KAYNAK · ULAŞIM</span></div><div id="worldRegionList" class="region-grid"></div></div></div></section>
   <section class="view" id="view-city"><div class="section-head"><h2>Şehir Yönetimi</h2><span>YERLEŞİMLERİNİ BÜYÜT</span></div><div class="grid panel-grid">
    <div class="card action-card"><div style="font-size:25px">🏛️</div><h3>Yeni Ufuk</h3><p>Ülkenin başkenti. Yönetim, eğitim ve ticaret merkezi.</p><div class="cost">Nüfus 148.500 · Seviye 2</div><button data-action="upgradeCity">Şehri Geliştir · ₺25.000</button></div>
    <div class="card action-card"><div style="font-size:25px">⚓</div><h3>Güney Limanı</h3><p>Deniz ticaretinin ve lojistiğin geliştiği kıyı şehri.</p><div class="cost">Nüfus 100.000 · Seviye 1</div><button data-action="port">Limanı Geliştir · ₺18.000</button></div>
@@ -519,6 +530,14 @@ let state={...initial,...loadedState,laws:{...initial.laws,...(loadedState.laws|
 state.calendarMonth=Number.isFinite(state.calendarMonth)?state.calendarMonth:(Number.isFinite(loadedState.turn)?loadedState.turn:1);state.electionMonth=Number.isFinite(state.electionMonth)?state.electionMonth:(Number.isFinite(loadedState.electionTurn)?loadedState.electionTurn:1);delete state.turn;delete state.electionTurn;
 state.aiDiplomacy=state.aiDiplomacy||{northEast:48,northSouth:42,eastSouth:55};
 state.aiConflicts=Array.isArray(state.aiConflicts)?state.aiConflicts:[];
+const worldRegionDefaults=[
+{id:'central',name:'Merkez Bölge',owner:'player',resource:'Sanayi ve hizmet',level:1,roads:true,output:420,treasury:0,population:148500},
+{id:'east',name:'Doğu Yaylası',owner:'player',resource:'Tarım ve hayvancılık',level:1,roads:false,output:300,treasury:0,population:104000},
+{id:'south',name:'Güney Limanı',owner:'player',resource:'Deniz ticareti',level:1,roads:true,output:360,treasury:0,population:100000}
+];
+state.worldRegions=Array.isArray(state.worldRegions)?state.worldRegions:worldRegionDefaults.map(r=>({...r}));
+worldRegionDefaults.forEach(base=>{let r=state.worldRegions.find(x=>x.id===base.id);if(!r)state.worldRegions.push({...base});else Object.keys(base).forEach(k=>{if(r[k]===undefined)r[k]=base[k]})});
+
 const lifeDefaults={clock:{day:1,month:1,year:2026,hour:7,minute:0},residents:[
 {id:1,name:'Ayşe Demir',job:'Öğretmen',work:'Merkez Okulu',home:'Yeni Ufuk',wallet:18500,energy:82,mood:78,start:8,end:15,emoji:'👩‍🏫'},
 {id:2,name:'Mehmet Kaya',job:'Doktor',work:'Şehir Hastanesi',home:'Yeni Ufuk',wallet:26400,energy:76,mood:84,start:7,end:16,emoji:'👨‍⚕️'},
@@ -551,6 +570,7 @@ state.life.news=Array.isArray(state.life.news)?state.life.news:lifeDefaults.news
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('tr-TR').format(Math.round(n));
 function render(){
+ renderWorldRegions();
  $('money').textContent='₺ '+fmt(state.money);$('population').textContent=fmt(state.population);$('happiness').textContent=state.happiness+'%';$('happyBar').style.width=state.happiness+'%';$('army').textContent=fmt(state.army);$('prestige').textContent=state.prestige;const gc=state.life.clock;$('worldDateTime').textContent=gc.day+'.'+gc.month+'.'+gc.year+' · '+String(gc.hour).padStart(2,'0')+':'+String(gc.minute||0).padStart(2,'0');$('productionIncome').textContent='₺ '+fmt(state.production);
  const feed=$('feed');feed.innerHTML='';(state.events.length?state.events:[{icon:'📰',text:'Yeni yönetim dönemi başladı. Halk senden güçlü bir ekonomi bekliyor.',tag:'İç politika'},{icon:'🤝',text:'Komşu devletler bölgesel ticaret görüşmelerine açık.',tag:'Diplomasi'}]).slice(0,5).forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">'+e.icon+'</div><div><p></p><small></small></div>';d.querySelector('p').textContent=e.text;d.querySelector('small').textContent=(e.date||'Eski kayıt')+' · '+e.tag;feed.appendChild(d)});
 }
@@ -584,7 +604,7 @@ function advanceLifeHour(){advanceGameMinutes(60)}
 function advanceLifeDay(showToast=true){const c=state.life.clock;c.day++;if(c.day>30){c.day=1;c.month++;if(c.month>12){c.month=1;c.year++;state.year=c.year}}let revenue=0,wages=0,tax=0;
 state.life.residents.forEach(p=>{if(c.hour===0){p.energy=Math.min(100,p.energy+18);p.mood=Math.max(25,Math.min(100,p.mood+(p.energy<35?-3:1)));if(p.workStatus!=='İşsiz')p.wallet+=(p.salary||180);else{state.money=Math.max(0,state.money-35);p.mood=Math.max(10,p.mood-1)}const rent=(p.rent||0);if(rent&&p.housing==='Kiracı')p.wallet=Math.max(0,p.wallet-rent)}else p.energy=Math.max(15,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});
 state.life.businesses.forEach(b=>{const turnover=Math.round(b.income*(b.stock>15?1:.35));const payroll=b.workers*55;const businessTax=Math.round(turnover*.08);b.treasury=Math.max(0,(b.treasury||0)+turnover-payroll-businessTax);revenue+=turnover;wages+=payroll;tax+=businessTax;b.stock=Math.max(0,Math.min(100,b.stock-3));if(b.stock<25){b.stock=Math.min(100,b.stock+18);state.life.news.unshift(b.name+' stoklarını yenilemek için tedarik siparişi verdi.')}});
-let monthlyNet=0;if(c.day===1){monthlyNet=8400+state.production-6100;state.money+=monthlyNet;state.population=Math.round(state.population*1.003);state.happiness=Math.max(0,Math.min(100,state.happiness+(state.happiness<50?1:0)));}state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.'+(monthlyNet?' Aylık devlet bütçesi: ₺'+fmt(monthlyNet)+'.':''));state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save(true)}
+let monthlyNet=0;if(c.day===1){processRegionalEconomy();monthlyNet=8400+state.production-6100;state.money+=monthlyNet;state.population=Math.round(state.population*1.003);state.happiness=Math.max(0,Math.min(100,state.happiness+(state.happiness<50?1:0)));}state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.'+(monthlyNet?' Aylık devlet bütçesi: ₺'+fmt(monthlyNet)+'.':''));state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save(true)}
 function advanceGameMinutes(minutes){const c=state.life.clock;for(let i=0;i<minutes;i++){updateResidentMovement();c.minute=(c.minute||0)+1;if(c.minute>=60){c.minute=0;c.hour++;state.life.residents.forEach(p=>{p.energy=Math.max(10,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});if(c.hour>=24){c.hour=0;advanceLifeDay(false);processWarDay();if(c.day%7===0)processWorldPolitics();if(c.day===1){state.calendarMonth++;event('Yeni yönetim ayı başladı. Ekonomi ve yönetim raporları güncellendi.','📅','Dünya zamanı')}}}}renderLife();render();save(true)}
 function advanceLifeHours(hours){advanceGameMinutes(hours*60)}
 $('lifeHour').addEventListener('click',()=>{advanceGameMinutes(60);toast('Oyun zamanı bir saat ilerletildi.')});$('lifeDay').addEventListener('click',()=>{advanceGameMinutes(1440);toast('Bir günlük simülasyon tamamlandı.')});$('lifeWeek').addEventListener('click',()=>{advanceGameMinutes(10080);toast('Yedi günlük simülasyon tamamlandı.')});
@@ -623,6 +643,36 @@ function showCityPlace(name){
  info.innerHTML='<b>'+place.icon+' '+place.name+'</b><div style="color:var(--muted);font-size:12px;margin:3px 0 7px">'+kind+'</div><div class="rowitem"><span>Çalışan NPC</span><b>'+workers.length+'</b></div><div class="rowitem"><span>Şu an burada / bağlantılı sakin</span><b>'+visitors.length+'</b></div>'+(business?'<div class="rowitem"><span>İşletme kasası</span><b>₺'+fmt(business.treasury||0)+'</b></div><div class="rowitem"><span>Stok</span><b>'+fmt(business.stock||0)+'</b></div>':'<small style="color:var(--muted)">Bu konum için ayrı işletme kaydı bulunmuyor.</small>');
  document.querySelectorAll('[data-city-place]').forEach(b=>b.classList.toggle('selected',b.dataset.cityPlace===name));
 }
+function getWorldRegion(id){return state.worldRegions.find(r=>r.id===id)}
+function renderWorldRegions(){
+ const root=$('worldRegionList');if(!root)return;root.innerHTML='';
+ state.worldRegions.filter(r=>r.owner==='player').forEach(r=>{
+  const card=document.createElement('div');card.className='region-card';
+  const title=document.createElement('div');title.className='region-card-head';
+  const name=document.createElement('b');name.textContent=r.name;
+  const level=document.createElement('span');level.className='pill';level.textContent='Seviye '+r.level;
+  title.append(name,level);
+  const details=document.createElement('div');details.className='region-card-details';
+  details.textContent=r.resource+' · Aylık katkı: '+fmt(Math.round(r.output*r.level*(r.roads?1.15:1)))+' üretim';
+  const road=document.createElement('div');road.className='region-road-status';road.textContent=r.roads?'🛣️ Ana ağa bağlı':'⚠️ Yol bağlantısı yok';
+  const actions=document.createElement('div');actions.className='actions';
+  const invest=document.createElement('button');invest.textContent='Geliştir · ₺'+fmt(12000*r.level);invest.dataset.regionAction='upgrade';invest.dataset.regionId=r.id;invest.disabled=r.level>=3;
+  const connect=document.createElement('button');connect.textContent=r.roads?'Yol tamamlandı':'Yol yap · ₺8.000';connect.dataset.regionAction='road';connect.dataset.regionId=r.id;connect.disabled=r.roads;
+  actions.append(invest,connect);card.append(title,details,road,actions);root.append(card);
+ });
+}
+function investWorldRegion(id,action){
+ const r=getWorldRegion(id);if(!r||r.owner!=='player')return;
+ if(action==='upgrade'){if(r.level>=3){toast('Bölge en yüksek gelişim seviyesinde.');return}const cost=12000*r.level;if(!spend(cost))return;r.level++;event(r.name+' bölgesinde '+r.resource+' yatırımı tamamlandı.','🏗️','Bölgesel kalkınma');toast(r.name+' geliştirildi.')}
+ if(action==='road'){if(r.roads)return;if(!spend(8000))return;r.roads=true;state.roads=(state.roads||0)+1;event(r.name+' ana ulaşım ağına bağlandı. Bölgenin ekonomik verimi arttı.','🛣️','Altyapı');toast('Bölge yol ağına bağlandı.')}
+ renderWorldRegions();render();save();
+}
+function processRegionalEconomy(){
+ let output=0,cash=0;
+ state.worldRegions.filter(r=>r.owner==='player').forEach(r=>{const yieldValue=Math.round(r.output*r.level*(r.roads?1.15:1));output+=yieldValue;cash+=Math.round(yieldValue*.35);r.treasury=(r.treasury||0)+cash});
+ state.production+=output;state.money+=cash;
+ if(output||cash)event('Bölgesel ekonomi: +'+fmt(output)+' üretim, +₺'+fmt(cash)+' hazine geliri.','📦','Bölgesel ekonomi');
+}
 function showMapRegion(name){
  const el=$('regionInfo');if(!el)return;
  const residents=state.life?.residents||[],businesses=(state.life?.businesses||[]).filter(b=>!b.closed);
@@ -632,6 +682,10 @@ function showMapRegion(name){
  else if(name==='Güney Limanı'){description='Deniz ticareti ve lojistik bağlantılarının toplandığı kıyı yerleşimi.';population='100.000';activity='Liman · Ticaret';status='Kıyı şehri · Ticaret kapısı'}
  else if(name==='Kuzey Federasyonu'){const n=state.aiNations?.north||{};description='Otonom yapay zekâ tarafından yönetilen komşu devlet.';population=fmt(n.population||0);activity='Hazine '+fmt(n.treasury||0)+' ₺ · Ordu '+fmt(n.army||0);status='AI devlet · Diplomatik ilişki: '+(state.aiRelations?.north||'Belirsiz')}
  else if(name==='Güney Birliği'){const n=state.aiNations?.south||{};description='Otonom yapay zekâ tarafından yönetilen güney komşusu.';population=fmt(n.population||0);activity='Hazine '+fmt(n.treasury||0)+' ₺ · Ordu '+fmt(n.army||0);status='AI devlet · Diplomatik ilişki: '+(state.aiDiplomacy?.northSouth??50)+'/100'}
+ const regionId=name==='Merkez Bölge'?'central':name==='Doğu Yaylası'?'east':name==='Güney Limanı'?'south':null;
+ const region=regionId?getWorldRegion(regionId):null;
+ if(region){const yieldValue=Math.round(region.output*region.level*(region.roads?1.15:1));status='Kontrol: Senin yönetiminde · Seviye '+region.level;activity=region.resource+' · Aylık üretim katkısı '+fmt(yieldValue);population=fmt(region.population||0)}
+
  const selectedResidents=residents.length;
  el.innerHTML='<b>'+title+'</b><div style="color:var(--muted);font-size:12px;margin:3px 0 8px">'+description+'</div><div class="rowitem"><span>Durum</span><b>'+status+'</b></div><div class="rowitem"><span>Nüfus göstergesi</span><b>'+population+'</b></div><div class="rowitem"><span>Ekonomik faaliyet</span><b>'+activity+'</b></div><small style="color:var(--muted)">Şehir simülasyonundaki kayıtlı NPC: '+selectedResidents+' · Aktif işletme: '+businesses.length+'</small>';
  document.querySelectorAll('[data-region]').forEach(b=>b.classList.toggle('selected',b===document.activeElement));
@@ -641,6 +695,7 @@ document.addEventListener('click',e=>{
  const act=e.target.closest('[data-action]');if(act){actions[act.dataset.action]?.();render();save();return}
  const layer=e.target.closest('[data-map-layer]');if(layer){document.querySelectorAll('[data-map-layer]').forEach(b=>b.classList.toggle('active',b===layer));$('worldMap')?.setAttribute('data-layer',layer.dataset.mapLayer);return}
  const zoom=e.target.closest('[data-map-zoom]');if(zoom){const art=$('mapWorldArt');if(art){let z=Number(art.dataset.zoom||1);z=zoom.dataset.mapZoom==='reset'?1:Math.max(.85,Math.min(1.55,z+Number(zoom.dataset.mapZoom)*.1));art.dataset.zoom=String(z);art.style.transform='scale('+z+')'}return}
+ const regionAction=e.target.closest('[data-region-action]');if(regionAction){investWorldRegion(regionAction.dataset.regionId,regionAction.dataset.regionAction);return}
  const cityPlace=e.target.closest('[data-city-place]');if(cityPlace){showCityPlace(cityPlace.dataset.cityPlace);return}
  const region=e.target.closest('[data-region]');if(region){showMapRegion(region.dataset.region)}
 });
