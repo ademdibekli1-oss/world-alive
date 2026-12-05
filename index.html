@@ -432,6 +432,96 @@ $('importFile').addEventListener('change',async e=>{
 });
 
 
+
+/* WORLD ALIVE: vatandaş ihtiyaçları, üretim zinciri, şirket kurma ve nesil simülasyonu */
+(function(){
+ const life=state.life;
+ const defaults={hunger:82,health:88,education:35,social:55,savings:0,ageDays:0,children:0};
+ life.residents.forEach(p=>Object.entries(defaults).forEach(([k,v])=>{if(!Number.isFinite(p[k]))p[k]=v}));
+ life.businesses.forEach((b,i)=>{
+  b.product=b.product||(['Gıda','Elektronik','Yemek','Tamir hizmeti'][i]||'Hizmet');
+  b.unitPrice=Number.isFinite(b.unitPrice)?b.unitPrice:[35,120,55,80][i]||50;
+  b.capacity=Number.isFinite(b.capacity)?b.capacity:Math.max(30,b.workers*18);
+  b.dailyProduction=Number.isFinite(b.dailyProduction)?b.dailyProduction:Math.max(8,b.workers*5);
+  b.totalSold=Number.isFinite(b.totalSold)?b.totalSold:0;
+ });
+ life.market={...(life.market||{}),food:Number.isFinite(life.market?.food)?life.market.food:260,foodPrice:Number.isFinite(life.market?.foodPrice)?life.market.foodPrice:28};
+ life.companyCounter=Number.isFinite(life.companyCounter)?life.companyCounter:1;
+ const css=document.createElement('style');css.textContent='.sim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.need-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin:7px 0 3px}.need-bar{height:6px;background:#26364d;border-radius:8px;overflow:hidden}.need-bar i{display:block;height:100%;background:var(--green)}.sim-form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.sim-form input,.sim-form select{min-width:0;flex:1;background:#0e1829;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}.sim-metric{font-size:19px;font-weight:800}.sim-muted{color:var(--muted);font-size:11px}@media(max-width:700px){.sim-grid{grid-template-columns:1fr 1fr}}';document.head.append(css);
+ const mapCard=$('cityMap')?.closest('.card');
+ if(mapCard&&!$('citizenNeedsPanel')){
+  const panel='<div id="citizenNeedsPanel" class="card" style="margin:14px 0"><div class="section-head"><h3>Vatandaş ihtiyaçları ve yaşam kalitesi</h3><span>GÜNLÜK TÜKETİM</span></div><div id="citizenNeeds" class="sim-grid"></div></div><div id="companyPanel" class="card" style="margin-bottom:14px"><div class="section-head"><h3>Şirket kur ve yönet</h3><span>ÖZEL SEKTÖR</span></div><div class="sim-grid"><div><div class="sim-muted">Toplam işletme</div><div class="sim-metric" id="companyCount">0</div></div><div><div class="sim-muted">Günlük üretim</div><div class="sim-metric" id="dailyProduction">0</div></div><div><div class="sim-muted">Toplam satış</div><div class="sim-metric" id="dailySales">₺0</div></div></div><div class="sim-form"><input id="newCompanyName" maxlength="32" placeholder="Şirket adı"><select id="newCompanyType"><option value="Market">Market · Gıda</option><option value="Sanayi">Fabrika · Sanayi</option><option value="Restoran">Restoran · Yemek</option><option value="Atölye">Atölye · Hizmet</option><option value="Tarım">Çiftlik · Tarım</option></select><button class="primary" id="createCompanyBtn">₺ 12.000 · Şirket kur</button></div><div class="sim-muted">Şirketler günlük üretim yapar, stok satar, maaş öder ve vergi verir. Talep ve stok gelirleri etkiler.</div><div id="companyList"></div></div>';
+  mapCard.insertAdjacentHTML('afterend',panel);
+ }
+ function bar(label,value){const wrap=document.createElement('div'),line=document.createElement('div');line.className='need-line';const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent='%'+Math.round(value);line.append(a,b);const track=document.createElement('div');track.className='need-bar';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,value))+'%';track.append(fill);wrap.append(line,track);return wrap}
+ const originalRenderLife=renderLife;
+ renderLife=function(){
+  originalRenderLife();
+  const needs=$('citizenNeeds');if(needs){needs.innerHTML='';life.residents.slice(0,9).forEach(p=>{const card=document.createElement('div');card.style.cssText='background:#0e1829;border:1px solid var(--line);border-radius:10px;padding:10px';const name=document.createElement('b');name.textContent=(p.emoji||'👤')+' '+p.name;card.append(name,bar('Açlık',p.hunger),bar('Sağlık',p.health),bar('Eğitim',p.education),bar('Sosyal yaşam',p.social));const m=document.createElement('div');m.className='sim-muted';m.style.marginTop='7px';m.textContent='Birikim: ₺'+fmt(p.savings||0)+' · Yaş: '+p.age;card.append(m);needs.append(card)})}
+  const count=$('companyCount');if(count)count.textContent=life.businesses.length;
+  const prod=$('dailyProduction');if(prod)prod.textContent=fmt(life.businesses.reduce((n,b)=>n+(b.dailyProduction||0),0))+' birim';
+  const sales=$('dailySales');if(sales)sales.textContent='₺'+fmt(life.businesses.reduce((n,b)=>n+(b.lastSales||0),0));
+  const list=$('companyList');if(list){list.innerHTML='';life.businesses.forEach((b,i)=>{const row=document.createElement('div');row.className='rowitem';const info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=b.name;meta.textContent=b.type+' · '+b.product+' · Stok '+fmt(b.stock)+' · '+b.workers+' çalışan · Kasa ₺'+fmt(b.treasury);info.append(title,meta);const hire=document.createElement('button');hire.textContent='İşçi al';hire.disabled=(b.vacancies||0)<=0;hire.addEventListener('click',()=>hireResident(i));row.append(info,hire);list.append(row)})}
+ };
+ function createCompany(){
+  const name=$('newCompanyName').value.trim(),type=$('newCompanyType').value;
+  if(name.length<3){toast('Şirket adı en az 3 karakter olmalı.');return}
+  if(life.businesses.some(b=>b.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'))){toast('Bu isimde şirket zaten var.');return}
+  if(!spend(12000))return;
+  const c={Market:['Gıda',32,30],Sanayi:['Üretilmiş mal',95,22],Restoran:['Yemek',58,26],Atölye:['Tamir hizmeti',85,18],Tarım:['Tarım ürünü',26,35]}[type];
+  life.businesses.push({name,type,product:c[0],unitPrice:c[1],workers:1,vacancies:2,stock:45,income:c[1]*c[2],treasury:5000,dailyProduction:c[2],capacity:c[2]*5,totalSold:0,lastSales:0});
+  life.news.unshift(name+' kuruldu ve '+c[0]+' üretimine başladı.');event(name+' adlı yeni işletme kuruldu.','🏢','Ekonomi');$('newCompanyName').value='';renderLife();render();save();toast('Şirket kuruldu.');
+ }
+ $('createCompanyBtn')?.addEventListener('click',createCompany);
+ function runDailyEconomy(){
+  let revenue=0,payroll=0,tax=0;const market=life.market;
+  life.businesses.forEach(b=>{
+   const workers=Math.max(1,b.workers||1),production=Math.max(1,Math.round((b.dailyProduction||workers*4)*(b.stock<15?.55:1)));
+   b.stock=Math.min(b.capacity||200,(b.stock||0)+production);
+   const demand=b.type==='Market'?Math.max(2,Math.round(life.residents.length*.8)):b.type==='Restoran'?Math.max(2,Math.round(life.residents.length*.32)):Math.max(1,Math.round(life.residents.length*.12));
+   const sold=Math.min(b.stock,demand),sales=sold*(b.unitPrice||40);b.stock-=sold;b.lastSales=sales;b.totalSold=(b.totalSold||0)+sold;b.income=Math.max(1,Math.round(sales));
+   const wages=workers*(b.type==='Sanayi'?105:75),businessTax=Math.round(sales*.06);
+   b.treasury=Math.max(0,(b.treasury||0)+sales-wages-businessTax);revenue+=sales;payroll+=wages;tax+=businessTax;
+   if(b.stock<5)life.news.unshift(b.name+' stok sıkıntısı yaşıyor; üretim kapasitesi artırılmalı.');
+  });
+  life.residents.forEach(p=>{
+   p.hunger=Math.max(0,p.hunger-12);p.social=Math.max(0,p.social-3);
+   if(p.hunger<55){if(p.wallet>=market.foodPrice&&market.food>0){p.wallet-=market.foodPrice;market.food--;p.hunger=Math.min(100,p.hunger+34)}else{p.health=Math.max(0,p.health-4);p.mood=Math.max(5,p.mood-5)}}
+   if(p.hunger>75)p.health=Math.min(100,p.health+1);
+   if(p.workStatus==='Çalışıyor'){const wage=p.salary||175;p.wallet+=wage;const employer=life.businesses.find(b=>b.name===p.work);if(employer)employer.treasury=Math.max(0,employer.treasury-wage);payroll+=wage}
+   else if(p.workStatus!=='Çocuk'){p.mood=Math.max(5,p.mood-1)}
+   if(p.wallet>3000){const amount=Math.min(100,Math.round(p.wallet*.025));p.wallet-=amount;p.savings=(p.savings||0)+amount}
+   if(p.rent&&p.housing==='Kiracı')p.wallet=Math.max(0,p.wallet-p.rent);
+   if(p.age<25&&p.education!=='Üniversite mezunu')p.educationProgress=(p.educationProgress||0)+1;
+   if((p.educationProgress||0)>=120){p.education='Meslek eğitimi';p.educationProgress=0;p.education=Math.min(100,Number(p.education)||35)+1}
+   p.ageDays=(p.ageDays||0)+1;if(p.ageDays>=365){p.ageDays=0;p.age++;if(p.age===18&&p.workStatus==='Çocuk'){p.workStatus='İşsiz';p.job='İş arıyor';p.mood=60;life.news.unshift(p.name+' reşit oldu ve iş aramaya başladı.')}if(p.age%10===0)life.news.unshift(p.name+' '+p.age+' yaşına girdi.')}
+   if(p.hunger<25||p.health<30)p.mood=Math.max(0,p.mood-2);else if(p.health>70)p.mood=Math.min(100,p.mood+1);
+  });
+  market.food=Math.min(600,market.food+Math.max(0,life.businesses.filter(b=>b.type==='Tarım').reduce((n,b)=>n+(b.dailyProduction||0),0)-8));
+  const netTax=tax+Math.round(revenue*.025);state.money+=netTax;life.news.unshift('Piyasa raporu: ₺'+fmt(revenue)+' satış, ₺'+fmt(tax)+' işletme vergisi. Gıda stoku: '+market.food+'.');life.news=life.news.slice(0,12);
+  return {revenue,payroll,tax};
+ }
+ const originalDay=advanceLifeDay;
+ advanceLifeDay=function(showToast=true){
+  const result=runDailyEconomy(),c=life.clock;c.day++;
+  if(c.day>30){c.day=1;c.month++;if(c.month>12){c.month=1;c.year++;state.year=c.year}}
+  if(c.day===1){state.population=Math.round(state.population*1.001);state.happiness=Math.max(0,Math.min(100,state.happiness+(life.residents.reduce((n,p)=>n+p.health,0)/Math.max(1,life.residents.length)>70?1:-1)));state.money+=Math.round(state.production*.35)-5000;life.news.unshift('Aylık rapor: işletme satışı ₺'+fmt(result.revenue)+', ücret yükü ₺'+fmt(result.payroll)+'.')}
+  life.news=life.news.slice(0,12);if(showToast)toast('Günlük ihtiyaçlar, üretim ve piyasa güncellendi.');renderLife();render();save(true);
+ };
+ function maybeBirth(){
+  if(life.residents.length>=80||Math.random()>.012)return;
+  const parent=life.residents.find(p=>p.age>=22&&p.age<=38&&!life.residents.some(x=>x.family===p.family&&x.workStatus==='Çocuk'));
+  if(!parent)return;const id=Math.max(0,...life.residents.map(p=>p.id||0))+1;
+  const childName=['Ada','Ege','Mina','Aras','Lina','Atlas','Defne','Kerem'][id%8]+' '+parent.name.split(' ').slice(-1)[0];
+  life.residents.push({id,name:childName,job:'Çocuk',work:'Ev',home:parent.home,family:parent.family,familyRole:'Çocuk',housing:parent.housing,rent:0,wallet:0,energy:100,mood:85,start:8,end:15,emoji:'🧒',age:0,education:'İlk eğitim',salary:0,skills:['Öğrenme'],workStatus:'Çocuk',hunger:90,health:95,social:65,savings:0,ageDays:0,position:{...(parent.position||{x:30,y:40})},destination:{...(parent.position||{x:30,y:40})}});
+  parent.children=(parent.children||0)+1;life.news.unshift(parent.family+' ailesine yeni birey katıldı: '+childName+'.');event(childName+' adlı yeni vatandaş doğdu.','👶','Toplum');
+ }
+ const dailyWithBirth=advanceLifeDay;
+ advanceLifeDay=function(showToast=true){dailyWithBirth(false);if(life.clock.day%30===0)maybeBirth();renderLife();render();save(true);if(showToast)toast('Gün tamamlandı: ihtiyaçlar, ekonomi ve nüfus güncellendi.')};
+ const oldAdvance=advanceGameMinutes;
+ advanceGameMinutes=function(minutes){oldAdvance(minutes);life.residents.forEach(p=>{if(life.clock.hour>=p.start&&life.clock.hour<p.end&&p.workStatus==='Çalışıyor')p.energy=Math.max(5,p.energy-.2);if(life.clock.hour>=18&&life.clock.hour<=21)p.social=Math.min(100,p.social+.35)});renderLife()};
+})();
+
 // WORLD ALIVE PWA: Android ana ekrana kurulum ve çevrimdışı uygulama kabuğu.
 let deferredInstallPrompt=null;
 const installAppButton=document.getElementById('installAppBtn');
