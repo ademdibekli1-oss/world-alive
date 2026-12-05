@@ -194,7 +194,7 @@ function advanceLifeHour(){advanceGameMinutes(60)}
 function advanceLifeDay(showToast=true){const c=state.life.clock;c.day++;if(c.day>30){c.day=1;c.month++;if(c.month>12){c.month=1;c.year++;state.year=c.year}}let revenue=0,wages=0,tax=0;
 state.life.residents.forEach(p=>{if(c.hour===0){p.energy=Math.min(100,p.energy+18);p.mood=Math.max(25,Math.min(100,p.mood+(p.energy<35?-3:1)));if(p.workStatus!=='İşsiz')p.wallet+=180;const rent=(p.rent||0);if(rent&&p.housing==='Kiracı')p.wallet=Math.max(0,p.wallet-rent)}else p.energy=Math.max(15,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});
 state.life.businesses.forEach(b=>{const turnover=Math.round(b.income*(b.stock>15?1:.35));const payroll=b.workers*55;const businessTax=Math.round(turnover*.08);b.treasury=Math.max(0,(b.treasury||0)+turnover-payroll-businessTax);revenue+=turnover;wages+=payroll;tax+=businessTax;b.stock=Math.max(0,Math.min(100,b.stock-3));if(b.stock<25){b.stock=Math.min(100,b.stock+18);state.life.news.unshift(b.name+' stoklarını yenilemek için tedarik siparişi verdi.')}});
-state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.');state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save(true)}
+let monthlyNet=0;if(c.day===1){monthlyNet=8400+state.production-6100;state.money+=monthlyNet;state.population=Math.round(state.population*1.003);state.happiness=Math.max(0,Math.min(100,state.happiness+(state.happiness<50?1:0)));}state.money+=tax;state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' ciro, ₺'+fmt(wages)+' ücret, ₺'+fmt(tax)+' vergi.'+(monthlyNet?' Aylık devlet bütçesi: ₺'+fmt(monthlyNet)+'.':''));state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save(true)}
 function advanceGameMinutes(minutes){const c=state.life.clock;for(let i=0;i<minutes;i++){c.minute=(c.minute||0)+1;if(c.minute>=60){c.minute=0;c.hour++;state.life.residents.forEach(p=>{p.energy=Math.max(10,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});if(c.hour>=24){c.hour=0;advanceLifeDay(false);if(c.day%7===0)processWorldPolitics();if(c.day===1){state.turn++;event('Yeni yönetim ayı başladı. Ekonomi ve yönetim raporları güncellendi.','📅','Dünya zamanı')}}}}renderLife();render();save(true)}
 function advanceLifeHours(hours){advanceGameMinutes(hours*60)}
 $('lifeHour').addEventListener('click',()=>{advanceGameMinutes(60);toast('Oyun zamanı bir saat ilerletildi.')});$('lifeDay').addEventListener('click',()=>{advanceGameMinutes(1440);toast('Bir günlük simülasyon tamamlandı.')});$('lifeWeek').addEventListener('click',()=>{advanceGameMinutes(10080);toast('Yedi günlük simülasyon tamamlandı.')});
@@ -229,7 +229,7 @@ document.addEventListener('click',e=>{
 });
 
 $('saveBtn').addEventListener('click',save);
-$('resetBtn').addEventListener('click',()=>{if(confirm('Tüm ilerlemen silinsin ve oyun baştan başlasın mı?')){state=JSON.parse(JSON.stringify(initial));save();render();toast('Yeni oyun başlatıldı.')}});
+$('resetBtn').addEventListener('click',()=>{if(confirm('Tüm ilerlemen silinsin ve oyun baştan başlasın mı?')){state={...JSON.parse(JSON.stringify(initial)),life:JSON.parse(JSON.stringify(lifeDefaults)),timeControl:{paused:false,speed:1,lastSavedAt:Date.now()},aiDiplomacy:{northEast:48,northSouth:42,eastSouth:55},aiConflicts:[]};$('timePause').textContent='Ⅱ Duraklat';$('timeSpeed').textContent='Hız: 1×';save(true);render();renderLife();toast('Yeni oyun başlatıldı.')}});
 render();
 
 /* WORLD ALIVE expanded simulation layer */
@@ -260,7 +260,7 @@ render=function(){
  set('aiLog', '');
  const log=$('aiLog');if(log){log.innerHTML='';(state.aiLog.length?state.aiLog:['Yapay zekâ devletleri yeni tur kararlarını bekliyor.']).slice(0,5).forEach(t=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">🤖</div><div><p></p><small>Otonom devlet simülasyonu</small></div>';d.querySelector('p').textContent=t;log.appendChild(d)})}
 };
-const oldTurn=$('nextTurn').onclick;
+
 actions.election=()=>{if(state.turn-state.electionTurn<3){toast('Yeni seçim için en az 4 tur beklemelisin.');return}state.electionTurn=state.turn;const support=Math.max(0,Math.min(100,state.happiness+Math.floor(Math.random()*17)-8));if(support>=50){state.prestige+=3;state.happiness=Math.min(100,state.happiness+2);event('Seçimi kazandın. Halk desteği: %'+support,'🗳️','Devlet')}else{state.prestige=Math.max(0,state.prestige-4);state.happiness=Math.max(0,state.happiness-3);event('Seçim sonucu hükümet desteği zayıfladı. Halk desteği: %'+support,'🗳️','Devlet')}};
 actions.socialReform=()=>{if(!spend(14000))return;state.happiness=Math.min(100,state.happiness+4);state.population+=1200;event('Sosyal reform paketi yürürlüğe girdi.','📜','Devlet')};
 actions.bureaucracy=()=>{if(!spend(16000))return;state.production+=1200;state.prestige+=1;event('Kamu kurumları modernize edildi.','🏛️','Devlet')};
@@ -358,7 +358,7 @@ $('importFile').addEventListener('change',async e=>{
  try{
   const data=JSON.parse(await file.text());const incoming=data.state||data;
   if(!incoming||typeof incoming!=='object'||!Number.isFinite(Number(incoming.turn))||!Number.isFinite(Number(incoming.money)))throw new Error('Geçersiz kayıt');
-  state={...JSON.parse(JSON.stringify(initial)),...incoming,laws:{...initial.laws,...(incoming.laws||{})},aiRelations:{...initial.aiRelations,...(incoming.aiRelations||{})},aiNations:{...initial.aiNations,...(incoming.aiNations||{})},events:Array.isArray(incoming.events)?incoming.events:[],aiLog:Array.isArray(incoming.aiLog)?incoming.aiLog:[]};
+  state={...JSON.parse(JSON.stringify(initial)),...incoming,laws:{...initial.laws,...(incoming.laws||{})},aiRelations:{...initial.aiRelations,...(incoming.aiRelations||{})},aiNations:{...initial.aiNations,...(incoming.aiNations||{})},aiDiplomacy:{northEast:48,northSouth:42,eastSouth:55,...(incoming.aiDiplomacy||{})},aiConflicts:Array.isArray(incoming.aiConflicts)?incoming.aiConflicts:[],life:{...JSON.parse(JSON.stringify(lifeDefaults)),...(incoming.life||{}),clock:{...lifeDefaults.clock,...(incoming.life?.clock||{})},residents:Array.isArray(incoming.life?.residents)?incoming.life.residents:JSON.parse(JSON.stringify(lifeDefaults.residents)),businesses:Array.isArray(incoming.life?.businesses)?incoming.life.businesses:JSON.parse(JSON.stringify(lifeDefaults.businesses)),news:Array.isArray(incoming.life?.news)?incoming.life.news:lifeDefaults.news.slice()},timeControl:{paused:incoming.timeControl?.paused??false,speed:[1,2,4,8].includes(incoming.timeControl?.speed)?incoming.timeControl.speed:1,lastSavedAt:Date.now()},events:Array.isArray(incoming.events)?incoming.events:[],aiLog:Array.isArray(incoming.aiLog)?incoming.aiLog:[]};$('timePause').textContent=state.timeControl.paused?'▶ Devam Et':'Ⅱ Duraklat';$('timeSpeed').textContent='Hız: '+state.timeControl.speed+'×';
   save();render();toast('Kayıt yedeği başarıyla yüklendi.');
  }catch(error){toast('Yedek dosyası okunamadı.');console.error(error)}
  e.target.value='';
