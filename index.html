@@ -26,6 +26,10 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
   <button data-view="military"><span class="ico">⚔</span>Askerî</button>
   <button data-view="diplomacy"><span class="ico">♧</span>Diplomasi</button>
   <button data-view="research"><span class="ico">✧</span>Araştırma</button>
+  <button data-view="government"><span class="ico">⚖</span>Devlet</button>
+  <button data-view="conflicts"><span class="ico">⚔</span>Savaşlar</button>
+  <button data-view="countries"><span class="ico">🌐</span>Ülkeler</button>
+  <button data-view="ai"><span class="ico">◉</span>Yapay Zekâ</button>
  </nav>
  <div class="side-bottom"><b style="color:#dbe7f6">Erken Erişim Prototipi</b><br>Tek oyunculu oyun döngüsü aktiftir. İlerlemen bu cihazda saklanır.</div>
 </aside>
@@ -85,6 +89,48 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
    <div class="card action-card"><div style="font-size:25px">📚</div><h3>Eğitim Reformu</h3><p>İnsan kaynağı kalitesini ve uzun vadeli mutluluğu artır.</p><div class="cost">Maliyet ₺18.000 · Mutluluk +5</div><button data-action="techEducation">Araştır</button></div>
    <div class="card action-card"><div style="font-size:25px">🛰️</div><h3>İleri Teknoloji</h3><p>Bilimsel kapasite ve ülke itibarına yatırım yap.</p><div class="cost">Maliyet ₺28.000 · İtibar +6</div><button data-action="techFuture">Araştır</button></div>
   </div></section>
+
+  <section class="view" id="view-government">
+   <div class="section-head"><h2>Devlet ve İç Politika</h2><span>YÖNETİM SİSTEMİ</span></div>
+   <div class="grid panel-grid">
+    <div class="card action-card"><div style="font-size:25px">🗳️</div><h3>Genel Seçim</h3><p>Seçim düzenle. Halk desteği, mutluluk ve itibar seçim sonucunu etkiler.</p><div class="cost" id="electionStatus">Görev süresi: 4 tur</div><button data-action="election">Seçimi Başlat</button></div>
+    <div class="card action-card"><div style="font-size:25px">📜</div><h3>Sosyal Reform</h3><p>Eğitim ve sağlık bütçesini artırarak halk desteğini güçlendir.</p><div class="cost">Maliyet ₺14.000 · Mutluluk +4</div><button data-action="socialReform">Reformu Uygula</button></div>
+    <div class="card action-card"><div style="font-size:25px">🏛️</div><h3>Kamu Yönetimi</h3><p>Kurumları modernize et; vergi toplama ve hizmet verimliliği yükselsin.</p><div class="cost">Maliyet ₺16.000 · Tur geliri +₺1.200</div><button data-action="bureaucracy">Kurumları Yenile</button></div>
+   </div>
+   <div class="grid two" style="margin-top:14px">
+    <div class="card"><h3>Ülke Anayasası</h3><div class="rowitem"><div>Yönetim biçimi<small>Seçimli cumhuriyet</small></div><span class="pill">Aktif</span></div><div class="rowitem"><div>Halk desteği<small>Son seçim ve memnuniyet</small></div><b id="supportValue">72%</b></div><div class="rowitem"><div>Seçim dönemi<small>Her dört turda bir</small></div><b id="electionValue">1 / 4</b></div></div>
+    <div class="card"><h3>Politika Kararları</h3><div class="actions"><button data-action="lowerTax">Vergiyi Düşür</button><button data-action="raiseTax">Vergiyi Artır</button><button data-action="publicWorks">Kamu Projesi</button></div><p style="color:var(--muted);font-size:12px">Her kararın bütçe, üretim ve halk desteği üzerinde etkisi vardır.</p></div>
+   </div>
+  </section>
+  <section class="view" id="view-conflicts">
+   <div class="section-head"><h2>Uluslararası Krizler ve Savaş</h2><span>ASKERÎ STRATEJİ</span></div>
+   <div class="notice">Savaşlar bu sürümde tur tabanlı simülasyondur. Sonuç; asker sayısı, savunma, teknoloji ve rastlantısal savaş koşullarına göre hesaplanır.</div>
+   <div class="grid panel-grid">
+    <div class="card action-card"><div style="font-size:25px">⚔️</div><h3>Kuzey Federasyonu</h3><p>Sınır anlaşmazlığı. Savaş ilanı diplomatik itibarını düşürür.</p><div class="cost">Rakip tahmini güç: 3.800</div><button data-action="warNorth">Savaş İlan Et</button></div>
+    <div class="card action-card"><div style="font-size:25px">🕊️</div><h3>Ateşkes Görüşmesi</h3><p>Devam eden çatışmayı sona erdirmek için diplomatik girişim.</p><div class="cost">Maliyet ₺3.000</div><button data-action="peace">Ateşkes İste</button></div>
+    <div class="card action-card"><div style="font-size:25px">🛡️</div><h3>Seferberlik</h3><p>Ülke savunması için geçici askerî hazırlık yap.</p><div class="cost">Maliyet ₺12.000 · +700 asker</div><button data-action="mobilize">Seferberlik</button></div>
+   </div>
+   <div class="card" style="margin-top:14px"><h3>Çatışma Raporu</h3><div id="warStatus" class="rowitem">Şu anda aktif savaş bulunmuyor.</div></div>
+  </section>
+  <section class="view" id="view-countries">
+   <div class="section-head"><h2>Ülke Topluluğu</h2><span>ÜLKE OLUŞTURMA VE KATILMA</span></div>
+   <div class="grid two">
+    <div class="card"><h3>Yeni Ülke Kur</h3><p style="color:var(--muted);font-size:12px">Kendi ülkenin adını belirle. Bu işlem mevcut yerel kayıt üzerinde uygulanır.</p><input id="nationName" maxlength="28" placeholder="Ülke adı" style="width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0d1727;color:var(--text);margin:8px 0"><button class="primary" data-action="createNation">Ülkeyi Kur</button></div>
+    <div class="card"><h3>Mevcut Ülkeye Katıl</h3><p style="color:var(--muted);font-size:12px">Tek oyunculu prototipte diğer devletler yapay zekâ tarafından yönetilir. Bir devlete bağlılık seçebilirsin.</p><div class="actions"><button data-action="joinNorth">Kuzey Federasyonu</button><button data-action="joinEast">Doğu Cumhuriyeti</button></div></div>
+   </div>
+   <div class="card" style="margin-top:14px"><h3>Devlet Kimliği</h3><div class="rowitem"><div>Ülke adı<small>Mevcut yönetim</small></div><b id="nationDisplay">Yeni Ufuk Cumhuriyeti</b></div><div class="rowitem"><div>Üyelik<small>Topluluk durumu</small></div><b id="membershipDisplay">Kurucu lider</b></div><div class="rowitem"><div>Diplomatik itibar</div><b id="nationPrestige">38</b></div></div>
+  </section>
+  <section class="view" id="view-ai">
+   <div class="section-head"><h2>Yapay Zekâ Dünya Simülasyonu</h2><span>OTONOM DEVLETLER</span></div>
+   <div class="notice">Yapay zekâ devletleri; ekonomi, halk desteği, askerî güç ve diplomatik ilişkilere göre her tur karar üretir. Bu sürümde kurallar tabanlı oyun içi simülasyondur; harici bir yapay zekâ servisine bağlı değildir.</div>
+   <div class="grid panel-grid">
+    <div class="card"><h3>🇳🇴 Kuzey Federasyonu</h3><div class="rowitem"><div>Ekonomi</div><b id="aiNorthEco">Güçlü</b></div><div class="rowitem"><div>Askerî güç</div><b>3.800</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiNorthRelation">Dostane</b></div></div>
+    <div class="card"><h3>🏔️ Doğu Cumhuriyeti</h3><div class="rowitem"><div>Ekonomi</div><b>Gelişen</b></div><div class="rowitem"><div>Askerî güç</div><b>2.900</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiEastRelation">Tarafsız</b></div></div>
+    <div class="card"><h3>🌊 Güney Birliği</h3><div class="rowitem"><div>Ekonomi</div><b>Dengeli</b></div><div class="rowitem"><div>Askerî güç</div><b>2.400</b></div><div class="rowitem"><div>Diplomasi</div><b>Mesafeli</b></div></div>
+   </div>
+   <div class="card" style="margin-top:14px"><div class="section-head"><h3>AI Karar Günlüğü</h3><span>SON TUR</span></div><div id="aiLog" class="feed"><div class="event"><div class="event-icon">🤖</div><div><p>Devletler gelişmeleri değerlendiriyor.</p><small>Simülasyon beklemede</small></div></div></div></div>
+   <div class="card" style="margin-top:14px"><h3>Otomasyon Politikası</h3><div class="actions"><button data-action="aiEconomy">Ekonomik İş Birliği</button><button data-action="aiDefence">Savunma Paktı</button><button data-action="aiTrade">Ticaret Ağı</button></div></div>
+  </section>
  </div>
 </main>
 </div>
@@ -131,6 +177,47 @@ $('nextTurn').addEventListener('click',()=>{state.turn++;if(state.turn%4===0)sta
 $('saveBtn').addEventListener('click',save);
 $('resetBtn').addEventListener('click',()=>{if(confirm('Tüm ilerlemen silinsin ve oyun baştan başlasın mı?')){state={...initial,events:[]};save();render();toast('Yeni oyun başlatıldı.')}});
 render();
+
+/* WORLD ALIVE expanded simulation layer */
+Object.assign(state,{nationName:'Yeni Ufuk Cumhuriyeti',membership:'Kurucu lider',electionTurn:1,war:null,alliances:[],laws:{tax:1},aiLog:[],aiRelations:{north:'Dostane',east:'Tarafsız'},...state});
+const baseRender=render;
+render=function(){
+ baseRender();
+ const set=(id,val)=>{const el=$(id);if(el)el.textContent=val};
+ set('nationDisplay',state.nationName);set('membershipDisplay',state.membership);set('nationPrestige',state.prestige);
+ set('supportValue',state.happiness+'%');set('electionValue',((state.turn-1)%4+1)+' / 4');
+ set('warStatus',state.war?state.war:'Şu anda aktif savaş bulunmuyor.');
+ set('aiNorthRelation',state.aiRelations.north);set('aiEastRelation',state.aiRelations.east);
+ set('aiLog', '');
+ const log=$('aiLog');if(log){log.innerHTML='';(state.aiLog.length?state.aiLog:['Yapay zekâ devletleri yeni tur kararlarını bekliyor.']).slice(0,5).forEach(t=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">🤖</div><div><p></p><small>Otonom devlet simülasyonu</small></div>';d.querySelector('p').textContent=t;log.appendChild(d)})}
+};
+const oldTurn=$('nextTurn').onclick;
+actions.election=()=>{if(state.turn-state.electionTurn<3){toast('Yeni seçim için en az 4 tur beklemelisin.');return}state.electionTurn=state.turn;const support=Math.max(0,Math.min(100,state.happiness+Math.floor(Math.random()*17)-8));if(support>=50){state.prestige+=3;state.happiness=Math.min(100,state.happiness+2);event('Seçimi kazandın. Halk desteği: %'+support,'🗳️','Devlet')}else{state.prestige=Math.max(0,state.prestige-4);state.happiness=Math.max(0,state.happiness-3);event('Seçim sonucu hükümet desteği zayıfladı. Halk desteği: %'+support,'🗳️','Devlet')}};
+actions.socialReform=()=>{if(!spend(14000))return;state.happiness=Math.min(100,state.happiness+4);state.population+=1200;event('Sosyal reform paketi yürürlüğe girdi.','📜','Devlet')};
+actions.bureaucracy=()=>{if(!spend(16000))return;state.production+=1200;state.prestige+=1;event('Kamu kurumları modernize edildi.','🏛️','Devlet')};
+actions.lowerTax=()=>{state.money-=2500;state.happiness=Math.min(100,state.happiness+5);state.laws.tax=Math.max(0,state.laws.tax-1);event('Vergi oranı düşürüldü; halk desteği yükseldi.','📉','Devlet')};
+actions.raiseTax=()=>{state.money+=6500;state.happiness=Math.max(0,state.happiness-5);state.laws.tax++;event('Vergi oranı artırıldı; hazine güçlendi, memnuniyet azaldı.','💰','Devlet')};
+actions.publicWorks=()=>{if(!spend(10000))return;state.happiness=Math.min(100,state.happiness+2);state.production+=600;event('Kamu yatırım programı tamamlandı.','🏗️','Devlet')};
+actions.warNorth=()=>{if(state.war){toast('Zaten aktif bir savaş var.');return}if(state.army<1000){toast('Savaş için yeterli asker bulunmuyor.');return}state.war='Kuzey Federasyonu ile savaş devam ediyor.';state.prestige=Math.max(0,state.prestige-3);state.aiRelations.north='Düşman';event('Kuzey Federasyonu ile savaş başladı. Sonuçlar tur sonunda hesaplanacak.','⚔️','Savaş')};
+actions.peace=()=>{if(!state.war){toast('Aktif savaş bulunmuyor.');return}if(!spend(3000))return;state.war=null;state.aiRelations.north='Gergin';state.prestige+=1;event('Ateşkes imzalandı. Çatışmalar durdu.','🕊️','Diplomasi')};
+actions.mobilize=()=>{if(!spend(12000))return;state.army+=700;state.happiness=Math.max(0,state.happiness-1);event('Seferberlik ilan edildi; 700 asker göreve çağrıldı.','🛡️','Askerî')};
+actions.createNation=()=>{const name=$('nationName').value.trim();if(name.length<3){toast('Ülke adı en az 3 karakter olmalı.');return}state.nationName=name;state.membership='Kurucu lider';event(name+' adlı yeni devlet kuruldu.','🏳️','Ülke');$('nationName').value='';toast('Yeni ülken kuruldu.')};
+actions.joinNorth=()=>{state.membership='Kuzey Federasyonu üyesi';state.aiRelations.north='Müttefik';state.prestige+=1;event('Kuzey Federasyonu topluluğuna katıldın.','🤝','Ülke')};
+actions.joinEast=()=>{state.membership='Doğu Cumhuriyeti üyesi';state.aiRelations.east='Müttefik';state.prestige+=1;event('Doğu Cumhuriyeti topluluğuna katıldın.','🤝','Ülke')};
+actions.aiEconomy=()=>{state.aiRelations.north='Ekonomik ortak';state.production+=900;state.aiLog.unshift('Kuzey Federasyonu karşılıklı ekonomik iş birliği önerisini kabul etti.');event('Kuzey Federasyonu ile ekonomik iş birliği kuruldu.','🤖','Yapay zekâ')};
+actions.aiDefence=()=>{if(!spend(9000))return;state.defence+=8;state.aiRelations.east='Savunma ortağı';state.aiLog.unshift('Doğu Cumhuriyeti savunma iş birliği protokolünü onayladı.');event('Bölgesel savunma protokolü imzalandı.','🛡️','Diplomasi')};
+actions.aiTrade=()=>{state.production+=1400;state.prestige+=1;state.aiRelations.north='Ticaret ortağı';state.aiLog.unshift('AI ülkeleri arasında yeni ticaret koridoru açıldı.');event('Bölgesel ticaret ağı genişletildi.','🌐','Ekonomi')};
+const turnButton=$('nextTurn');
+turnButton.addEventListener('click',()=>{
+ if(state.war){const strength=state.army+state.defence*100;const enemy=3800;const win=strength+Math.floor(Math.random()*1800)>enemy+Math.floor(Math.random()*1400);if(win){state.money+=18000;state.prestige+=5;state.war='Zafer: Kuzey Federasyonu geri çekildi. Ateşkes fırsatı doğdu.';state.aiRelations.north='Yenilmiş';event('Savaşta üstünlük sağlandı; ganimet ve itibar kazanıldı.','🏆','Savaş')}else{state.army=Math.max(0,state.army-450);state.happiness=Math.max(0,state.happiness-4);state.war='Çatışma sürüyor; birlik kaybı yaşandı.';event('Savaşta ağır kayıp verildi. Savunma ve ikmal güçlendirilmeli.','⚠️','Savaş')}}
+ const roll=Math.random();
+ if(roll<.35){state.aiLog.unshift('Kuzey Federasyonu altyapı yatırımı yaptı; bölgesel ticaret hacmi arttı.');state.aiRelations.north=state.aiRelations.north==='Düşman'?'Düşman':'Dostane'}
+ else if(roll<.7){state.aiLog.unshift('Doğu Cumhuriyeti askerî tatbikat düzenledi; sınır hareketliliği arttı.')}
+ else{state.aiLog.unshift('Güney Birliği komşularına ticaret anlaşması teklif etti.')}
+ state.aiLog=state.aiLog.slice(0,10);
+}, {once:true});
+render();
+
 </script>
 </body>
 </html>
