@@ -561,7 +561,7 @@ $('importFile').addEventListener('change',async e=>{
  $('characterStudyBtn')?.addEventListener('click',()=>{if(c.wallet<500){toast('Eğitim için ₺500 gerekiyor.');return}c.wallet-=500;c.xp+=12;c.influence=Math.min(100,c.influence+1);c.reputation=Math.min(100,c.reputation+2);event('Karakter eğitim aldı ve deneyim kazandı.','📚','Eğitim');paint();save();toast('Eğitim tamamlandı.')});
  $('characterServiceBtn')?.addEventListener('click',()=>{c.xp+=5;c.influence=Math.min(100,c.influence+3);c.reputation=Math.min(100,c.reputation+5);event('Karakter yerel topluma katkıda bulundu.','🤝','Toplum');paint();save();toast('Toplumsal itibar arttı.')});
  $('worldNameBtn')?.addEventListener('click',()=>{const n=$('worldNameInput').value.trim();if(n.length<3){toast('Dünya adı en az 3 karakter olmalı.');return}state.world.name=n;record('Dünya '+n+' olarak adlandırıldı.','Dünya tarihi');paint();save();toast('Dünya adı kaydedildi.')});
- $('characterNameBtn')?.addEventListener('click',()=>{const n=$('characterNameInput').value.trim();if(n.length<2){toast('Karakter adı en az 2 karakter olmalı.');return}c.name=n;event(n+' yeni hayatına başladı.','🧑','Karakter');save();toast('Karakter adı kaydedildi.')});
+ $('characterNameBtn')?.addEventListener('click',()=>{const n=$('characterNameInput').value.trim();if(n.length<2){toast('Karakter adı en az 2 karakter olmalı.');return}c.name=n;event(n+' yeni hayatına başladı.','🧑','Karakter');paint();save();toast('Karakter adı kaydedildi.')});
  const workBtn=$('characterWorkBtn'),specialBtn=$('characterSpecialBtn');
  function currentDate(){const d=state.life.clock;return d.day+'.'+d.month+'.'+d.year}
  if(workBtn)workBtn.addEventListener('click',()=>{
