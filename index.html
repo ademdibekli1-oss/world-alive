@@ -30,6 +30,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
   <button data-view="conflicts"><span class="ico">⚔</span>Savaşlar</button>
   <button data-view="countries"><span class="ico">🌐</span>Ülkeler</button>
   <button data-view="ai"><span class="ico">◉</span>Yapay Zekâ</button>
+  <button data-view="life"><span class="ico">🏙</span>Yaşayan Şehir</button>
  </nav>
  <div class="side-bottom"><b style="color:#dbe7f6">Erken Erişim Prototipi</b><br>Tek oyunculu oyun döngüsü aktiftir. İlerlemen bu cihazda saklanır.</div>
 </aside>
@@ -120,6 +121,19 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
    </div>
    <div class="card" style="margin-top:14px"><h3>Devlet Kimliği</h3><div class="rowitem"><div>Ülke adı<small>Mevcut yönetim</small></div><b id="nationDisplay">Yeni Ufuk Cumhuriyeti</b></div><div class="rowitem"><div>Üyelik<small>Topluluk durumu</small></div><b id="membershipDisplay">Kurucu lider</b></div><div class="rowitem"><div>Diplomatik itibar</div><b id="nationPrestige">38</b></div></div>
   </section>
+  <section class="view" id="view-life">
+   <div class="section-head"><h2>Yaşayan Şehir ve NPC Hayatı</h2><span>GÜNLÜK YAŞAM SİMÜLASYONU</span></div>
+   <div class="notice">Şehir sakinleri mesleklerine ve günlük programlarına göre yaşar. Zaman ilerledikçe işe gider, çalışır, maaş alır, alışveriş yapar ve dinlenir. Bu prototipte NPC'ler örnek şehir nüfusunu temsil eder.</div>
+   <div class="grid stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="card"><div class="stat-label">Dünya saati</div><div class="stat-value" id="lifeClock">07:00</div><div class="stat-foot">Simülasyon saati</div></div>
+    <div class="card"><div class="stat-label">Tarih</div><div class="stat-value" id="lifeDate">1 / 1 / 2026</div><div class="stat-foot">Gün / Ay / Yıl</div></div>
+    <div class="card"><div class="stat-label">NPC sayısı</div><div class="stat-value" id="lifePopulation">8</div><div class="stat-foot">Şehir sakinleri</div></div>
+    <div class="card"><div class="stat-label">Çalışan nüfus</div><div class="stat-value" id="lifeWorkers">8</div><div class="stat-foot">Meslek sahibi</div></div>
+   </div>
+   <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Zamanı ilerlet</h3><span>NPC PROGRAMLARI GÜNCELLENİR</span></div><div class="actions"><button class="primary" id="lifeHour">1 Saat</button><button id="lifeDay">1 Gün</button><button id="lifeWeek">7 Gün</button></div><p style="color:var(--muted);font-size:12px;margin:10px 0 0">Her gün maaş ve işletme gelirleri hesaplanır. İlerleme oyun kaydına eklenir.</p></div>
+   <div class="grid layout"><div class="card"><div class="section-head"><h3>Şehir sakinleri</h3><span>MESLEK VE ANLIK DURUM</span></div><div id="lifeResidents" class="feed"></div></div>
+   <div class="grid"><div class="card"><div class="section-head"><h3>İşletmeler</h3><span>ŞEHİR EKONOMİSİ</span></div><div id="lifeBusinesses"></div></div><div class="card"><div class="section-head"><h3>Şehir haberleri</h3><span>SON GELİŞMELER</span></div><div id="lifeNews" class="feed"></div></div></div></div>
+  </section>
   <section class="view" id="view-ai">
    <div class="section-head"><h2>Yapay Zekâ Dünya Simülasyonu</h2><span>OTONOM DEVLETLER</span></div>
    <div class="notice">Yapay zekâ devletleri; ekonomi, halk desteği, askerî güç ve diplomatik ilişkilere göre her tur karar üretir. Bu sürümde kurallar tabanlı oyun içi simülasyondur; harici bir yapay zekâ servisine bağlı değildir.</div>
@@ -143,12 +157,38 @@ try{loadedState=JSON.parse(localStorage.getItem('worldAliveSave')||'{}')||{}}cat
 let state={...initial,...loadedState,laws:{...initial.laws,...(loadedState.laws||{})},aiRelations:{...initial.aiRelations,...(loadedState.aiRelations||{})},aiNations:{...initial.aiNations,...(loadedState.aiNations||{})},aiLog:Array.isArray(loadedState.aiLog)?loadedState.aiLog:[],events:Array.isArray(loadedState.events)?loadedState.events:[]};
 state.aiDiplomacy=state.aiDiplomacy||{northEast:48,northSouth:42,eastSouth:55};
 state.aiConflicts=Array.isArray(state.aiConflicts)?state.aiConflicts:[];
+const lifeDefaults={clock:{day:1,month:1,year:2026,hour:7},residents:[
+{id:1,name:'Ayşe Demir',job:'Öğretmen',work:'Merkez Okulu',home:'Yeni Ufuk',wallet:18500,energy:82,mood:78,start:8,end:15,emoji:'👩‍🏫'},
+{id:2,name:'Mehmet Kaya',job:'Doktor',work:'Şehir Hastanesi',home:'Yeni Ufuk',wallet:26400,energy:76,mood:84,start:7,end:16,emoji:'👨‍⚕️'},
+{id:3,name:'Elif Yılmaz',job:'Market çalışanı',work:'Bereket Market',home:'Güney Mahallesi',wallet:9200,energy:68,mood:72,start:9,end:18,emoji:'🧑‍💼'},
+{id:4,name:'Can Arslan',job:'Mühendis',work:'Tekno Fabrika',home:'Yeni Ufuk',wallet:22100,energy:88,mood:81,start:8,end:17,emoji:'👨‍🔧'},
+{id:5,name:'Zeynep Çelik',job:'Aşçı',work:'Liman Lokantası',home:'Liman Mahallesi',wallet:11300,energy:61,mood:75,start:10,end:19,emoji:'👩‍🍳'},
+{id:6,name:'Ali Şahin',job:'Şoför',work:'Ulaşım Merkezi',home:'Güney Mahallesi',wallet:14700,energy:73,mood:69,start:6,end:15,emoji:'🧑‍✈️'},
+{id:7,name:'Fatma Aydın',job:'Çiftçi',work:'Kuzey Tarlaları',home:'Kırsal Bölge',wallet:12800,energy:91,mood:86,start:6,end:14,emoji:'👩‍🌾'},
+{id:8,name:'Emre Koç',job:'Esnaf',work:'Koç Tamir Atölyesi',home:'Liman Mahallesi',wallet:19800,energy:79,mood:77,start:9,end:18,emoji:'🧑‍🔧'}],
+businesses:[{name:'Bereket Market',type:'Market',workers:2,stock:76,income:520},{name:'Tekno Fabrika',type:'Sanayi',workers:18,stock:64,income:1450},{name:'Liman Lokantası',type:'Restoran',workers:4,stock:82,income:680},{name:'Koç Tamir Atölyesi',type:'Atölye',workers:2,stock:91,income:390}],news:['Şehirde yeni bir gün başladı.','İşletmeler sabah hazırlıklarını yapıyor.']};
+state.life=state.life||JSON.parse(JSON.stringify(lifeDefaults));
+state.life.clock=state.life.clock||JSON.parse(JSON.stringify(lifeDefaults.clock));
+state.life.residents=Array.isArray(state.life.residents)?state.life.residents:JSON.parse(JSON.stringify(lifeDefaults.residents));
+state.life.businesses=Array.isArray(state.life.businesses)?state.life.businesses:JSON.parse(JSON.stringify(lifeDefaults.businesses));
+state.life.news=Array.isArray(state.life.news)?state.life.news:lifeDefaults.news.slice();
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('tr-TR').format(Math.round(n));
 function render(){
  $('money').textContent='₺ '+fmt(state.money);$('population').textContent=fmt(state.population);$('happiness').textContent=state.happiness+'%';$('happyBar').style.width=state.happiness+'%';$('army').textContent=fmt(state.army);$('prestige').textContent=state.prestige;$('turnLabel').textContent=state.turn+'. TUR · '+state.year;$('productionIncome').textContent='₺ '+fmt(state.production);
  const feed=$('feed');feed.innerHTML='';(state.events.length?state.events:[{icon:'📰',text:'Yeni yönetim dönemi başladı. Halk senden güçlü bir ekonomi bekliyor.',tag:'İç politika'},{icon:'🤝',text:'Komşu devletler bölgesel ticaret görüşmelerine açık.',tag:'Diplomasi'}]).slice(0,5).forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">'+e.icon+'</div><div><p></p><small></small></div>';d.querySelector('p').textContent=e.text;d.querySelector('small').textContent='Tur '+(e.turn||state.turn)+' · '+e.tag;feed.appendChild(d)});
 }
+function residentStatus(p){const hour=state.life.clock.hour;if(hour>=p.start&&hour<p.end)return {where:p.work,status:'Çalışıyor'};if(hour>=22||hour<6)return {where:p.home,status:'Uyuyor'};if(hour>=p.end&&hour<Math.min(22,p.end+2))return {where:'Çarşı ve market',status:'Alışverişte'};if(hour>=6&&hour<p.start)return {where:'Ev / işe gidiş',status:'Hazırlanıyor'};return {where:p.home,status:'Dinleniyor'}}
+function renderLife(){const c=state.life.clock;$('lifeClock').textContent=String(c.hour).padStart(2,'0')+':00';$('lifeDate').textContent=c.day+' / '+c.month+' / '+c.year;$('lifePopulation').textContent=fmt(state.life.residents.length);$('lifeWorkers').textContent=fmt(state.life.residents.length);
+const residents=$('lifeResidents');residents.innerHTML='';state.life.residents.forEach(p=>{const s=residentStatus(p),row=document.createElement('div');row.className='rowitem';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),place=document.createElement('small');name.textContent=p.emoji+' '+p.name;meta.textContent=p.job+' · '+p.work;place.textContent=s.where+' · Cüzdan ₺'+fmt(p.wallet);left.append(name,meta,place);const badge=document.createElement('span');badge.className='pill';badge.textContent=s.status;row.append(left,badge);residents.appendChild(row)});
+const businesses=$('lifeBusinesses');businesses.innerHTML='';state.life.businesses.forEach(b=>{const row=document.createElement('div');row.className='rowitem';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),income=document.createElement('b');name.textContent=b.name;meta.textContent=b.type+' · '+b.workers+' çalışan · Stok %'+b.stock;income.textContent='₺'+fmt(b.income)+'/gün';left.append(name,meta);row.append(left,income);businesses.appendChild(row)});
+const news=$('lifeNews');news.innerHTML='';state.life.news.slice(0,8).forEach(item=>{const row=document.createElement('div');row.className='event';const icon=document.createElement('div');icon.className='event-icon';icon.textContent='🏙️';const p=document.createElement('p');p.textContent=item;row.append(icon,p);news.appendChild(row)})}
+function advanceLifeHour(){const c=state.life.clock;c.hour++;if(c.hour>=24){c.hour=0;advanceLifeDay(false)}renderLife();save()}
+function advanceLifeDay(showToast=true){const c=state.life.clock;c.day++;if(c.day>30){c.day=1;c.month++;if(c.month>12){c.month=1;c.year++}}let revenue=0,wages=0;
+state.life.residents.forEach(p=>{if(c.hour===0){p.energy=Math.min(100,p.energy+18);p.mood=Math.max(25,Math.min(100,p.mood+(p.energy<35?-3:1)));p.wallet+=180}else p.energy=Math.max(15,p.energy-(c.hour>=p.start&&c.hour<p.end?3:1))});
+state.life.businesses.forEach(b=>{revenue+=Math.round(b.income*(b.stock>15?1:.35));wages+=b.workers*55;b.stock=Math.max(0,Math.min(100,b.stock-3));if(b.stock<25){b.stock=Math.min(100,b.stock+18);state.life.news.unshift(b.name+' stoklarını yenilemek için tedarik siparişi verdi.')}});
+state.money+=Math.max(0,revenue-wages);state.life.news.unshift('Şehir ekonomisi: ₺'+fmt(revenue)+' işletme cirosu, ₺'+fmt(wages)+' ücret ödemesi.');state.life.news=state.life.news.slice(0,12);if(showToast)toast('Şehirde bir gün ilerledi.');renderLife();render();save()}
+$('lifeHour').addEventListener('click',advanceLifeHour);$('lifeDay').addEventListener('click',()=>{for(let i=0;i<24;i++)advanceLifeHour();toast('Bir günlük şehir simülasyonu tamamlandı.')});$('lifeWeek').addEventListener('click',()=>{for(let i=0;i<168;i++)advanceLifeHour();toast('Yedi günlük şehir simülasyonu tamamlandı.')});
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function save(){try{localStorage.setItem('worldAliveSave',JSON.stringify(state));toast('Oyun bu tarayıcıda kaydedildi.')}catch(error){toast('Tarayıcı kalıcı kayda izin vermedi. Yedek indirmeni öneririm.');console.warn('Kayıt alanı kullanılamıyor:',error)}}
 function event(text,icon='📌',tag='Yönetim'){state.events.unshift({text,icon,tag,turn:state.turn});state.events=state.events.slice(0,12)}
@@ -291,6 +331,7 @@ turnButton.addEventListener('click',()=>{
  render();save();
 });
 render();
+renderLife();
 
 $('exportBtn').addEventListener('click',()=>{
  const blob=new Blob([JSON.stringify({game:'WORLD ALIVE',version:1,savedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});
