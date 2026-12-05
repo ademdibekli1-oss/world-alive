@@ -636,7 +636,7 @@ $('importFile').addEventListener('change',async e=>{
 
 /* WORLD ALIVE: konut sahipliği, kira ve sosyal ilişkiler */
 (function(){
- const c=state.character; if(!c)return;
+ let c=state.character; if(!c)return;
  if(!c.relationships||typeof c.relationships!=='object')c.relationships={};
  if(!c.housing||typeof c.housing!=='object')c.housing={type:'none',unpaidDays:0};
  const el=id=>document.getElementById(id), put=(id,value)=>{const e=el(id);if(e)e.textContent=value};
@@ -658,6 +658,7 @@ $('importFile').addEventListener('change',async e=>{
  advanceLifeDay=function(showToast=true){priorDaily(showToast);if(c.housing?.type==='rent'){if(c.wallet>=25){c.wallet-=25;c.housing.unpaidDays=0}else{c.housing.unpaidDays=(c.housing.unpaidDays||0)+1;if(c.housing.unpaidDays>=7){c.housing={type:'none',unpaidDays:0};event(c.name+' kira borcunu ödeyemediği için evinden ayrılmak zorunda kaldı.','⚠️','Yaşam')}}}renderHousingSocial();render();save(true)};
  const oldPaint=render;render=function(){oldPaint();renderHousingSocial()};
  renderHousingSocial();
+ $('resetBtn')?.addEventListener('click',()=>{c=state.character;renderHousingSocial()});
 })();
 
 // WORLD ALIVE PWA: Android ana ekrana kurulum ve çevrimdışı uygulama kabuğu.
