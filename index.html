@@ -406,7 +406,22 @@ select option{background:#111d30;color:var(--text)}
 .onboarding-submit:hover{filter:brightness(1.08)}
 @media(max-width:640px){.onboarding{padding:10px;align-items:flex-start}.onboarding-card{margin:auto 0;border-radius:18px;padding:20px}.onboarding-grid{grid-template-columns:1fr}.onboarding-footer{align-items:stretch;flex-direction:column}.onboarding-submit{width:100%}}
 
+ 
+/* WORLD ALIVE — gerçek zamanlı 3D şehir sahnesi */
+.city3d-card{margin-bottom:14px;overflow:hidden}
+.city3d-stage{height: min(66vh,590px);min-height:390px;position:relative;overflow:hidden;border:1px solid #3b536f;border-radius:15px;background:linear-gradient(#8db4c5 0%,#c4d5d1 46%,#526d58 100%);isolation:isolate}
+.city3d-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.city3d-stage canvas:active{cursor:grabbing}
+.city3d-toolbar{position:absolute;z-index:2;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.city3d-toolbar button{background:#101d2cdd;border-color:#8194a7;color:#fff;min-width:38px;backdrop-filter:blur(8px)}
+.city3d-hud{position:absolute;z-index:2;left:12px;top:12px;max-width:min(65%,360px);padding:9px 12px;border:1px solid #ffffff55;border-radius:11px;background:#102033d9;color:#f3f7fb;backdrop-filter:blur(8px);pointer-events:none}
+.city3d-hud b{display:block;font-size:12px;letter-spacing:.08em}
+.city3d-hud small{color:#c5d5e4;font-size:10px}
+.city3d-caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:9px}
+.city3d-info{margin-top:10px}
+@media(max-width:700px){.city3d-stage{height:58vh;min-height:340px}.city3d-hud{max-width:70%;padding:7px 9px}.city3d-toolbar{top:8px;right:8px}.city3d-toolbar button{min-height:34px;padding:5px 9px}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
@@ -567,6 +582,16 @@ select option{background:#111d30;color:var(--text)}
     <div class="card"><div class="stat-label">Çalışan nüfus</div><div class="stat-value" id="lifeWorkers">8</div><div class="stat-foot">Meslek sahibi</div></div>
    </div>
    <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Zamanı ilerlet</h3><span>NPC PROGRAMLARI GÜNCELLENİR</span></div><div class="actions"><button class="primary" id="lifeHour">1 Saat</button><button id="lifeDay">1 Gün</button><button id="lifeWeek">7 Gün</button></div><p style="color:var(--muted);font-size:12px;margin:10px 0 0">Her gün maaş ve işletme gelirleri hesaplanır. İlerleme oyun kaydına eklenir.</p></div>
+   <div class="card city3d-card">
+    <div class="section-head"><h3>Yeni Ufuk · 3D Şehir</h3><span>ETKİLEŞİMLİ ŞEHİR SİMÜLASYONU</span></div>
+    <div class="city3d-stage" id="city3DStage">
+     <div class="city3d-hud"><b>WORLD ALIVE / 3D</b><small>Şehri sürükleyerek döndür · tekerlekle yakınlaş · binalara dokun</small></div>
+     <div class="city3d-toolbar"><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
+     <canvas id="city3DCanvas" aria-label="Etkileşimli üç boyutlu Yeni Ufuk şehri"></canvas>
+    </div>
+    <div class="city3d-caption"><span>🖱️ Sürükle: kamera · Kaydır: zoom · Dokun: bina seç</span><span id="city3DStatus">3D şehir hazırlanıyor…</span></div>
+    <div class="notice city3d-info" id="city3DInfo">Şehirdeki bir binaya dokunarak bilgi al.</div>
+   </div>
    <div class="card" style="margin-bottom:14px"><div class="section-head"><h3>Canlı şehir haritası</h3><span id="mapResidentCount">NPC KONUM TAKİBİ</span></div><div id="cityMap" class="city-map" aria-label="NPC hareketlerini gösteren şehir haritası"></div><div id="cityPlaceInfo" class="notice city-place-info">Haritadaki bir konuma dokunarak o bölgedeki NPC hareketlerini incele.</div><div class="map-legend"><span>🏠 Konut bölgeleri</span><span>🏭 İş yerleri</span><span>🛒 Alışveriş</span><span>🌳 Sosyal alanlar</span><span>👤 Şehir sakini</span></div></div>
    <div class="grid two" style="margin-bottom:14px">
     <div class="card"><div class="section-head"><h3>İş ve kariyer merkezi</h3><span id="jobMarketSummary">İŞ PİYASASI</span></div><div id="lifeJobMarket"></div></div>
@@ -1284,6 +1309,116 @@ if('serviceWorker' in navigator){
   save(true);
   toast('Karakterin oluşturuldu. WORLD ALIVE dünyasına hoş geldin!');
  });
+})();
+
+
+/* WORLD ALIVE — procedural 3D city, built on existing city/NPC simulation */
+(function(){
+ const stage=document.getElementById('city3DStage'),canvas=document.getElementById('city3DCanvas');
+ const status=document.getElementById('city3DStatus'),info=document.getElementById('city3DInfo');
+ if(!stage||!canvas)return;
+ if(!window.THREE){if(status)status.textContent='3D motoru yüklenemedi · internet bağlantısını kontrol et';return;}
+ const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0x9bbbc6);scene.fog=new T.Fog(0x9bbbc6,34,90);
+ const camera=new T.PerspectiveCamera(43,1,.1,180);
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.outputEncoding=T.sRGBEncoding;
+ scene.add(new T.HemisphereLight(0xe7f4ff,0x53634b,1.35));
+ const sun=new T.DirectionalLight(0xfff0d7,1.65);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+ const mat=(color,roughness=.9)=>new T.MeshStandardMaterial({color,roughness});
+ const grass=mat(0x718b63),road=mat(0x46515a),roadLine=mat(0xd8d1b3),sidewalk=mat(0xb7b6a3),trunk=mat(0x76533a),leaf=mat(0x47734d),windowMat=mat(0x9fc6d2,.45);
+ const ground=new T.Mesh(new T.PlaneGeometry(90,90),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+ const cityRoot=new T.Group();scene.add(cityRoot);
+ function block(w,h,d,x,y,z,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;cityRoot.add(mesh);return mesh}
+ // Streets and pavements form a walkable-looking city grid.
+ [-12,0,12].forEach(z=>{block(66,.12,5,0,-.04,z,road);block(66,.07,.55,0,.01,z-2.75,sidewalk);block(66,.07,.55,0,.01,z+2.75,sidewalk)});
+ [-18,-6,6,18].forEach(x=>{block(5,.12,66,x,-.035,0,road);block(.55,.07,66,x-2.75,.01,0,sidewalk);block(.55,.07,66,x+2.75,.01,0,sidewalk)});
+ [-12,0,12].forEach(z=>{for(let x=-30;x<31;x+=5)block(1.5,.012,.12,x,.035,z,roadLine)});
+ const buildings=[];
+ const palettes=[0xd8c6a7,0xc6d2d4,0xd8b99a,0xb8c6bb,0xd7d5c8,0xc4b7a8,0xb9cbd2];
+ const structures=[
+  {name:'Yeni Ufuk Konutları',x:-23,z:-18,w:8,d:7,h:8,kind:'Konut',color:0xd9c8a8},
+  {name:'Merkez Okulu',x:-7,z:-20,w:7,d:6,h:7,kind:'Eğitim',color:0xd8b77c},
+  {name:'Şehir Hastanesi',x:12,z:-20,w:8,d:7,h:10,kind:'Sağlık',color:0xd6e0df},
+  {name:'Bereket Market',x:-22,z:9,w:7,d:6,h:5,kind:'Ticaret',color:0xd6a66d},
+  {name:'Tekno Fabrika',x:22,z:12,w:10,d:8,h:7,kind:'Sanayi',color:0x9eabb2},
+  {name:'Liman Lokantası',x:1,z:22,w:7,d:6,h:5,kind:'Restoran',color:0xc78d70},
+  {name:'Koç Tamir Atölyesi',x:24,z:-5,w:7,d:6,h:5,kind:'Atölye',color:0x9eaa9d},
+  {name:'Kent Parkı',x:-2,z:0,w:10,d:9,h:.35,kind:'Park',color:0x67915d},
+  {name:'Kütüphane',x:10,z:3,w:7,d:6,h:6,kind:'Kültür',color:0xb7b2c9},
+  {name:'Spor Alanı',x:-24,z:-2,w:8,d:7,h:.3,kind:'Spor',color:0x659b83},
+  {name:'Ulaşım Merkezi',x:-2,z:27,w:8,d:6,h:5,kind:'Ulaşım',color:0x9aaeb9},
+  {name:'Kuzey Tarlaları',x:24,z:-27,w:9,d:8,h:.25,kind:'Tarım',color:0x88a66a}
+ ];
+ function labelSprite(text){
+  const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(12,25,39,.84)';ctx.beginPath();ctx.roundRect(8,20,496,88,18);ctx.fill();
+  ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(text,256,78);
+  const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+  sprite.scale.set(7.4,1.85,1);return sprite;
+ }
+ structures.forEach((b,i)=>{
+  const group=new T.Group();group.position.set(b.x,0,b.z);cityRoot.add(group);
+  const base=new T.Mesh(new T.BoxGeometry(b.w,b.h,b.d),mat(b.color));base.position.y=b.h/2;base.castShadow=true;base.receiveShadow=true;group.add(base);
+  if(b.h>1){
+   const roof=new T.Mesh(new T.BoxGeometry(b.w+.25,.28,b.d+.25),mat(0x5b6670));roof.position.y=b.h+.14;roof.castShadow=true;group.add(roof);
+   const floors=Math.max(1,Math.floor(b.h/2.5));
+   for(let f=0;f<floors;f++)for(let side=0;side<2;side++)for(let k=0;k<Math.max(2,Math.floor(b.w/2));k++){
+    const win=new T.Mesh(new T.BoxGeometry(.65,.72,.055),windowMat);
+    win.position.set(-b.w/2+1+k*1.65,1.2+f*2.1,side===0?b.d/2+.035:-b.d/2-.035);group.add(win);
+   }
+   const door=new T.Mesh(new T.BoxGeometry(1.05,1.8,.09),mat(0x5a4434));door.position.set(0,.9,b.d/2+.06);group.add(door);
+  }else if(b.kind==='Park'||b.kind==='Spor'||b.kind==='Tarım'){
+   for(let k=0;k<7;k++){const tx=(Math.random()-.5)*b.w*.8,tz=(Math.random()-.5)*b.d*.8;
+    if(b.kind==='Park'){const t=new T.Mesh(new T.CylinderGeometry(.12,.18,1.3,6),trunk);t.position.set(tx,.8,tz);group.add(t);const crown=new T.Mesh(new T.IcosahedronGeometry(.9,1),leaf);crown.position.set(tx,1.8,tz);crown.castShadow=true;group.add(crown)}
+    else {const stripe=new T.Mesh(new T.BoxGeometry(.35,.08,b.d*.65),mat(b.kind==='Tarım'?0x9aaf63:0x7ec1a0));stripe.position.set(tx,.22,tz);group.add(stripe)}
+   }
+  }
+  const tag=labelSprite(b.name);tag.position.set(0,b.h+2.5,0);group.add(tag);
+  base.userData.building=b;buildings.push(base);
+ });
+ // Small street trees and lamp posts.
+ for(let x=-28;x<=28;x+=7)for(const z of [-16,-4,8,20]){
+  if(Math.abs(x)%12===0)continue;
+  const t=new T.Mesh(new T.CylinderGeometry(.13,.2,1.4,6),trunk);t.position.set(x,.7,z);t.castShadow=true;cityRoot.add(t);
+  const crown=new T.Mesh(new T.IcosahedronGeometry(.82,1),leaf);crown.position.set(x,1.8,z);crown.castShadow=true;cityRoot.add(crown);
+ }
+ const residents=new Map();
+ function makeResident(p){
+  const g=new T.Group(),shirt=mat([0x477eb0,0xb45f50,0x648e69,0x9a79b2,0xc08b48][Math.abs(Number(p.id)||0)%5]);
+  const body=new T.Mesh(new T.CylinderGeometry(.22,.28,.85,7),shirt);body.position.y=.72;body.castShadow=true;g.add(body);
+  const head=new T.Mesh(new T.SphereGeometry(.23,10,8),mat(0xe3b995));head.position.y=1.35;head.castShadow=true;g.add(head);
+  const legs=new T.Mesh(new T.BoxGeometry(.13,.45,.16),mat(0x34465b));legs.position.set(-.12,.22,0);g.add(legs);
+  const leg2=legs.clone();leg2.position.x=.12;g.add(leg2);
+  g.userData.residentId=p.id;cityRoot.add(g);residents.set(String(p.id),g);return g;
+ }
+ function updatePeople(){
+  const list=(typeof state!=='undefined'&&state.life&&Array.isArray(state.life.residents))?state.life.residents:[];
+  list.forEach((p,i)=>{if(typeof ensureResidentPosition==='function')ensureResidentPosition(p,i);const g=residents.get(String(p.id))||makeResident(p);
+   const px=p.position?((p.position.x-50)*.52):((i%5-2)*2),pz=p.position?((p.position.y-50)*.52):((Math.floor(i/5)-1)*2);
+   g.position.set(px,0,pz);g.rotation.y=Math.sin(performance.now()*.001+i)*.08;
+  });
+ }
+ const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=54,autoRotate=false;
+ function cameraUpdate(){phi=Math.max(.25,Math.min(1.42,phi));radius=Math.max(22,Math.min(78,radius));camera.position.set(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.lookAt(0,0,0)}
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi};canvas.setPointerCapture?.(e.pointerId)}
+ function pointerMove(e){if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;theta=down.theta-dx*.006;phi=down.phi+dy*.0045;cameraUpdate()}
+ function pointerUp(e){if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7)return;
+  const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
+  const hit=raycaster.intersectObjects(buildings,false)[0];if(hit&&hit.object.userData.building){const b=hit.object.userData.building;info.textContent=b.name+' · '+b.kind+' · Şehirde etkileşimli yapı. İlerleyen geliştirmelerde iç mekân ve işletme yönetimi burada açılacak.';if(typeof toast==='function')toast(b.name+' seçildi.')}
+ }
+ canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',()=>down=null);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();radius+=e.deltaY*.035;cameraUpdate()},{passive:false});
+ document.getElementById('city3DZoomIn')?.addEventListener('click',()=>{radius-=5;cameraUpdate()});
+ document.getElementById('city3DZoomOut')?.addEventListener('click',()=>{radius+=5;cameraUpdate()});
+ document.getElementById('city3DRotate')?.addEventListener('click',()=>{autoRotate=!autoRotate;status.textContent=autoRotate?'Otomatik kamera dönüşü açık':'Kamera dönüşü kapalı'});
+ document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=54;autoRotate=false;cameraUpdate()});
+ cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
+ function animate(){requestAnimationFrame(animate);if(autoRotate&&!down){theta+=.0018;cameraUpdate()}updatePeople();renderer.render(scene,camera)}
+ animate();if(status)status.textContent='3D şehir aktif · '+structures.length+' yapı · canlı NPC simülasyonu';
+ // Re-size after the life tab becomes visible, since hidden tabs report zero width.
+ document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{setTimeout(resize,80)}));
 })();
 
 </script>
