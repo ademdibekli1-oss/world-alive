@@ -1418,7 +1418,7 @@ if('serviceWorker' in navigator){
  const player=new T.Group();cityRoot.add(player);player.position.set(0,0,5);
  const playerParts={};
  const playerSkin=mat(0xe2b38f),playerClothes=mat(0x245f91),playerPants=mat(0x27384d),playerShoe=mat(0x202a33);
- const torso=new T.Mesh(new T.CapsuleGeometry(.34,.62,4,8),playerClothes);torso.position.y=1.12;torso.castShadow=true;player.add(torso);
+ const torso=new T.Mesh(new T.CylinderGeometry(.32,.36,.82,10),playerClothes);torso.position.y=1.12;torso.castShadow=true;player.add(torso);
  const head=new T.Mesh(new T.SphereGeometry(.25,12,10),playerSkin);head.position.y=1.85;head.castShadow=true;player.add(head);
  const hair=new T.Mesh(new T.SphereGeometry(.255,10,7,0,Math.PI*2,0,Math.PI*.52),mat(0x382b25));hair.position.y=1.94;player.add(hair);
  function limb(w,h,d,material,x,y){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y,0);m.castShadow=true;player.add(m);return m}
