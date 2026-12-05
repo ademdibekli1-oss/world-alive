@@ -124,9 +124,9 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
    <div class="section-head"><h2>Yapay Zekâ Dünya Simülasyonu</h2><span>OTONOM DEVLETLER</span></div>
    <div class="notice">Yapay zekâ devletleri; ekonomi, halk desteği, askerî güç ve diplomatik ilişkilere göre her tur karar üretir. Bu sürümde kurallar tabanlı oyun içi simülasyondur; harici bir yapay zekâ servisine bağlı değildir.</div>
    <div class="grid panel-grid">
-    <div class="card"><h3>🇳🇴 Kuzey Federasyonu</h3><div class="rowitem"><div>Ekonomi</div><b id="aiNorthEco">Güçlü</b></div><div class="rowitem"><div>Askerî güç</div><b>3.800</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiNorthRelation">Dostane</b></div></div>
-    <div class="card"><h3>🏔️ Doğu Cumhuriyeti</h3><div class="rowitem"><div>Ekonomi</div><b>Gelişen</b></div><div class="rowitem"><div>Askerî güç</div><b>2.900</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiEastRelation">Tarafsız</b></div></div>
-    <div class="card"><h3>🌊 Güney Birliği</h3><div class="rowitem"><div>Ekonomi</div><b>Dengeli</b></div><div class="rowitem"><div>Askerî güç</div><b>2.400</b></div><div class="rowitem"><div>Diplomasi</div><b>Mesafeli</b></div></div>
+    <div class="card"><h3>🇳🇴 Kuzey Federasyonu</h3><div class="rowitem"><div>Ekonomi</div><b id="aiNorthEco">Güçlü</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiNorthArmy">3.800</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiNorthRelation">Dostane</b></div></div>
+    <div class="card"><h3>🏔️ Doğu Cumhuriyeti</h3><div class="rowitem"><div>Ekonomi</div><b>Gelişen</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiEastArmy">2.900</b></div><div class="rowitem"><div>Diplomasi</div><b id="aiEastRelation">Tarafsız</b></div></div>
+    <div class="card"><h3>🌊 Güney Birliği</h3><div class="rowitem"><div>Ekonomi</div><b>Dengeli</b></div><div class="rowitem"><div>Askerî güç</div><b id="aiSouthArmy">2.400</b></div><div class="rowitem"><div>Diplomasi</div><b>Mesafeli</b></div></div>
    </div>
    <div class="card" style="margin-top:14px"><div class="section-head"><h3>AI Karar Günlüğü</h3><span>SON TUR</span></div><div id="aiLog" class="feed"><div class="event"><div class="event-icon">🤖</div><div><p>Devletler gelişmeleri değerlendiriyor.</p><small>Simülasyon beklemede</small></div></div></div></div>
    <div class="card" style="margin-top:14px"><h3>Otomasyon Politikası</h3><div class="actions"><button data-action="aiEconomy">Ekonomik İş Birliği</button><button data-action="aiDefence">Savunma Paktı</button><button data-action="aiTrade">Ticaret Ağı</button></div></div>
@@ -136,8 +136,10 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
 </div>
 <div class="toast" id="toast"></div>
 <script>
-const initial={money:125000,population:248500,happiness:72,army:4200,prestige:38,turn:1,year:2026,production:5200,cities:2,farms:0,factories:0,roads:0,defence:0,tech:0,events:[]};
-let state={...initial,...JSON.parse(localStorage.getItem('worldAliveSave')||'{}')};
+const initial={money:125000,population:248500,happiness:72,army:4200,prestige:38,turn:1,year:2026,production:5200,cities:2,farms:0,factories:0,roads:0,defence:0,tech:0,events:[],nationName:'Yeni Ufuk Cumhuriyeti',membership:'Kurucu lider',electionTurn:1,war:null,alliances:[],laws:{tax:1},aiLog:[],aiRelations:{north:'Dostane',east:'Tarafsız'},aiNations:{north:{treasury:180000,army:3800,population:420000,happiness:68},east:{treasury:120000,army:2900,population:310000,happiness:64},south:{treasury:95000,army:2400,population:260000,happiness:71}}};
+let loadedState={};
+try{loadedState=JSON.parse(localStorage.getItem('worldAliveSave')||'{}')||{}}catch(error){console.warn('Kayıt okunamadı; yeni oyun başlatılıyor.',error)}
+let state={...initial,...loadedState,laws:{...initial.laws,...(loadedState.laws||{})},aiRelations:{...initial.aiRelations,...(loadedState.aiRelations||{})},aiNations:{...initial.aiNations,...(loadedState.aiNations||{})},aiLog:Array.isArray(loadedState.aiLog)?loadedState.aiLog:[],events:Array.isArray(loadedState.events)?loadedState.events:[]};
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('tr-TR').format(Math.round(n));
 function render(){
@@ -175,11 +177,11 @@ document.addEventListener('click',e=>{
 });
 $('nextTurn').addEventListener('click',()=>{state.turn++;if(state.turn%4===0)state.year++;const income=8400+state.production;state.money+=income-6100;state.population=Math.round(state.population*1.003);state.happiness=Math.max(0,Math.min(100,state.happiness+(state.happiness<50?1:0)));event('Yeni tur başladı. Net bütçe değişimi: +₺ '+fmt(income-6100),'⏳','Tur raporu');render();save();toast('Tur tamamlandı. Gelirler bütçeye eklendi.')});
 $('saveBtn').addEventListener('click',save);
-$('resetBtn').addEventListener('click',()=>{if(confirm('Tüm ilerlemen silinsin ve oyun baştan başlasın mı?')){state={...initial,events:[]};save();render();toast('Yeni oyun başlatıldı.')}});
+$('resetBtn').addEventListener('click',()=>{if(confirm('Tüm ilerlemen silinsin ve oyun baştan başlasın mı?')){state=JSON.parse(JSON.stringify(initial));save();render();toast('Yeni oyun başlatıldı.')}});
 render();
 
 /* WORLD ALIVE expanded simulation layer */
-Object.assign(state,{nationName:'Yeni Ufuk Cumhuriyeti',membership:'Kurucu lider',electionTurn:1,war:null,alliances:[],laws:{tax:1},aiLog:[],aiRelations:{north:'Dostane',east:'Tarafsız'},...state});
+Object.assign(state,JSON.parse(JSON.stringify(initial)),state);
 const baseRender=render;
 render=function(){
  baseRender();
@@ -187,7 +189,7 @@ render=function(){
  set('nationDisplay',state.nationName);set('membershipDisplay',state.membership);set('nationPrestige',state.prestige);
  set('supportValue',state.happiness+'%');set('electionValue',((state.turn-1)%4+1)+' / 4');
  set('warStatus',state.war?state.war:'Şu anda aktif savaş bulunmuyor.');
- set('aiNorthRelation',state.aiRelations.north);set('aiEastRelation',state.aiRelations.east);
+ set('aiNorthRelation',state.aiRelations.north);set('aiEastRelation',state.aiRelations.east);set('aiNorthEco',fmt(state.aiNations.north.treasury)+' ₺');set('aiNorthArmy',fmt(state.aiNations.north.army));set('aiEastArmy',fmt(state.aiNations.east.army));set('aiSouthArmy',fmt(state.aiNations.south.army));
  set('aiLog', '');
  const log=$('aiLog');if(log){log.innerHTML='';(state.aiLog.length?state.aiLog:['Yapay zekâ devletleri yeni tur kararlarını bekliyor.']).slice(0,5).forEach(t=>{const d=document.createElement('div');d.className='event';d.innerHTML='<div class="event-icon">🤖</div><div><p></p><small>Otonom devlet simülasyonu</small></div>';d.querySelector('p').textContent=t;log.appendChild(d)})}
 };
@@ -210,10 +212,14 @@ actions.aiTrade=()=>{state.production+=1400;state.prestige+=1;state.aiRelations.
 const turnButton=$('nextTurn');
 turnButton.addEventListener('click',()=>{
  if(state.war){const strength=state.army+state.defence*100;const enemy=3800;const win=strength+Math.floor(Math.random()*1800)>enemy+Math.floor(Math.random()*1400);if(win){state.money+=18000;state.prestige+=5;state.war='Zafer: Kuzey Federasyonu geri çekildi. Ateşkes fırsatı doğdu.';state.aiRelations.north='Yenilmiş';event('Savaşta üstünlük sağlandı; ganimet ve itibar kazanıldı.','🏆','Savaş')}else{state.army=Math.max(0,state.army-450);state.happiness=Math.max(0,state.happiness-4);state.war='Çatışma sürüyor; birlik kaybı yaşandı.';event('Savaşta ağır kayıp verildi. Savunma ve ikmal güçlendirilmeli.','⚠️','Savaş')}}
- const roll=Math.random();
- if(roll<.35){state.aiLog.unshift('Kuzey Federasyonu altyapı yatırımı yaptı; bölgesel ticaret hacmi arttı.');state.aiRelations.north=state.aiRelations.north==='Düşman'?'Düşman':'Dostane'}
- else if(roll<.7){state.aiLog.unshift('Doğu Cumhuriyeti askerî tatbikat düzenledi; sınır hareketliliği arttı.')}
- else{state.aiLog.unshift('Güney Birliği komşularına ticaret anlaşması teklif etti.')}
+ const ai=state.aiNations;
+ Object.entries(ai).forEach(([key,n])=>{
+   n.population=Math.round(n.population*(1.001+Math.random()*.002));
+   const choice=Math.random();
+   if(choice<.34){n.treasury+=9500;n.happiness=Math.min(100,n.happiness+1);state.aiLog.unshift((key==='north'?'Kuzey Federasyonu':key==='east'?'Doğu Cumhuriyeti':'Güney Birliği')+' altyapı ve ekonomi yatırımı yaptı.')}
+   else if(choice<.67){n.army+=120;n.treasury-=6500;state.aiLog.unshift((key==='north'?'Kuzey Federasyonu':key==='east'?'Doğu Cumhuriyeti':'Güney Birliği')+' askerî kapasitesini artırdı.')}
+   else{n.treasury+=4500;n.happiness=Math.min(100,n.happiness+2);state.aiLog.unshift((key==='north'?'Kuzey Federasyonu':key==='east'?'Doğu Cumhuriyeti':'Güney Birliği')+' halkına ekonomik destek açıkladı.')}
+ });
  state.aiLog=state.aiLog.slice(0,10);
  render();save();
 });
