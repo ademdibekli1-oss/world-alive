@@ -53,7 +53,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
  <div class="side-bottom"><b style="color:#dbe7f6">Erken Erişim Prototipi</b><br>Tek oyunculu oyun döngüsü aktiftir. İlerlemen bu cihazda saklanır.</div>
 </aside>
 <main class="main">
- <header class="top"><div class="crumb">WORLD ALIVE <span style="color:#526781"> / </span><b id="crumb">Genel Bakış</b></div><div class="top-right"><span class="calendar-time" id="worldDateTime">1 Ocak 2026 · 07:00</span><button id="timePause" class="primary">Ⅱ Duraklat</button><button id="timeSpeed">Hız: 1×</button><button id="installAppBtn" class="install-btn" hidden>＋ Uygulamayı yükle</button><div class="avatar">L</div></div></header>
+ <header class="top"><div class="crumb">WORLD ALIVE <span style="color:#526781"> / </span><b id="crumb">Genel Bakış</b></div><div class="top-right"><span class="calendar-time" id="worldDateTime">1 Ocak 2026 · 07:00</span><button id="timePause" class="primary">Ⅱ Duraklat</button><button id="timeSpeed">Hız: 1×</button><button id="installAppBtn" class="install-btn">＋ Uygulamayı yükle</button><div class="avatar">L</div></div></header>
  <div class="content">
   <section class="welcome"><div><div class="eyebrow">YENİ BİR DÜNYA, YENİ BİR DÜZEN</div><h1>Hoş geldin, Lider.</h1><p>Kararların ekonomiyi, şehirleri ve dünyanın geleceğini şekillendirir.</p></div><div class="actions"><button id="saveBtn">☑ Oyunu Kaydet</button><button id="exportBtn">⬇ Yedek İndir</button><button id="importBtn">⬆ Yedek Yükle</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="resetBtn" class="danger">Sıfırla</button></div></section>
   <section class="view active" id="view-overview">
@@ -435,6 +435,7 @@ $('importFile').addEventListener('change',async e=>{
 // WORLD ALIVE PWA: Android ana ekrana kurulum ve çevrimdışı uygulama kabuğu.
 let deferredInstallPrompt=null;
 const installAppButton=document.getElementById('installAppBtn');
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)installAppButton.hidden=true;
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();deferredInstallPrompt=event;
  if(installAppButton)installAppButton.hidden=false;
