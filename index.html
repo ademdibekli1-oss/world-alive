@@ -211,14 +211,36 @@ actions.aiDefence=()=>{if(!spend(9000))return;state.defence+=8;state.aiRelations
 actions.aiTrade=()=>{state.production+=1400;state.prestige+=1;state.aiRelations.north='Ticaret ortağı';state.aiLog.unshift('AI ülkeleri arasında yeni ticaret koridoru açıldı.');event('Bölgesel ticaret ağı genişletildi.','🌐','Ekonomi')};
 const turnButton=$('nextTurn');
 turnButton.addEventListener('click',()=>{
- if(state.war){const strength=state.army+state.defence*100;const enemy=3800;const win=strength+Math.floor(Math.random()*1800)>enemy+Math.floor(Math.random()*1400);if(win){state.money+=18000;state.prestige+=5;state.war='Zafer: Kuzey Federasyonu geri çekildi. Ateşkes fırsatı doğdu.';state.aiRelations.north='Yenilmiş';event('Savaşta üstünlük sağlandı; ganimet ve itibar kazanıldı.','🏆','Savaş')}else{state.army=Math.max(0,state.army-450);state.happiness=Math.max(0,state.happiness-4);state.war='Çatışma sürüyor; birlik kaybı yaşandı.';event('Savaşta ağır kayıp verildi. Savunma ve ikmal güçlendirilmeli.','⚠️','Savaş')}}
+ if(state.war){const strength=state.army+state.defence*100;const enemy=state.aiNations.north.army;const win=strength+Math.floor(Math.random()*1800)>enemy+Math.floor(Math.random()*1400);if(win){state.money+=Math.round(enemy*4);state.prestige+=5;state.war='Zafer: Kuzey Federasyonu geri çekildi. Ateşkes fırsatı doğdu.';state.aiRelations.north='Yenilmiş';state.aiNations.north.army=Math.max(250,state.aiNations.north.army- Math.round(enemy*.18));event('Savaşta üstünlük sağlandı; düşman ordusu zayıfladı.','🏆','Savaş')}else{state.army=Math.max(0,state.army-450);state.happiness=Math.max(0,state.happiness-4);state.aiNations.north.army=Math.max(250,state.aiNations.north.army-90);state.war='Çatışma sürüyor; birlik kaybı yaşandı.';event('Savaşta kayıp verildi. Kuzey Federasyonu da birlik kaybetti.','⚠️','Savaş')}}
  const ai=state.aiNations;
+ const botNames={north:'Kuzey Federasyonu',east:'Doğu Cumhuriyeti',south:'Güney Birliği'};
  Object.entries(ai).forEach(([key,n])=>{
-   n.population=Math.round(n.population*(1.001+Math.random()*.002));
-   const choice=Math.random();
-   if(choice<.34){n.treasury+=9500;n.happiness=Math.min(100,n.happiness+1);state.aiLog.unshift((key==='north'?'Kuzey Federasyonu':key==='east'?'Doğu Cumhuriyeti':'Güney Birliği')+' altyapı ve ekonomi yatırımı yaptı.')}
-   else if(choice<.67){n.army+=120;n.treasury-=6500;state.aiLog.unshift((key==='north'?'Kuzey Federasyonu':key==='east'?'Doğu Cumhuriyeti':'Güney Birliği')+' askerî kapasitesini artırdı.')}
-   else{n.treasury+=4500;n.happiness=Math.min(100,n.happiness+2);state.aiLog.unshift((key==='north'?'Kuzey Federasyonu':key==='east'?'Doğu Cumhuriyeti':'Güney Birliği')+' halkına ekonomik destek açıkladı.')}
+   const name=botNames[key]||key;
+   const taxIncome=Math.round(n.population*.012);
+   const upkeep=Math.round(n.army*.7);
+   n.treasury=Math.max(0,n.treasury+taxIncome-upkeep);
+   n.population=Math.round(n.population*(1.001+(n.happiness/10000)));
+   if(n.treasury<18000){
+     n.treasury+=Math.round(n.population*.008);
+     n.happiness=Math.max(25,n.happiness-1);
+     state.aiLog.unshift(name+' bütçe açığını kapatmak için tasarruf programı başlattı.');
+   }else if(n.happiness<48){
+     n.treasury-=Math.min(n.treasury,9000);
+     n.happiness=Math.min(100,n.happiness+5);
+     state.aiLog.unshift(name+' halk desteğini yükseltmek için sosyal yardım açıkladı.');
+   }else if(n.army<Math.round(n.population*.012)&&n.treasury>55000){
+     n.army+=180;
+     n.treasury-=11000;
+     state.aiLog.unshift(name+' savunma kapasitesini artırmak için askerî yatırım yaptı.');
+   }else if(n.treasury>90000){
+     n.treasury-=14000;
+     n.happiness=Math.min(100,n.happiness+2);
+     state.aiLog.unshift(name+' sanayi ve altyapı yatırımı yaptı.');
+   }else{
+     n.treasury+=6500;
+     n.happiness=Math.min(100,n.happiness+1);
+     state.aiLog.unshift(name+' ekonomik istikrarı korumak için bütçe fazlası oluşturdu.');
+   }
  });
  state.aiLog=state.aiLog.slice(0,10);
  render();save();
