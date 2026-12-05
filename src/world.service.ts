@@ -23,6 +23,14 @@ export class WorldService implements OnModuleInit, OnModuleDestroy {
       army INTEGER NOT NULL DEFAULT 1000, happiness INTEGER NOT NULL DEFAULT 70,
       prestige INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
+    const stored = await this.pool.query('SELECT id, name, leader, treasury, population, army, happiness, prestige, created_at FROM world_nations ORDER BY created_at');
+    if (stored.rows.length) {
+      this.nationsState = stored.rows.map(row => ({ id: row.id, name: row.name, leader: row.leader, treasury: Number(row.treasury), population: Number(row.population), army: row.army, happiness: row.happiness, prestige: row.prestige, createdAt: new Date(row.created_at).toISOString() }));
+    } else {
+      for (const nation of this.nationsState) {
+        await this.pool.query('INSERT INTO world_nations (id,name,leader,treasury,population,army,happiness,prestige) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING', [nation.id,nation.name,nation.leader,nation.treasury,nation.population,nation.army,nation.happiness,nation.prestige]);
+      }
+    }
   }
 
   async onModuleDestroy() { await this.pool?.end(); }
@@ -54,6 +62,11 @@ export class WorldService implements OnModuleInit, OnModuleDestroy {
       nation.treasury += Math.round(nation.population * 0.025) - nation.army * 2;
       nation.population = Math.round(nation.population * 1.002);
       nation.happiness = Math.max(0, Math.min(100, nation.happiness + (nation.treasury > 0 ? 1 : -2)));
+    }
+    if (this.pool) {
+      for (const nation of this.nationsState) {
+        await this.pool.query('UPDATE world_nations SET treasury=$2, population=$3, army=$4, happiness=$5, prestige=$6 WHERE id=$1', [nation.id,nation.treasury,nation.population,nation.army,nation.happiness,nation.prestige]);
+      }
     }
     return this.snapshot();
   }
