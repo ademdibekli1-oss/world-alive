@@ -384,9 +384,56 @@ select option{background:#111d30;color:var(--text)}
 .world-map[data-layer="economy"] .strategic-svg .border-line{stroke:#f4c66c}
 @media(max-width:640px){.strategic-svg .territory{stroke-width:4;stroke-dasharray:12 7}.east-ai-node{left:73%;top:40%}}
 
+
+/* WORLD ALIVE — character creation / onboarding */
+.onboarding{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 18% 10%,#294c61dd,transparent 45%),linear-gradient(135deg,#07111fef,#101b2eef);backdrop-filter:blur(12px);overflow:auto}
+.onboarding.open{display:flex}
+.onboarding-card{width:min(960px,100%);max-height:min(92vh,900px);overflow:auto;background:#101d30;border:1px solid #38506c;border-radius:24px;box-shadow:0 30px 100px #0009;padding:clamp(20px,4vw,42px)}
+.onboarding-kicker{font-size:11px;letter-spacing:2px;color:#d7b66d;font-weight:800}
+.onboarding h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:12px 0}
+.onboarding-lead{color:#a9bad0;max-width:680px;line-height:1.65;margin:0 0 24px}
+.onboarding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.onboarding-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.onboarding-field label{font-size:12px;color:#b8c8da;font-weight:700}
+.onboarding-field input,.onboarding-field select{width:100%;min-height:46px;border:1px solid #344b67;border-radius:11px;background:#0b1728;color:#edf4fc;padding:10px 12px;font:inherit}
+.onboarding-field input:focus,.onboarding-field select:focus{outline:2px solid #d7b66d;outline-offset:2px}
+.onboarding-options{display:flex;flex-wrap:wrap;gap:8px}
+.onboarding-options label{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #344b67;border-radius:10px;background:#14243a;color:#dce7f5;font-size:13px;cursor:pointer}
+.onboarding-options input{accent-color:#d7b66d}
+.onboarding-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;padding-top:18px;border-top:1px solid #2c4059}
+.onboarding-note{font-size:12px;color:#8fa4bd;line-height:1.5;max-width:560px}
+.onboarding-submit{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:linear-gradient(135deg,#d8b66d,#a9823e);color:#172235;font-weight:900;cursor:pointer;white-space:nowrap}
+.onboarding-submit:hover{filter:brightness(1.08)}
+@media(max-width:640px){.onboarding{padding:10px;align-items:flex-start}.onboarding-card{margin:auto 0;border-radius:18px;padding:20px}.onboarding-grid{grid-template-columns:1fr}.onboarding-footer{align-items:stretch;flex-direction:column}.onboarding-submit{width:100%}}
+
 </style>
 </head>
 <body>
+
+<div class="onboarding" id="characterOnboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+ <form class="onboarding-card" id="characterOnboardingForm">
+  <div class="onboarding-kicker">WORLD ALIVE · YENİ BİR HAYAT</div>
+  <h1 id="onboardingTitle">Bu dünya senin hikâyenle başlayacak.</h1>
+  <p class="onboarding-lead">Önce karakterini oluştur ve yaşayacağın şehri seç. Sana hazır bir meslek veya kader vermiyoruz. Dünyaya sıradan bir vatandaş olarak katılacak, yolunu kendin belirleyeceksin.</p>
+  <div class="onboarding-grid">
+   <div class="onboarding-field"><label for="newCharacterName">Karakter adı</label><input id="newCharacterName" name="name" maxlength="28" minlength="2" placeholder="Örn. Deniz Yılmaz" required autocomplete="given-name"></div>
+   <div class="onboarding-field"><label for="newCharacterAge">Yaş</label><input id="newCharacterAge" name="age" type="number" min="18" max="80" value="22" required></div>
+   <div class="onboarding-field"><label for="newCharacterCity">Başlangıç şehri</label><select id="newCharacterCity" name="city"><option value="Yeni Ufuk">Yeni Ufuk · Başkent</option><option value="Güney Limanı">Güney Limanı · Ticaret şehri</option></select></div>
+   <div class="onboarding-field"><label for="newCharacterHistory">Başlangıç geçmişi</label><select id="newCharacterHistory" name="history"><option value="Yeni başlangıç">Yeni başlangıç · Kendi yolunu çiz</option><option value="Yerel aile">Yerel aile · Şehirde büyüdün</option><option value="Göçmen">Yeni gelen · Başka bir yerden taşındın</option><option value="Eğitimli">Eğitimli · Öğrenim hayatını tamamladın</option><option value="Kırsal köken">Kırsal köken · Üretim ve tarımı tanıyorsun</option></select></div>
+   <div class="onboarding-field"><label for="newCharacterEducation">Eğitim seviyesi</label><select id="newCharacterEducation" name="education"><option>Temel eğitim</option><option selected>Lise</option><option>Meslek eğitimi</option><option>Üniversite</option><option>Lisansüstü</option></select></div>
+   <div class="onboarding-field"><label for="newCharacterPersonality">Kişilik eğilimi</label><select id="newCharacterPersonality" name="personality"><option value="Dengeli">Dengeli</option><option value="Girişken">Girişken</option><option value="Disiplinli">Disiplinli</option><option value="Yaratıcı">Yaratıcı</option><option value="Toplumcu">Toplumcu</option></select></div>
+  </div>
+  <div class="onboarding-field" style="margin-top:16px"><label>Karakter görünümü</label><div class="onboarding-options">
+   <label><input type="radio" name="avatar" value="🧑" checked> 🧑</label>
+   <label><input type="radio" name="avatar" value="👨"> 👨</label>
+   <label><input type="radio" name="avatar" value="👩"> 👩</label>
+   <label><input type="radio" name="avatar" value="🧔"> 🧔</label>
+   <label><input type="radio" name="avatar" value="👩‍🦱"> 👩‍🦱</label>
+  </div></div>
+  <div class="onboarding-footer"><div class="onboarding-note">Başlangıç cüzdanın ₺2.500. İlk aşamada meslek seçmek zorunda değilsin. Karakterini oluşturduktan sonra istediğin zaman eğitim alabilir, iş arayabilir veya kendi işini kurmaya hazırlanabilirsin.</div><button class="onboarding-submit" type="submit">Dünyaya katıl →</button></div>
+ </form>
+</div>
+
 <div class="app">
 <aside class="side">
  <div class="brand"><div class="logo">W</div><div><strong>WORLD ALIVE</strong><small>BUILD YOUR WORLD</small></div></div>
@@ -1186,6 +1233,59 @@ window.addEventListener('appinstalled',()=>{
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('Çevrimdışı destek etkinleştirilemedi:',error)));
 }
+
+/* WORLD ALIVE — first-entry character creation; existing saves are preserved */
+(function(){
+ const panel=document.getElementById('characterOnboarding');
+ const form=document.getElementById('characterOnboardingForm');
+ if(!panel||!form)return;
+ // Existing saves continue directly into the world; only a genuinely new save sees onboarding.
+ if(loadedState&&loadedState.character){
+  if(!state.character.created){state.character.created=true;state.character.city=state.character.city||'Yeni Ufuk';state.character.education=state.character.education||'Lise';state.character.historyOrigin=state.character.historyOrigin||'Yeni başlangıç';}
+  return;
+ }
+ panel.classList.add('open');
+ const nameInput=document.getElementById('newCharacterName');
+ nameInput.focus();
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  const data=new FormData(form);
+  const name=String(data.get('name')||'').trim();
+  const age=Number(data.get('age'));
+  if(name.length<2||!Number.isFinite(age)||age<18||age>80){toast('Karakter adı ve yaş bilgilerini kontrol et.');return}
+  const city=String(data.get('city')||'Yeni Ufuk');
+  const origin=String(data.get('history')||'Yeni başlangıç');
+  const education=String(data.get('education')||'Lise');
+  const personality=String(data.get('personality')||'Dengeli');
+  const avatar=String(data.get('avatar')||'🧑');
+  // Mutate the existing object so all established character systems keep their references.
+  Object.assign(state.character,{
+   name,age,role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,
+   city,education,historyOrigin:origin,personality,avatar,created:true,
+   history:[{text:'WORLD ALIVE dünyasına '+city+' şehrinde katıldı.',date:'Başlangıç'}]
+  });
+  state.currentCity=city;
+  if(origin==='Eğitimli')state.character.xp=3;
+  if(origin==='Kırsal köken')state.character.skills=['Tarım','Hayvancılık'];
+  if(origin==='Yerel aile')state.character.reputation=12;
+  state.events=Array.isArray(state.events)?state.events:[];
+  state.events.unshift({icon:'👋',text:name+' adlı yeni vatandaş '+city+' şehrinde kendi hayatına başladı.',tag:'Yeni yaşam',date:state.life.clock.day+'.'+state.life.clock.month+'.'+state.life.clock.year});
+  const welcome=document.querySelector('.welcome h1');
+  const welcomeText=document.querySelector('.welcome p');
+  const avatarNode=document.querySelector('.top .avatar');
+  if(welcome)welcome.textContent='Hoş geldin, '+name+'.';
+  if(welcomeText)welcomeText.textContent=city+' şehrinde yeni bir hayat kuruyorsun. Mesleğini, ilişkilerini ve geleceğini kendin belirle.';
+  if(avatarNode)avatarNode.textContent=avatar;
+  const nameField=document.getElementById('characterNameInput');
+  if(nameField)nameField.value=name;
+  panel.classList.remove('open');
+  render();
+  if(typeof renderLife==='function')renderLife();
+  save(true);
+  toast('Karakterin oluşturuldu. WORLD ALIVE dünyasına hoş geldin!');
+ });
+})();
+
 </script>
 </body>
 </html>
