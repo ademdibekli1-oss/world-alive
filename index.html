@@ -547,6 +547,7 @@ $('importFile').addEventListener('change',async e=>{
  const oldEvent=event;event=function(text,icon='📌',tag='Yönetim'){oldEvent(text,icon,tag);record(text,tag)};
  const put=(id,value)=>{const e=$(id);if(e)e.textContent=value};
  function paint(){
+  if(!state.world||typeof state.world!=='object')state.world=freshWorld();if(!state.character||typeof state.character!=='object'){state.character={name:'Yeni Vatandaş',role:'Vatandaş',wallet:2500,influence:0,xp:0,reputation:10,age:20,history:[]};c=state.character}else if(c!==state.character)c=state.character;
   put('characterRole',c.role);put('characterWallet','₺'+fmt(c.wallet));put('characterInfluence',fmt(c.influence));put('characterXP',fmt(c.xp)+' XP');put('characterStatus',c.role.toLocaleUpperCase('tr'));put('characterReputation',c.reputation>=80?'Çok yüksek':c.reputation>=50?'Güvenilir':c.reputation>=20?'Tanınan':'Yeni');
   put('nextCareer',c.influence<20?'Yerel temsilci · 20 nüfuz':c.influence<50?'Milletvekili · 50 nüfuz':c.influence<80?'Bakan · 80 nüfuz':'Devlet başkanlığına aday olabilirsin');
   put('worldName',state.world.name);put('worldSeed',state.world.seed);put('worldEra',state.world.era);put('chronicleCount',state.world.chronicle.length);
