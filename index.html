@@ -480,7 +480,7 @@ select option{background:#111d30;color:var(--text)}
   <button data-view="military"><span class="ico">⚔</span>Askerî</button>
   <button data-view="diplomacy"><span class="ico">♧</span>Diplomasi</button>
   <button data-view="research"><span class="ico">✧</span>Araştırma</button>
-  <button data-view="government"><span class="ico">⚖</span>Devlet</button>
+  <button data-view="government"><span class="ico">⚖</span>Siyaset</button>
   <button data-view="conflicts"><span class="ico">⚔</span>Savaşlar</button>
   <button data-view="countries"><span class="ico">🌐</span>Ülkeler</button>
   <button data-view="ai"><span class="ico">◉</span>Yapay Zekâ</button>
@@ -539,7 +539,7 @@ select option{background:#111d30;color:var(--text)}
     <div class="section-head"><h3>Yeni Ufuk · 3D Şehir</h3><span>ETKİLEŞİMLİ ŞEHİR SİMÜLASYONU</span></div>
     <div class="city3d-stage" id="city3DStage">
      <div class="city3d-hud"><b>WORLD ALIVE / 3D</b><small>Şehri sürükleyerek döndür · tekerlekle yakınlaş · binalara dokun</small></div>
-     <div class="city3d-toolbar"><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
+     <div class="city3d-toolbar"><button type="button" id="city3DCameraMode" title="Birinci ve üçüncü şahıs görünümü">👁️ 1. şahıs</button><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
      <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div>
      <div class="city3d-player-hud" id="city3DPlayerHud">Karakter: hazırlanıyor · WASD / joystick</div>
      <button type="button" class="city3d-interact" id="city3DInteract">Etkileşim</button>
@@ -580,7 +580,7 @@ select option{background:#111d30;color:var(--text)}
   </div></section>
 
   <section class="view" id="view-government">
-   <div class="section-head"><h2>Devlet ve İç Politika</h2><span>YÖNETİM SİSTEMİ</span></div>
+   <div class="section-head"><h2>Siyaset ve Kamu Yönetimi</h2><span>SEÇİM · PARTİ · POLİTİKA · KAMU HİZMETİ</span></div>
    <div class="grid panel-grid">
     <div class="card action-card"><div style="font-size:25px">🗳️</div><h3>Genel Seçim</h3><p>Seçim düzenle. Halk desteği, mutluluk ve itibar seçim sonucunu etkiler.</p><div class="cost" id="electionStatus">Görev süresi: 4 ay</div><button data-action="election">Seçimi Başlat</button></div>
     <div class="card action-card"><div style="font-size:25px">📜</div><h3>Sosyal Reform</h3><p>Eğitim ve sağlık bütçesini artırarak halk desteğini güçlendir.</p><div class="cost">Maliyet ₺14.000 · Mutluluk +4</div><button data-action="socialReform">Reformu Uygula</button></div>
@@ -1638,8 +1638,8 @@ if('serviceWorker' in navigator){
  
  document.getElementById('city3DInteract')?.addEventListener('click',interactNearby);
 
- const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=15,autoRotate=false;
- function cameraUpdate(){phi=Math.max(.28,Math.min(1.28,phi));radius=Math.max(8,Math.min(30,radius));const focus=(inVehicle&&activeCar)?activeCar.position:(player?player.position:new T.Vector3(0,0,0));const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z)}
+ const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=15,autoRotate=false,cameraMode="third";
+ function cameraUpdate(){if(cameraMode==="first"){const focus=(inVehicle&&activeCar)?activeCar.position:player.position;const heading=(inVehicle&&activeCar)?carHeading:player.rotation.y;camera.position.set(focus.x+Math.sin(heading)*.12,focus.y+(inVehicle?1.42:1.62),focus.z+Math.cos(heading)*.12);camera.lookAt(focus.x+Math.sin(heading)*12,focus.y+(inVehicle?1.25:1.52),focus.z+Math.cos(heading)*12);if(!inVehicle)player.visible=false;}else{const focus=(inVehicle&&activeCar)?activeCar.position:player.position;const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z);player.visible=!inVehicle;} }
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi};canvas.setPointerCapture?.(e.pointerId)}
  function pointerMove(e){if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;theta=down.theta-dx*.006;phi=down.phi+dy*.0045;cameraUpdate()}
@@ -1653,6 +1653,7 @@ if('serviceWorker' in navigator){
  document.getElementById('city3DZoomOut')?.addEventListener('click',()=>{radius+=5;cameraUpdate()});
  document.getElementById('city3DRotate')?.addEventListener('click',()=>{autoRotate=!autoRotate;status.textContent=autoRotate?'Otomatik kamera dönüşü açık':'Kamera dönüşü kapalı'});
  document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=15;autoRotate=false;cameraUpdate()});
+ document.getElementById("city3DCameraMode")?.addEventListener("click",()=>{cameraMode=cameraMode==="third"?"first":"third";const b=document.getElementById("city3DCameraMode");if(b)b.textContent=cameraMode==="first"?"👤 3. şahıs":"👁️ 1. şahıs";autoRotate=false;cameraUpdate();if(typeof toast==="function")toast(cameraMode==="first"?"Birinci şahıs görünümü":"Üçüncü şahıs görünümü")});
  cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
  let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);updateTraffic(dt);updatePeople();updateWalkingNPCs(dt);updateSky(dt);updateSignals();renderer.render(scene,camera)}
  animate();applyWeather();if(status)status.textContent='3D şehir aktif · '+structures.length+' yapı · yaşayan şehir simülasyonu';
