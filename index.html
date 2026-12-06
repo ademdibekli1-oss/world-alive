@@ -1519,7 +1519,11 @@ if('serviceWorker' in navigator){
   {name:'Kütüphane',x:10,z:3,w:7,d:6,h:6,kind:'Kültür',color:0xb7b2c9},
   {name:'Spor Alanı',x:-24,z:-2,w:8,d:7,h:.3,kind:'Spor',color:0x659b83},
   {name:'Ulaşım Merkezi',x:-2,z:27,w:8,d:6,h:5,kind:'Ulaşım',color:0x9aaeb9},
-  {name:'Kuzey Tarlaları',x:24,z:-27,w:9,d:8,h:.25,kind:'Tarım',color:0x88a66a}
+  {name:'Kuzey Tarlaları',x:24,z:-27,w:9,d:8,h:.25,kind:'Tarım',color:0x88a66a},
+  {name:'Çınar Apartmanları',x:-28,z:-28,w:6,d:6,h:9,kind:'Konut',color:0xb9c6c4},
+  {name:'Sahil Kafe',x:-28,z:27,w:6,d:5,h:4.5,kind:'Restoran',color:0xc98e70},
+  {name:'Teknoloji Merkezi',x:11,z:27,w:7,d:6,h:6,kind:'Sanayi',color:0x9bb5c2},
+  {name:'Doğu Mahallesi Evleri',x:28,z:-17,w:6,d:6,h:7,kind:'Konut',color:0xd2bda0}
  ];
  function labelSprite(text){
   const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
@@ -1548,6 +1552,32 @@ if('serviceWorker' in navigator){
   const tag=labelSprite(b.name);tag.position.set(0,b.h+2.5,0);group.add(tag);
   base.userData.building=b;buildings.push(base);
  });
+ // District identity: each quarter has a clear visual landmark and readable name.
+ const districtLabels=[
+  {name:'ÇINAR MAHALLESİ',x:-26,z:-30,y:12,color:0x6c9f83},
+  {name:'TİCARET CADDESİ',x:-27,z:16,y:8,color:0xb98253},
+  {name:'TEKNOLOJİ BÖLGESİ',x:17,z:28,y:9,color:0x5e91b5},
+  {name:'DOĞU KONUTLARI',x:29,z:-24,y:10,color:0x9b83b4}
+ ];
+ districtLabels.forEach(d=>{
+  const sign=new T.Group();sign.position.set(d.x,0,d.z);cityRoot.add(sign);
+  const post=new T.Mesh(new T.CylinderGeometry(.09,.12,d.y,7),mat(0x455463));post.position.y=d.y/2;sign.add(post);
+  const plate=new T.Mesh(new T.BoxGeometry(5.8,.85,.16),mat(d.color));plate.position.set(0,d.y-.55,0);sign.add(plate);
+  const title=labelSprite(d.name);title.position.set(0,d.y+.25,0);title.scale.set(5.6,.95,1);sign.add(title);
+ });
+ // Bus stops add a practical public-transport feel to the main avenues.
+ function busStop(x,z,rotation=0){
+  const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rotation;cityRoot.add(g);
+  const metal=mat(0x536777,.55),glass=new T.MeshStandardMaterial({color:0x8db8c8,transparent:true,opacity:.34,roughness:.2});
+  const roof=new T.Mesh(new T.BoxGeometry(3.2,.14,1.45),metal);roof.position.y=2.45;g.add(roof);
+  [-1.45,1.45].forEach(px=>{const p=new T.Mesh(new T.BoxGeometry(.1,2.4,.1),metal);p.position.set(px,1.2,-.55);g.add(p)});
+  const back=new T.Mesh(new T.BoxGeometry(3,.95,.07),glass);back.position.set(0,1.55,-.58);g.add(back);
+  const seat=new T.Mesh(new T.BoxGeometry(2.2,.12,.42),mat(0x8b704f));seat.position.set(0,.62,.05);g.add(seat);
+  const pole=new T.Mesh(new T.CylinderGeometry(.045,.06,2.3,7),metal);pole.position.set(1.9,1.15,.25);g.add(pole);
+  const board=new T.Mesh(new T.BoxGeometry(.5,.65,.12),mat(0xe3c16f));board.position.set(1.9,2.15,.25);g.add(board);
+ }
+ busStop(-9,-8,Math.PI/2);busStop(9,8,-Math.PI/2);busStop(-27,3,0);
+
  // Small street trees and lamp posts.
  for(let x=-28;x<=28;x+=7)for(const z of [-16,-4,8,20]){
   if(Math.abs(x)%12===0)continue;
@@ -1706,7 +1736,8 @@ if('serviceWorker' in navigator){
  const trafficLanes=[
   {x:-18,z:-28,axis:'z',dir:1,color:0xb85e4d},{x:6,z:28,axis:'z',dir:-1,color:0xd5b65d},
   {x:18,z:-28,axis:'z',dir:1,color:0x5e8a69},{x:-30,z:-12,axis:'x',dir:1,color:0x7b78ad},
-  {x:30,z:0,axis:'x',dir:-1,color:0xb9c1c8},{x:-30,z:12,axis:'x',dir:1,color:0x9c704d}
+  {x:30,z:0,axis:'x',dir:-1,color:0xb9c1c8},{x:-30,z:12,axis:'x',dir:1,color:0x9c704d},
+  {x:-6,z:-28,axis:'z',dir:1,color:0x5f9ba5},{x:30,z:12,axis:'x',dir:-1,color:0x9b7eaf}
  ];
  trafficLanes.forEach((lane,i)=>{const car=makeCar(lane.color);car.position.set(lane.x,0,lane.z);car.rotation.y=lane.axis==='z'?(lane.dir>0?0:Math.PI):(lane.dir>0?Math.PI/2:-Math.PI/2);trafficRoot.add(car);traffic.push({car,lane,speed:.035+(i%3)*.012})});
  function toggleVehicle(){
