@@ -600,6 +600,16 @@ input::placeholder,textarea::placeholder{color:#788ba5}
  #view-city .city3d-vehicle-button{right:10px;bottom:66px}
 }
 
+
+/* COHESIVE CITY COLOR SYSTEM */
+#view-city .city3d-stage{background:linear-gradient(180deg,#8eb8c9 0%,#c7d8d4 47%,#6d8766 100%);border-color:#536b78;box-shadow:0 16px 38px #050d1855}
+#view-city .city3d-hud{background:linear-gradient(135deg,#142b3eeF,#263e4bdc);border-color:#d6e4e477;box-shadow:0 5px 18px #10233344}
+#view-city .city3d-toolbar button{background:#20394bdd;border-color:#a9bec7;color:#f6f4eb}
+#view-city .city3d-interact{background:#d8ad62!important;border-color:#f3d99c!important;color:#202b31!important}
+#view-city .city3d-vehicle-button{background:#d9e4df!important;color:#26363d!important;border-color:#fff!important}
+#view-city .city3d-info{background:linear-gradient(110deg,#172b3b,#203849);border-color:#536b78;color:#eaf0e9}
+@media(prefers-reduced-motion:no-preference){#view-city .city3d-toolbar button,#view-city .city3d-interact,#view-city .city3d-vehicle-button{transition:filter .18s ease,transform .18s ease}#view-city .city3d-toolbar button:hover,#view-city .city3d-interact:hover,#view-city .city3d-vehicle-button:hover{transform:translateY(-1px);filter:brightness(1.12)}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -1521,7 +1531,7 @@ if('serviceWorker' in navigator){
  scene.add(new T.HemisphereLight(0xe7f4ff,0x53634b,1.35));
  const sun=new T.DirectionalLight(0xfff0d7,1.65);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
  const mat=(color,roughness=.9)=>new T.MeshStandardMaterial({color,roughness});
- const grass=mat(0x718b63),road=mat(0x46515a),roadLine=mat(0xd8d1b3),sidewalk=mat(0xb7b6a3),trunk=mat(0x76533a),leaf=mat(0x47734d),windowMat=mat(0x9fc6d2,.45);
+ const grass=mat(0x718b63),road=mat(0x3e4a55),roadLine=mat(0xe8dfc5),sidewalk=mat(0xc2bdae),trunk=mat(0x76533a),leaf=mat(0x47734d),windowMat=mat(0x8fc1d2,.32),facadeTrim=mat(0xe8dfca),shopGlass=new T.MeshStandardMaterial({color:0x8fc5d4,roughness:.22,metalness:.12}),signDark=mat(0x26394a,.65);
  const ground=new T.Mesh(new T.PlaneGeometry(90,90),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
  const cityRoot=new T.Group();scene.add(cityRoot);
  const interiorRoot=new T.Group();interiorRoot.visible=false;scene.add(interiorRoot);
@@ -1532,7 +1542,8 @@ if('serviceWorker' in navigator){
  [-18,-6,6,18].forEach(x=>{block(5,.12,66,x,-.035,0,road);block(.55,.07,66,x-2.75,.01,0,sidewalk);block(.55,.07,66,x+2.75,.01,0,sidewalk)});
  [-12,0,12].forEach(z=>{for(let x=-30;x<31;x+=5)block(1.5,.012,.12,x,.035,z,roadLine)});
  const buildings=[];
- const palettes=[0xd8c6a7,0xc6d2d4,0xd8b99a,0xb8c6bb,0xd7d5c8,0xc4b7a8,0xb9cbd2];
+ const palettes=[0xd8cdbb,0xc9d2d0,0xd7c3aa,0xc5cec2,0xd9d3c5,0xcbbfae,0xbfcfd2];
+ const districtAccent={Konut:0xc9b79e,Eğitim:0xd3ae70,Sağlık:0x8fb8b5,Ticaret:0xc47b55,Sanayi:0x718b9b,Restoran:0xb96e50,Atölye:0x879b8b,Park:0x6d9661,Kültür:0x9386ad,Spor:0x5e9a80,Ulaşım:0x7799a9,Tarım:0x8fa75e};
  const structures=[
   {name:'Yeni Ufuk Konutları',x:-23,z:-18,w:8,d:7,h:8,kind:'Konut',color:0xd9c8a8},
   {name:'Merkez Okulu',x:-7,z:-20,w:7,d:6,h:7,kind:'Eğitim',color:0xd8b77c},
@@ -1560,8 +1571,19 @@ if('serviceWorker' in navigator){
  }
  structures.forEach((b,i)=>{
   const group=new T.Group();group.position.set(b.x,0,b.z);cityRoot.add(group);
-  const base=new T.Mesh(new T.BoxGeometry(b.w,b.h,b.d),mat(b.color));base.position.y=b.h/2;base.castShadow=true;base.receiveShadow=true;group.add(base);
+  const accent=districtAccent[b.kind]||0x9aa7a8;
+  const base=new T.Mesh(new T.BoxGeometry(b.w,b.h,b.d),mat(palettes[i%palettes.length]));base.position.y=b.h/2;base.castShadow=true;base.receiveShadow=true;group.add(base);
   if(b.h>1){
+   // Continuous architectural cornice and restrained corner trims unify the city palette.
+   const cornice=new T.Mesh(new T.BoxGeometry(b.w+.34,.22,b.d+.34),mat(accent));cornice.position.y=b.h-.08;group.add(cornice);
+   for(const sx of [-1,1]){const pilaster=new T.Mesh(new T.BoxGeometry(.16,b.h,.16),facadeTrim);pilaster.position.set(sx*(b.w/2-.12),b.h/2,b.d/2+.045);group.add(pilaster)}
+   if(['Ticaret','Restoran','Atölye','Sanayi'].includes(b.kind)){
+    const shopFrame=mat(accent),glassL=new T.Mesh(new T.BoxGeometry(b.w*.29,1.45,.075),shopGlass),glassR=glassL.clone();
+    glassL.position.set(-b.w*.27,.95,b.d/2+.075);glassR.position.set(b.w*.27,.95,b.d/2+.075);group.add(glassL,glassR);
+    const sill=new T.Mesh(new T.BoxGeometry(b.w*.78,.13,.16),shopFrame);sill.position.set(0,.18,b.d/2+.1);group.add(sill);
+    const sign=new T.Mesh(new T.BoxGeometry(b.w*.78,.48,.16),shopFrame);sign.position.set(0,2.05,b.d/2+.11);group.add(sign);
+    const signFace=new T.Mesh(new T.BoxGeometry(b.w*.68,.29,.035),signDark);signFace.position.set(0,2.05,b.d/2+.205);group.add(signFace);
+   }
    const roof=new T.Mesh(new T.BoxGeometry(b.w+.25,.28,b.d+.25),mat(0x5b6670));roof.position.y=b.h+.14;roof.castShadow=true;group.add(roof);
    const floors=Math.max(1,Math.floor(b.h/2.5));
    for(let f=0;f<floors;f++)for(let side=0;side<2;side++)for(let k=0;k<Math.max(2,Math.floor(b.w/2));k++){
