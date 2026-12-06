@@ -10,14 +10,16 @@
 - Source repository: https://github.com/Hidencod/tge-assets
 - Pinned revision: `e5bd31ec8b339b25d66dd5816a21dd517bd1ae87`
 - CDN: `https://cdn.jsdelivr.net/gh/Hidencod/tge-assets@e5bd31ec8b339b25d66dd5816a21dd517bd1ae87/packs/mini-characters/`
-- Models used: three male and three female citizen GLBs (`character-male-a/b/c.glb`, `character-female-a/b/c.glb`)
+- Models used: six male and six female citizen GLBs (`character-male-a/b/c/d/e/f.glb`, `character-female-a/b/c/d/e/f.glb`)
 - These models contain rigged skeletons and built-in clips including idle, walk, sprint, sit, interact and emotes.
 - Upstream asset library identifies the Kenney collection as CC0 1.0.
 
 ## Runtime integration
 - Three.js r128 GLTFLoader and SkeletonUtils clone each rigged model safely.
 - A shared model cache prevents repeat downloads; each character gets its own skeleton and AnimationMixer.
-- The player and city NPCs switch between idle and walk clips according to movement. Interior visitors use the same rigged model pool.
+- The player and city NPCs switch between idle, walk and sprint clips according to movement. Interior visitors use the same rigged model pool.
+- Twelve base character variants are selected deterministically per actor; small height variation and staggered idle animation offsets reduce the repeated-clone appearance.
+- The player can sprint with Shift on desktop or by holding the on-screen ⚡ button on touch devices.
 - Existing procedural people remain as a fallback if a model cannot load.
 
 ## Credits and license notes
