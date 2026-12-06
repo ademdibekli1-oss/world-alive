@@ -27,3 +27,5 @@
 ## Credits and license notes
 - Kenney: https://kenney.nl — CC0 assets, attribution not required.
 - The environment source and character source are separate repositories; each asset retains its upstream license.
+- City windows use individually tracked emissive materials; occupied-looking windows glow warm at night and return to daylight glass tones by day.
+- Indoor visitor counts now follow the in-game clock (up to five daytime visitors), with mirrored route variants and idle/walk animation transitions.
