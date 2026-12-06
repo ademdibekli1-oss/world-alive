@@ -2002,7 +2002,7 @@ if('serviceWorker' in navigator){
   const swing=moving?Math.sin(walkPhase)*.62:0;
   playerParts.armL.rotation.x=swing;playerParts.armR.rotation.x=-swing;playerParts.legL.rotation.x=-swing;playerParts.legR.rotation.x=swing;
   if(player.userData.riggedActor)player.userData.riggedActor.play(moving?(sprinting?'run':'walk'):'idle');
-  stage.classList.toggle('walking',moving&&!inVehicle);stage.classList.toggle('sprinting',moving&&sprinting&&!inVehicle);if(playerHud)playerHud.textContent+(moving?(sprinting?'Koşuyorsun':'Yürüyorsun'):'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick'+(sprinting?' · SHIFT':'');
+  stage.classList.toggle('walking',moving&&!inVehicle);stage.classList.toggle('sprinting',moving&&sprinting&&!inVehicle);if(playerHud)playerHud.textContent=(moving?(sprinting?'Koşuyorsun':'Yürüyorsun'):'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick'+(sprinting?' · SHIFT':'');
   if(moving&&!inVehicle){cameraUpdate()}
  }
  
