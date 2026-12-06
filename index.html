@@ -536,6 +536,44 @@ input::placeholder,textarea::placeholder{color:#788ba5}
 }
 @keyframes viewFadeIn{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
 
+
+/* WORLD ALIVE — city depth and interface refinement */
+.city3d-card{min-width:0;overflow:hidden}
+.city3d-stage{height:clamp(480px,68vh,760px);min-height:480px;border:1px solid #3b5675;border-radius:18px;background:#101d2d;box-shadow:inset 0 0 55px #02091470,0 16px 36px #02081255;touch-action:pan-y}
+.city3d-stage canvas{display:block;width:100%;height:100%;outline:0}
+.city3d-hud{padding:11px 14px;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(110deg,#081321eF,#13243bd9);box-shadow:0 7px 22px #0004;backdrop-filter:blur(10px)}
+.city3d-hud b{letter-spacing:.12em;font-size:11px;color:#f0cb7d}
+.city3d-hud small{display:block;margin-top:3px;color:#d1dceb;font-size:11px}
+.city3d-toolbar{display:flex;gap:6px;flex-wrap:wrap}
+.city3d-toolbar button{min-width:39px;min-height:39px;padding:7px 10px;border-color:#ffffff2b;background:#0b1728eF;box-shadow:0 4px 12px #0004}
+.city3d-toolbar button:first-child{border-color:#d9b56d;color:#f5d58f}
+.city3d-player-hud,.city3d-vehicle-hud{padding:8px 11px;border:1px solid #ffffff24;border-radius:10px;background:#081321df;color:#e7effb;font-size:11px;box-shadow:0 5px 15px #0004}
+.city3d-interact,.city3d-vehicle-button{min-height:43px;padding:10px 15px;border:1px solid #f0c875;background:linear-gradient(135deg,#f0cb7d,#c89543);color:#172033;font-weight:800;box-shadow:0 7px 22px #0005}
+.city3d-npc-panel{border:1px solid #536d8c;border-radius:15px;background:#0b1726f2;box-shadow:0 18px 45px #0009;backdrop-filter:blur(14px)}
+.city3d-npc-actions button{min-height:40px}
+.card .section-head{margin-bottom:13px}
+.section-head span{color:#a8bad2}
+.stat-foot,.muted,small{line-height:1.5}
+@media(max-width:700px){
+ .city3d-stage{height: min(70vh,680px);min-height:490px;margin-inline:-2px;border-radius:14px}
+ .city3d-hud{top:9px;left:9px;right:100px;padding:8px 10px}
+ .city3d-hud b{font-size:9px}
+ .city3d-hud small{font-size:9px;line-height:1.35}
+ .city3d-toolbar{top:9px;right:8px;gap:4px;max-width:94px;justify-content:flex-end}
+ .city3d-toolbar button{min-width:32px;min-height:34px;padding:5px 7px;font-size:12px}
+ .city3d-player-hud{left:9px;bottom:58px;max-width:calc(100% - 18px);font-size:10px}
+ .city3d-interact{bottom:9px;left:50%;transform:translateX(-50%);min-height:40px;max-width:calc(100% - 20px);white-space:nowrap}
+ .city3d-interact:hover{transform:translateX(-50%)}
+ .city3d-vehicle-button{right:9px;bottom:9px;min-height:39px;padding:7px 10px;font-size:11px}
+ .city3d-npc-panel{left:8px;right:8px;bottom:55px;width:auto;max-width:none}
+ .city3d-npc-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .city3d-npc-actions button{padding:7px 4px;font-size:10px}
+ .panel-grid>.card,.two>.card{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -1872,7 +1910,7 @@ function interactNearby(){stage.classList.add('using-item');setTimeout(()=>stage
  
  document.getElementById('city3DInteract')?.addEventListener('click',interactNearby);
 
- const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=3.02,phi=.98,radius=25,autoRotate=false,cameraMode="third",firstPersonPitch=0;
+ const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=3.02,phi=.98,radius=19,autoRotate=false,cameraMode="third",firstPersonPitch=0;
  function cameraUpdate(){stage.classList.toggle("first-person",cameraMode==="first");if(cameraMode==="first"){const focus=(inVehicle&&activeCar)?activeCar.position:player.position;const heading=(inVehicle&&activeCar)?carHeading:player.rotation.y;camera.position.set(focus.x+Math.sin(heading)*.12,focus.y+(inVehicle?1.42:1.62),focus.z+Math.cos(heading)*.12);camera.lookAt(focus.x+Math.sin(heading)*Math.cos(firstPersonPitch)*12,focus.y+(inVehicle?1.25:1.62)+Math.sin(firstPersonPitch)*12,focus.z+Math.cos(heading)*Math.cos(firstPersonPitch)*12);if(!inVehicle)player.visible=false;}else{const focus=(inVehicle&&activeCar)?activeCar.position:player.position;const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z);player.visible=!inVehicle;} }
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi,heading:inVehicle?carHeading:player.rotation.y,pitch:firstPersonPitch};canvas.setPointerCapture?.(e.pointerId)}
@@ -1882,11 +1920,11 @@ function interactNearby(){stage.classList.add('using-item');setTimeout(()=>stage
   const hit=raycaster.intersectObjects(buildings,false)[0];if(hit&&hit.object.userData.building){const b=hit.object.userData.building;info.textContent=b.name+' · '+b.kind+' · Şehirde etkileşimli yapı. İlerleyen geliştirmelerde iç mekân ve işletme yönetimi burada açılacak.';if(typeof toast==='function')toast(b.name+' seçildi.')}
  }
  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',()=>down=null);
- canvas.addEventListener('wheel',e=>{e.preventDefault();radius+=e.deltaY*.035;cameraUpdate()},{passive:false});
- document.getElementById('city3DZoomIn')?.addEventListener('click',()=>{radius-=5;cameraUpdate()});
- document.getElementById('city3DZoomOut')?.addEventListener('click',()=>{radius+=5;cameraUpdate()});
+ canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(8,Math.min(42,radius+e.deltaY*.025));cameraUpdate()},{passive:false});
+ document.getElementById('city3DZoomIn')?.addEventListener('click',()=>{radius=Math.max(8,Math.min(42,radius-3));cameraUpdate()});
+ document.getElementById('city3DZoomOut')?.addEventListener('click',()=>{radius=Math.max(8,Math.min(42,radius+3));cameraUpdate()});
  document.getElementById('city3DRotate')?.addEventListener('click',()=>{autoRotate=!autoRotate;status.textContent=autoRotate?'Otomatik kamera dönüşü açık':'Kamera dönüşü kapalı'});
- document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=.72;phi=1.02;radius=15;firstPersonPitch=0;autoRotate=false;cameraUpdate()});
+ document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=3.02;phi=.98;radius=19;firstPersonPitch=0;autoRotate=false;cameraUpdate()});
  document.getElementById("city3DCameraMode")?.addEventListener("click",()=>{cameraMode=cameraMode==="third"?"first":"third";const b=document.getElementById("city3DCameraMode");if(b){b.textContent=cameraMode==="first"?"👤 3. şahıs":"👁️ 1. şahıs";b.title=cameraMode==="first"?"Üçüncü şahsa geç":"Birinci şahsa geç"}autoRotate=false;cameraUpdate();if(typeof toast==="function")toast(cameraMode==="first"?"Birinci şahıs görünümü":"Üçüncü şahıs görünümü")});
  cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
  let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;updateInteractionHint();if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);if(interiorWorker){const swing=Math.sin(now*.006)*.22;interiorWorkerArms.forEach((arm,i)=>{arm.rotation.z=(i===0?-1:1)*(.12+swing*(i===0?1:-1))})}if(activeInterior)updateInteriorVisitors(dt,now);updateTraffic(dt);updatePeople();updateWalkingNPCs(dt);updateSky(dt);updateSignals();renderer.render(scene,camera)}
