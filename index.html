@@ -443,6 +443,40 @@ select option{background:#111d30;color:var(--text)}
 .city3d-door-effect{position:absolute;inset:0;z-index:8;background:#e9d6b0;opacity:0;pointer-events:none}.city3d-stage.door-transition .city3d-door-effect{animation:doorFade .42s ease}@keyframes doorFade{0%{opacity:0}45%{opacity:.48}100%{opacity:0}}
 @media(max-width:700px){.cockpit-dash{height:120px;bottom:-40px}.cockpit-wheel{width:72px;height:72px;bottom:52px}.cockpit-wheel:before{left:22px;top:26px;height:29px}.cockpit-wheel:after{width:48px;left:2px;top:26px}.cockpit-wheel i{left:15px;top:26px;width:24px}}
 @media(max-width:700px){.city3d-vehicle-button{bottom:72px;right:12px}.city3d-vehicle-hud{top:56px;right:10px}}
+
+/* WORLD ALIVE — mobile header and 3D framing correction */
+@media(max-width:700px){
+ .top{height:auto;min-height:58px;padding:8px 10px;align-items:center;gap:6px;overflow:hidden}
+ .top>.crumb{display:none}
+ .top-right{width:100%;min-width:0;display:flex;flex:1 1 100%;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .top-right::-webkit-scrollbar{display:none}
+ .top-right>*{flex:0 0 auto}
+ .top-right button{font-size:10px;padding:6px 8px}
+ .top-right .avatar{margin-left:auto}
+ .content{padding-top:14px}
+ .city3d-card{min-width:0}
+ .city3d-card>.section-head{align-items:flex-start;flex-wrap:wrap;gap:5px}
+ .city3d-card>.section-head h3{font-size:15px}
+ .city3d-card>.section-head span{font-size:9px}
+ .city3d-stage{height:min(68svh,560px);min-height:390px;max-height:560px}
+ .city3d-toolbar{left:8px;right:8px;top:8px;justify-content:flex-end;gap:4px}
+ .city3d-toolbar button{min-width:34px;min-height:34px;padding:4px 7px;font-size:11px}
+ .city3d-hud{left:8px;top:8px;max-width:calc(100% - 205px);padding:7px 8px}
+ .city3d-hud b{font-size:10px}
+ .city3d-hud small{font-size:9px}
+ .city3d-joystick{width:94px;height:94px;left:12px;bottom:52px}
+ .city3d-joystick:before{width:38px;height:38px}
+ .city3d-player-hud{left:10px;bottom:10px;font-size:10px;max-width:calc(100% - 20px)}
+ .city3d-interact,.city3d-vehicle-button,.city3d-weather-button{font-size:12px;padding:8px 10px}
+}
+@media(min-width:701px) and (max-width:1050px){
+ .top{gap:8px;padding-inline:12px}
+ .top-right{gap:5px;min-width:0}
+ .top-right button{font-size:11px;padding:6px 8px}
+ .app{grid-template-columns:190px minmax(0,1fr)}
+ .side{padding-inline:8px}
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -543,7 +577,7 @@ select option{background:#111d30;color:var(--text)}
     <div class="section-head"><h3>Yeni Ufuk · 3D Şehir</h3><span>ETKİLEŞİMLİ ŞEHİR SİMÜLASYONU</span></div>
     <div class="city3d-stage" id="city3DStage">
      <div class="city3d-hud"><b>WORLD ALIVE / 3D</b><small>Birinci şahıs · Bakış için sürükle · Hareket için WASD / joystick</small></div>
-     <div class="city3d-toolbar"><button type="button" id="city3DCameraMode" title="Kamera görünümünü değiştir">👤 3. şahıs</button><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
+     <div class="city3d-toolbar"><button type="button" id="city3DCameraMode" title="Birinci şahsa geç">👁️ 1. şahıs</button><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
      <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div>
      <div class="city3d-player-hud" id="city3DPlayerHud">Karakter: hazırlanıyor · WASD / joystick</div>
      <button type="button" class="city3d-interact" id="city3DInteract">İş Noktası / Çıkış</button><div id="city3DNpcPanel" class="city3d-npc-panel"><div class="city3d-npc-head"><b id="city3DNpcName">Şehir sakini</b><button type="button" id="city3DNpcClose">✕</button></div><p id="city3DNpcText">Merhaba!</p><div class="city3d-npc-actions"><button type="button" id="city3DNpcChat">💬 Sohbet et</button><button type="button" id="city3DNpcWork">💼 İş sor</button><button type="button" id="city3DNpcQuest">📦 Yardım et</button></div><small id="city3DNpcQuestStatus"></small></div>
@@ -1741,7 +1775,7 @@ function interactNearby(){stage.classList.add('using-item');setTimeout(()=>stage
  
  document.getElementById('city3DInteract')?.addEventListener('click',interactNearby);
 
- const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=.72,phi=1.02,radius=15,autoRotate=false,cameraMode="first",firstPersonPitch=0;
+ const raycaster=new T.Raycaster(),pointer=new T.Vector2();let down=null,theta=3.02,phi=.98,radius=25,autoRotate=false,cameraMode="third",firstPersonPitch=0;
  function cameraUpdate(){stage.classList.toggle("first-person",cameraMode==="first");if(cameraMode==="first"){const focus=(inVehicle&&activeCar)?activeCar.position:player.position;const heading=(inVehicle&&activeCar)?carHeading:player.rotation.y;camera.position.set(focus.x+Math.sin(heading)*.12,focus.y+(inVehicle?1.42:1.62),focus.z+Math.cos(heading)*.12);camera.lookAt(focus.x+Math.sin(heading)*Math.cos(firstPersonPitch)*12,focus.y+(inVehicle?1.25:1.62)+Math.sin(firstPersonPitch)*12,focus.z+Math.cos(heading)*Math.cos(firstPersonPitch)*12);if(!inVehicle)player.visible=false;}else{const focus=(inVehicle&&activeCar)?activeCar.position:player.position;const offset=new T.Vector3(Math.sin(theta)*Math.cos(phi)*radius,Math.sin(phi)*radius,Math.cos(theta)*Math.cos(phi)*radius);camera.position.copy(focus).add(offset);camera.lookAt(focus.x,focus.y+(activeInterior?1.25:1.15),focus.z);player.visible=!inVehicle;} }
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  function pointerDown(e){down={x:e.clientX,y:e.clientY,theta,phi,heading:inVehicle?carHeading:player.rotation.y,pitch:firstPersonPitch};canvas.setPointerCapture?.(e.pointerId)}
