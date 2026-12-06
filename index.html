@@ -1565,6 +1565,7 @@ if('serviceWorker' in navigator){
  const buildings=[];
  const palettes=[0xd8cdbb,0xc9d2d0,0xd7c3aa,0xc5cec2,0xd9d3c5,0xcbbfae,0xbfcfd2];
  const districtAccent={Konut:0xc9b79e,Eğitim:0xd3ae70,Sağlık:0x8fb8b5,Ticaret:0xc47b55,Sanayi:0x718b9b,Restoran:0xb96e50,Atölye:0x879b8b,Park:0x6d9661,Kültür:0x9386ad,Spor:0x5e9a80,Ulaşım:0x7799a9,Tarım:0x8fa75e};
+ const cityWindows=[];
  const structures=[
   {name:'Yeni Ufuk Konutları',x:-23,z:-18,w:8,d:7,h:8,kind:'Konut',color:0xd9c8a8},
   {name:'Merkez Okulu',x:-7,z:-20,w:7,d:6,h:7,kind:'Eğitim',color:0xd8b77c},
@@ -1614,7 +1615,7 @@ if('serviceWorker' in navigator){
     for(let side=0;side<2;side++)for(let k=0;k<Math.max(2,Math.floor(b.w/2));k++){
      const x=-b.w/2+1+k*1.65,z=side===0?b.d/2+.035:-b.d/2-.035;
      const frame=new T.Mesh(new T.BoxGeometry(.82,.91,.095),mat(0x817f75));frame.position.set(x,y,z);group.add(frame);
-     const win=new T.Mesh(new T.BoxGeometry(.65,.72,.055),windowMat);win.position.set(x,y,z+(side===0?.055:-.055));group.add(win);
+     const lit=((i*7+f*3+k*5+side*2)%7)<4,windowSurface=new T.MeshStandardMaterial({color:0x8fc1d2,roughness:.34,metalness:.06,emissive:0xffc875,emissiveIntensity:0}),win=new T.Mesh(new T.BoxGeometry(.65,.72,.055),windowSurface);win.position.set(x,y,z+(side===0?.055:-.055));group.add(win);cityWindows.push({material:windowSurface,lit});
      const mullion=new T.Mesh(new T.BoxGeometry(.045,.72,.035),mat(0xd5d0c2));mullion.position.set(x,y,z+(side===0?.09:-.09));group.add(mullion);
      const sill=new T.Mesh(new T.BoxGeometry(.94,.09,.19),mat(0xb4aa98));sill.position.set(x,y-.48,z+(side===0?.08:-.08));group.add(sill);
      if(b.kind==='Konut'&&f>0&&side===0){
@@ -1879,6 +1880,7 @@ if('serviceWorker' in navigator){
   sun.intensity=.18+daylight*1.55;sun.color.setHSL(.11,.45,.72+daylight*.08);
   if(ambientLight)ambientLight.intensity=.42+daylight*.92;
   const night=daylight<.28;
+  cityWindows.forEach(w=>{w.material.emissiveIntensity=night&&w.lit?.92:0;w.material.color.setHex(night&&w.lit?0xffd89a:0x8fc1d2)});
   scene.background.set(weatherMode==='fog'?0xb8c2c5:(night?0x17283f:0x9bbbc6));
   scene.fog.color.copy(scene.background);
   const hud=document.getElementById('city3DClockHud');if(hud)hud.textContent=String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor(worldMinutes%60)).padStart(2,'0')+' · '+weatherNames[weatherMode];
