@@ -1,20 +1,25 @@
 # WORLD ALIVE — 3D Asset Sources
 
-This project uses selected external 3D assets in the city scene.
-
 ## Kenney environment models
 - Source repository: https://github.com/syuhei176/ai-game-assets
 - CDN: https://cdn.jsdelivr.net/gh/syuhei176/ai-game-assets@v1/models/environment/
-- Models currently loaded: `tree_oak.glb`, `tree_pine.glb`, `tree_palm.glb`, `building_house.glb`
-- Upstream README identifies these models as Kenney assets under CC0.
-- Kenney: https://kenney.nl
+- Models: `tree_oak.glb`, `tree_pine.glb`, `tree_palm.glb`, `building_house.glb`
+- The upstream README identifies these as Kenney models under CC0.
+
+## Kenney Mini Characters
+- Source repository: https://github.com/Hidencod/tge-assets
+- Pinned revision: `e5bd31ec8b339b25d66dd5816a21dd517bd1ae87`
+- CDN: `https://cdn.jsdelivr.net/gh/Hidencod/tge-assets@e5bd31ec8b339b25d66dd5816a21dd517bd1ae87/packs/mini-characters/`
+- Models used: three male and three female citizen GLBs (`character-male-a/b/c.glb`, `character-female-a/b/c.glb`)
+- These models contain rigged skeletons and built-in clips including idle, walk, sprint, sit, interact and emotes.
+- Upstream asset library identifies the Kenney collection as CC0 1.0.
 
 ## Runtime integration
-- Three.js r128 GLTFLoader loads the GLB files from jsDelivr.
-- Procedural tree geometry remains as a fallback if a model or CDN request fails.
-- The existing city landmarks, collision logic, interiors and NPC simulation remain in place.
+- Three.js r128 GLTFLoader and SkeletonUtils clone each rigged model safely.
+- A shared model cache prevents repeat downloads; each character gets its own skeleton and AnimationMixer.
+- The player and city NPCs switch between idle and walk clips according to movement. Interior visitors use the same rigged model pool.
+- Existing procedural people remain as a fallback if a model cannot load.
 
-## Character assets — next integration stage
-- Candidate modular character/animation library: https://github.com/NoLimitNexus/game-models
-- This library uses a body kit with interchangeable clothing/hair parts and shared-skeleton animation clips. It must be integrated as a complete clothed rig, not by displaying its bare body model alone.
-- Animation/skeleton credits and the exact upstream license files must be checked before shipping those files.
+## Credits and license notes
+- Kenney: https://kenney.nl — CC0 assets, attribution not required.
+- The environment source and character source are separate repositories; each asset retains its upstream license.
