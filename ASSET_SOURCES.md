@@ -18,6 +18,8 @@
 - Three.js r128 GLTFLoader and SkeletonUtils clone each rigged model safely.
 - A shared model cache prevents repeat downloads; each character gets its own skeleton and AnimationMixer.
 - The player and city NPCs switch between idle, walk and sprint clips according to movement. Interior visitors use the same rigged model pool.
+- The player can choose among all 12 appearances from the Character profile; the selected appearance is stored in the normal game save.
+- NPC dialogue reflects each resident's current activity, mood and relationship level.
 - Twelve base character variants are selected deterministically per actor; small height variation and staggered idle animation offsets reduce the repeated-clone appearance.
 - The player can sprint with Shift on desktop or by holding the on-screen ⚡ button on touch devices.
 - Existing procedural people remain as a fallback if a model cannot load.
