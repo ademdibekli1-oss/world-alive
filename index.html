@@ -612,6 +612,7 @@ input::placeholder,textarea::placeholder{color:#788ba5}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body>
 
@@ -1665,16 +1666,51 @@ if('serviceWorker' in navigator){
  }
  busStop(-9,-8,Math.PI/2);busStop(9,8,-Math.PI/2);busStop(-27,3,0);
 
- // Small street trees and lamp posts.
+ // Small street trees and lamp posts — real Kenney GLB models with procedural fallback.
+ const treePlacements=[];
  for(let x=-28;x<=28;x+=7)for(const z of [-16,-4,8,20]){
   if(Math.abs(x)%12===0)continue;
-  const bed=new T.Mesh(new T.CylinderGeometry(1.02,1.02,.1,16),mat(0x78856b));bed.position.set(x,.09,z);cityRoot.add(bed);
-  const soil=new T.Mesh(new T.CylinderGeometry(.83,.83,.055,16),mat(0x625b49));soil.position.set(x,.15,z);cityRoot.add(soil);
-  const t=new T.Mesh(new T.CylinderGeometry(.13,.2,1.55,7),trunk);t.position.set(x,.85,z);t.castShadow=true;cityRoot.add(t);
-  const crown=new T.Mesh(new T.IcosahedronGeometry(.88,1),leaf);crown.position.set(x,1.95,z);crown.castShadow=true;cityRoot.add(crown);
-  for(const side of [-1,1]){const branch=new T.Mesh(new T.IcosahedronGeometry(.48,1),leaf);branch.position.set(x+side*.48,1.75,z+.12);branch.castShadow=true;cityRoot.add(branch)}
-  for(let shrub=0;shrub<3;shrub++){const bush=new T.Mesh(new T.IcosahedronGeometry(.2,1),leaf);bush.position.set(x+(shrub-1)*.42,.34,z+.62);cityRoot.add(bush)}
+  const fallback=new T.Group();cityRoot.add(fallback);
+  const bed=new T.Mesh(new T.CylinderGeometry(1.02,1.02,.1,16),mat(0x78856b));bed.position.set(x,.09,z);fallback.add(bed);
+  const soil=new T.Mesh(new T.CylinderGeometry(.83,.83,.055,16),mat(0x625b49));soil.position.set(x,.15,z);fallback.add(soil);
+  const t=new T.Mesh(new T.CylinderGeometry(.13,.2,1.55,7),trunk);t.position.set(x,.85,z);t.castShadow=true;fallback.add(t);
+  const crown=new T.Mesh(new T.IcosahedronGeometry(.88,1),leaf);crown.position.set(x,1.95,z);crown.castShadow=true;fallback.add(crown);
+  for(const side of [-1,1]){const branch=new T.Mesh(new T.IcosahedronGeometry(.48,1),leaf);branch.position.set(x+side*.48,1.75,z+.12);branch.castShadow=true;fallback.add(branch)}
+  for(let shrub=0;shrub<3;shrub++){const bush=new T.Mesh(new T.IcosahedronGeometry(.2,1),leaf);bush.position.set(x+(shrub-1)*.42,.34,z+.62);fallback.add(bush)}
+  treePlacements.push({x,z,fallback,variant:((Math.abs(x/7)+Math.abs(z/4))%3===0)?'tree_pine':((x+z)%2===0?'tree_oak':'tree_palm')});
  }
+ // External models are small, CC0 Kenney GLBs. They load once and are cloned into the scene.
+ const cityAssetBase='https://cdn.jsdelivr.net/gh/syuhei176/ai-game-assets@v1/models/environment/';
+ const cityAssetLoader=typeof T.GLTFLoader==='function'?new T.GLTFLoader():null;
+ const cityAssetTemplates={};
+ function prepareAssetModel(root,targetHeight){
+  root.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+  const scale=targetHeight/Math.max(size.y,.001);
+  root.scale.setScalar(scale);
+  root.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  return root;
+ }
+ function loadCityAsset(file,onReady){
+  if(!cityAssetLoader)return;
+  cityAssetLoader.load(cityAssetBase+file,gltf=>onReady(gltf.scene),undefined,err=>console.warn('WORLD ALIVE asset load failed:',file,err));
+ }
+ ['tree_oak','tree_pine','tree_palm'].forEach(name=>loadCityAsset(name+'.glb',model=>{
+  cityAssetTemplates[name]=model;
+  treePlacements.filter(p=>p.variant===name).forEach(p=>{
+   const clone=prepareAssetModel(model.clone(true),3.35);
+   const assetGroup=new T.Group();assetGroup.position.set(p.x,.16,p.z);assetGroup.add(clone);cityRoot.add(assetGroup);
+   p.fallback.visible=false;
+  });
+ }));
+ // Residential street houses add scale and variety beyond the landmark buildings.
+ loadCityAsset('building_house.glb',model=>{
+  [[-32,-25,0],[32,24,Math.PI*.5],[-32,24,-Math.PI*.5]].forEach(([x,z,rotation])=>{
+   const house=new T.Group();house.position.set(x,0,z);house.rotation.y=rotation;
+   house.add(prepareAssetModel(model.clone(true),5.6));cityRoot.add(house);
+  });
+ });
  function streetBin(x,z){
   const body=new T.Mesh(new T.CylinderGeometry(.22,.25,.72,10),mat(0x526c68));body.position.set(x,.45,z);body.castShadow=true;cityRoot.add(body);
   const lid=new T.Mesh(new T.CylinderGeometry(.25,.25,.09,10),mat(0x354b49));lid.position.set(x,.85,z);cityRoot.add(lid);
