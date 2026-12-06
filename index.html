@@ -1541,6 +1541,19 @@ if('serviceWorker' in navigator){
  [-12,0,12].forEach(z=>{block(66,.12,5,0,-.04,z,road);block(66,.07,.55,0,.01,z-2.75,sidewalk);block(66,.07,.55,0,.01,z+2.75,sidewalk)});
  [-18,-6,6,18].forEach(x=>{block(5,.12,66,x,-.035,0,road);block(.55,.07,66,x-2.75,.01,0,sidewalk);block(.55,.07,66,x+2.75,.01,0,sidewalk)});
  [-12,0,12].forEach(z=>{for(let x=-30;x<31;x+=5)block(1.5,.012,.12,x,.035,z,roadLine)});
+ // Raised curbs visually separate asphalt from pedestrian space.
+ const curb=mat(0xaaa99e),curbShadow=mat(0x777d7a);
+ [-12,0,12].forEach(z=>[-1,1].forEach(side=>{
+  block(66,.16,.18,0,.04,z+side*2.57,curb);
+  block(66,.035,.08,0,.135,z+side*2.57,curbShadow);
+  for(let x=-31;x<=31;x+=2.5)block(.035,.012,.48,x,.09,z+side*3.02,curbShadow);
+ }));
+ [-18,-6,6,18].forEach(x=>[-1,1].forEach(side=>{
+  block(.18,.16,66,x+side*2.57,.04,0,curb);
+  block(.08,.035,66,x+side*2.57,.135,0,curbShadow);
+  for(let z=-31;z<=31;z+=2.5)block(.48,.012,.035,x+side*3.02,.09,z,curbShadow);
+ }));
+ [-18,-6,6,18].forEach(x=>{for(let z=-30;z<31;z+=5)block(.12,.014,1.5,x,.04,z,roadLine)});
  const buildings=[];
  const palettes=[0xd8cdbb,0xc9d2d0,0xd7c3aa,0xc5cec2,0xd9d3c5,0xcbbfae,0xbfcfd2];
  const districtAccent={Konut:0xc9b79e,Eğitim:0xd3ae70,Sağlık:0x8fb8b5,Ticaret:0xc47b55,Sanayi:0x718b9b,Restoran:0xb96e50,Atölye:0x879b8b,Park:0x6d9661,Kültür:0x9386ad,Spor:0x5e9a80,Ulaşım:0x7799a9,Tarım:0x8fa75e};
@@ -1655,9 +1668,22 @@ if('serviceWorker' in navigator){
  // Small street trees and lamp posts.
  for(let x=-28;x<=28;x+=7)for(const z of [-16,-4,8,20]){
   if(Math.abs(x)%12===0)continue;
-  const t=new T.Mesh(new T.CylinderGeometry(.13,.2,1.4,6),trunk);t.position.set(x,.7,z);t.castShadow=true;cityRoot.add(t);
-  const crown=new T.Mesh(new T.IcosahedronGeometry(.82,1),leaf);crown.position.set(x,1.8,z);crown.castShadow=true;cityRoot.add(crown);
+  const bed=new T.Mesh(new T.CylinderGeometry(1.02,1.02,.1,16),mat(0x78856b));bed.position.set(x,.09,z);cityRoot.add(bed);
+  const soil=new T.Mesh(new T.CylinderGeometry(.83,.83,.055,16),mat(0x625b49));soil.position.set(x,.15,z);cityRoot.add(soil);
+  const t=new T.Mesh(new T.CylinderGeometry(.13,.2,1.55,7),trunk);t.position.set(x,.85,z);t.castShadow=true;cityRoot.add(t);
+  const crown=new T.Mesh(new T.IcosahedronGeometry(.88,1),leaf);crown.position.set(x,1.95,z);crown.castShadow=true;cityRoot.add(crown);
+  for(const side of [-1,1]){const branch=new T.Mesh(new T.IcosahedronGeometry(.48,1),leaf);branch.position.set(x+side*.48,1.75,z+.12);branch.castShadow=true;cityRoot.add(branch)}
+  for(let shrub=0;shrub<3;shrub++){const bush=new T.Mesh(new T.IcosahedronGeometry(.2,1),leaf);bush.position.set(x+(shrub-1)*.42,.34,z+.62);cityRoot.add(bush)}
  }
+ function streetBin(x,z){
+  const body=new T.Mesh(new T.CylinderGeometry(.22,.25,.72,10),mat(0x526c68));body.position.set(x,.45,z);body.castShadow=true;cityRoot.add(body);
+  const lid=new T.Mesh(new T.CylinderGeometry(.25,.25,.09,10),mat(0x354b49));lid.position.set(x,.85,z);cityRoot.add(lid);
+ }
+ function bikeRack(x,z){
+  const metal=mat(0x596b70,.5);
+  for(let n=0;n<3;n++){const hoop=new T.Mesh(new T.TorusGeometry(.34,.045,6,14,Math.PI),metal);hoop.rotation.z=Math.PI/2;hoop.position.set(x+n*.72,.48,z);cityRoot.add(hoop)}
+ }
+ streetBin(-9,-5);streetBin(8,5);streetBin(-26,5);bikeRack(-7,5);bikeRack(7,-5);
 
  // WORLD ALIVE — city district dressing v2
  // Street furniture, crossings, public lighting and small urban landmarks.
@@ -1681,6 +1707,12 @@ if('serviceWorker' in navigator){
   [-.68,.68].forEach(xp=>{const leg=new T.Mesh(new T.BoxGeometry(.12,.55,.42),iron);leg.position.set(xp,.28,0);g.add(leg)});
  }
  bench(-5,3,.3);bench(2,-4,-.4);bench(4,4,1.1);
+ const hedgeMat=mat(0x547653),flowerMats=[mat(0xd5a5a0),mat(0xe2c879),mat(0xb7a7d2)];
+ for(let n=0;n<12;n++){
+  const a=n*Math.PI/6,x=-2+Math.cos(a)*5.3,z=Math.sin(a)*4.8;
+  const hedge=new T.Mesh(new T.IcosahedronGeometry(.48,1),hedgeMat);hedge.position.set(x,.42,z);cityRoot.add(hedge);
+  if(n%2===0){const flower=new T.Mesh(new T.SphereGeometry(.13,8,6),flowerMats[(n/2)%3]);flower.position.set(x,.82,z);cityRoot.add(flower)}
+ }
  // Distinct storefront canopies and signs make commercial streets readable at a glance.
  function awning(x,z,color){
   const fabric=mat(color),g=new T.Group();g.position.set(x,2.35,z);cityRoot.add(g);
