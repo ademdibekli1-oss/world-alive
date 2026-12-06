@@ -613,6 +613,7 @@ input::placeholder,textarea::placeholder{color:#788ba5}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 </head>
 <body>
 
@@ -1764,6 +1765,50 @@ if('serviceWorker' in navigator){
  const water=new T.Mesh(new T.CylinderGeometry(1.12,1.12,.08,24),waterMat);water.position.set(-2,.55,0);cityRoot.add(water);
  const fountainJet=new T.Mesh(new T.CylinderGeometry(.07,.12,.8,8),waterMat);fountainJet.position.set(-2,.98,0);cityRoot.add(fountainJet);
 
+
+ // CC0 Kenney Mini Characters: six clothed, rigged citizens with idle/walk/run and social animations.
+ const citizenAssetBase='https://cdn.jsdelivr.net/gh/Hidencod/tge-assets@main/packs/mini-characters/';
+ const citizenModelFiles=['character-male-a.glb','character-male-b.glb','character-male-c.glb','character-female-a.glb','character-female-b.glb','character-female-c.glb'];
+ const citizenLoader=new T.GLTFLoader(),citizenModels=new Map();
+ function loadCitizenModel(index){
+  const key=((Math.abs(Number(index)||0))%citizenModelFiles.length);
+  if(!citizenModels.has(key))citizenModels.set(key,new Promise((resolve,reject)=>citizenLoader.load(citizenAssetBase+citizenModelFiles[key],resolve,undefined,reject)));
+  return citizenModels.get(key);
+ }
+ function attachRiggedCitizen(parent,seed,targetHeight=1.72){
+  const job=loadCitizenModel(seed).then(gltf=>{
+   const source=gltf.scene;
+   const model=T.SkeletonUtils&&T.SkeletonUtils.clone?T.SkeletonUtils.clone(source):source.clone(true);
+   const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+   const scale=targetHeight/Math.max(.001,size.y);
+   const holder=new T.Group();holder.scale.setScalar(scale);
+   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   holder.add(model);parent.add(holder);
+   const mixer=new T.AnimationMixer(model),actions=new Map();
+   (gltf.animations||[]).forEach(clip=>{
+    const name=String(clip.name||'').toLowerCase();
+    const key=name.includes('idle')?'idle':name.includes('walk')?'walk':name.includes('sprint')?'run':name.includes('sit')?'sit':name.includes('interact')?'interact':name.includes('emote-yes')?'cheer':name;
+    if(!actions.has(key))actions.set(key,mixer.clipAction(clip));
+   });
+   const actor={holder,model,mixer,actions,motion:'',ready:true,
+    play(mode){
+     const wanted=actions.has(mode)?mode:(mode==='run'&&actions.has('walk')?'walk':actions.has('idle')?'idle':actions.keys().next().value);
+     if(!wanted||this.motion===wanted)return;
+     const next=actions.get(wanted);if(!next)return;
+     next.reset();next.setLoop(T.LoopRepeat,Infinity);next.clampWhenFinished=false;next.fadeIn(.22).play();
+     if(this.current&&this.current!==next)this.current.fadeOut(.2);
+     this.current=next;this.motion=wanted;
+    },
+    update(dt){mixer.update(dt)}
+   };
+   parent.children.forEach(o=>{if(o!==holder&&o.name!=='player-shadow')o.visible=false});
+   actor.play('idle');
+   return actor;
+  }).catch(err=>{console.warn('WORLD ALIVE citizen model could not load; procedural fallback remains.',err);return null});
+  return job;
+ }
+
  const residents=new Map();
  function makeResident(p){
   const g=new T.Group(),shirt=mat([0x477eb0,0xb45f50,0x648e69,0x9a79b2,0xc08b48][Math.abs(Number(p.id)||0)%5]);
@@ -1771,7 +1816,7 @@ if('serviceWorker' in navigator){
   const head=new T.Mesh(new T.SphereGeometry(.23,10,8),mat(0xe3b995));head.position.y=1.35;head.castShadow=true;g.add(head);
   const legs=new T.Mesh(new T.BoxGeometry(.13,.45,.16),mat(0x34465b));legs.position.set(-.12,.22,0);g.add(legs);
   const leg2=legs.clone();leg2.position.x=.12;g.add(leg2);
-  g.userData.residentId=p.id;cityRoot.add(g);residents.set(String(p.id),g);return g;
+  g.userData.residentId=p.id;cityRoot.add(g);residents.set(String(p.id),g);g.userData.riggedLoad=attachRiggedCitizen(g,p.id,1.72).then(actor=>{if(actor)g.userData.riggedActor=actor;return actor});return g;
  }
  function updatePeople(){
   const list=(typeof state!=='undefined'&&state.life&&Array.isArray(state.life.residents))?state.life.residents:[];
@@ -1867,8 +1912,10 @@ if('serviceWorker' in navigator){
    const hour=worldMinutes/60,target=hour>=8&&hour<17?route.points[1]:hour>=17&&hour<21?route.points[2]:route.points[0];
    if(route.target!==target){route.target=target;route.wait=0}
    const dx=target.x-g.position.x,dz=target.z-g.position.z,dist=Math.hypot(dx,dz);
-   if(route.wait>0){route.wait-=dt/1000;return}
-   if(dist<.55){route.wait=hour>=8&&hour<17?5+((Number(id)||0)%4):1.5+((Number(id)||0)%3);p.activity=hour>=8&&hour<17?'İş yerinde çalışıyor':hour>=17&&hour<21?'Sosyal alanda':'Evinde dinleniyor';p.workplace=route.workplace;return}
+   const actor=g.userData.riggedActor;
+   if(route.wait>0){if(actor)actor.play('idle');route.wait-=dt/1000;return}
+   if(dist<.55){if(actor)actor.play('idle');route.wait=hour>=8&&hour<17?5+((Number(id)||0)%4):1.5+((Number(id)||0)%3);p.activity=hour>=8&&hour<17?'İş yerinde çalışıyor':hour>=17&&hour<21?'Sosyal alanda':'Evinde dinleniyor';p.workplace=route.workplace;return}
+   if(actor)actor.play('walk');
    const step=Math.min(dist,.018*(dt/16.67)*3.1);g.position.x+=dx/dist*step;g.position.z+=dz/dist*step;g.rotation.y=Math.atan2(dx,dz);p.activity=hour>=8&&hour<17?'İş yerine gidiyor':hour>=17&&hour<21?'Sosyal alana gidiyor':'Eve dönüyor';p.workplace=route.workplace;
    g.children.forEach((part,j)=>{if(part.geometry&&part.geometry.type==='BoxGeometry'&&j>1)part.rotation.x=Math.sin(performance.now()*.012+j)*.25});
   });
@@ -1930,7 +1977,8 @@ if('serviceWorker' in navigator){
  function limb(w,h,d,material,x,y){const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y,0);m.castShadow=true;player.add(m);return m}
  playerParts.armL=limb(.16,.62,.18,playerSkin,-.43,1.2);playerParts.armR=limb(.16,.62,.18,playerSkin,.43,1.2);
  playerParts.legL=limb(.2,.62,.22,playerPants,-.17,.48);playerParts.legR=limb(.2,.62,.22,playerPants,.17,.48);
- const shadow=new T.Mesh(new T.CircleGeometry(.55,18),new T.MeshBasicMaterial({color:0x17202a,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;player.add(shadow);
+ const shadow=new T.Mesh(new T.CircleGeometry(.55,18),new T.MeshBasicMaterial({color:0x17202a,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;player.add(shadow);shadow.name='player-shadow';
+ player.userData.riggedLoad=attachRiggedCitizen(player,17,1.76).then(actor=>{if(actor)player.userData.riggedActor=actor;return actor});
  let moveX=0,moveZ=0,walkPhase=0;const keys={};
  const joystick=document.getElementById('city3DJoystick'),playerHud=document.getElementById('city3DPlayerHud');
  function setJoystick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len}moveX=x;moveZ=y;joystick.style.setProperty('--jx',(x*28)+'px');joystick.style.setProperty('--jy',(y*28)+'px');joystick.style.setProperty('background','radial-gradient(circle at calc(50% + '+(x*28)+'px) calc(50% + '+(y*28)+'px),#e5edf5 0 19px,#14263b99 21px)')}
@@ -1948,6 +1996,7 @@ if('serviceWorker' in navigator){
   }
   const swing=moving?Math.sin(walkPhase)*.62:0;
   playerParts.armL.rotation.x=swing;playerParts.armR.rotation.x=-swing;playerParts.legL.rotation.x=-swing;playerParts.legR.rotation.x=swing;
+  if(player.userData.riggedActor)player.userData.riggedActor.play(moving?'walk':'idle');
   stage.classList.toggle('walking',moving&&!inVehicle);if(playerHud)playerHud.textContent=(moving?'Yürüyorsun':'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick';
   if(moving&&!inVehicle){cameraUpdate()}
  }
@@ -2023,6 +2072,7 @@ if('serviceWorker' in navigator){
    for(const side of [-1,1]){const arm=new T.Mesh(new T.BoxGeometry(.12,.5,.13),skin);arm.position.set(side*.28,.98,0);group.add(arm);arms.push(arm);const leg=new T.Mesh(new T.BoxGeometry(.14,.45,.15),pants);leg.position.set(side*.11,.22,0);group.add(leg)}
    const raw=routes[i%routes.length],points=raw.map(([x,z])=>({x,z}));
    group.position.set(points[0].x,0,points[0].z);interiorRoot.add(group);
+   group.userData.riggedLoad=attachRiggedCitizen(group,(resident&&resident.id)||i+31,1.68).then(actor=>{if(actor)group.userData.riggedActor=actor;return actor});
    interiorVisitors.push({group,arms,points,index:1,wait:.4+i*.35,resident,phase:i});
    if(resident){resident.activity=kind==='Sağlık'?'Hastanede hizmet alıyor':kind==='Eğitim'?'Eğitim görüyor':kind==='Kültür'?'Kütüphanede çalışıyor':kind==='Sanayi'||kind==='Atölye'?'İş yerinde üretim yapıyor':kind==='Tarım'?'Tarım işiyle uğraşıyor':kind==='Restoran'?'Restoranda yemek yiyor':'Alışveriş yapıyor';resident.workplace=activeInterior?.name||kind}
   }
@@ -2100,7 +2150,7 @@ function interactNearby(){stage.classList.add('using-item');setTimeout(()=>stage
  document.getElementById('city3DReset')?.addEventListener('click',()=>{theta=3.02;phi=.98;radius=19;firstPersonPitch=0;autoRotate=false;cameraUpdate()});
  document.getElementById("city3DCameraMode")?.addEventListener("click",()=>{cameraMode=cameraMode==="third"?"first":"third";const b=document.getElementById("city3DCameraMode");if(b){b.textContent=cameraMode==="first"?"👤 3. şahıs":"👁️ 1. şahıs";b.title=cameraMode==="first"?"Üçüncü şahsa geç":"Birinci şahsa geç"}autoRotate=false;cameraUpdate();if(typeof toast==="function")toast(cameraMode==="first"?"Birinci şahıs görünümü":"Üçüncü şahıs görünümü")});
  cameraUpdate();resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
- let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;updateInteractionHint();if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);if(interiorWorker){const swing=Math.sin(now*.006)*.22;interiorWorkerArms.forEach((arm,i)=>{arm.rotation.z=(i===0?-1:1)*(.12+swing*(i===0?1:-1))})}if(activeInterior)updateInteriorVisitors(dt,now);updateTraffic(dt);updatePeople();updateWalkingNPCs(dt);updateSky(dt);updateSignals();renderer.render(scene,camera)}
+ let lastFrame=performance.now();function animate(){requestAnimationFrame(animate);const now=performance.now(),dt=Math.min(40,now-lastFrame);lastFrame=now;updateInteractionHint();if(autoRotate&&!down&&!inVehicle){theta+=.0018;cameraUpdate()}if(inVehicle)updateCar(dt);else updatePlayer(dt);if(interiorWorker){const swing=Math.sin(now*.006)*.22;interiorWorkerArms.forEach((arm,i)=>{arm.rotation.z=(i===0?-1:1)*(.12+swing*(i===0?1:-1))})}if(activeInterior)updateInteriorVisitors(dt,now);if(player.userData.riggedActor)player.userData.riggedActor.update(dt/1000);residents.forEach(g=>{if(g.userData.riggedActor)g.userData.riggedActor.update(dt/1000)});interiorVisitors.forEach(v=>{if(v.group.userData.riggedActor)v.group.userData.riggedActor.update(dt/1000)});updateTraffic(dt);updatePeople();updateWalkingNPCs(dt);updateSky(dt);updateSignals();renderer.render(scene,camera)}
  animate();applyWeather();if(status)status.textContent='3D şehir aktif · '+structures.length+' yapı · yaşayan şehir simülasyonu';
  // Re-size after the life tab becomes visible, since hidden tabs report zero width.
  document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{setTimeout(resize,80)}));
