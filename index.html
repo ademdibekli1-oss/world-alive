@@ -30,6 +30,10 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10
 #installAppBtn[hidden]{display:none!important}.install-btn{border-color:#8c7447;color:#f3cf82;background:#302a20;font-weight:700}.install-hint{font-size:11px;color:var(--muted)}
 @media(max-width:700px){.app{display:block}.side{position:fixed;z-index:10;bottom:0;left:0;right:0;height:66px;padding:5px 7px;border-right:0;border-top:1px solid var(--line);display:block}.brand,.nav-label,.side-bottom{display:none}.nav{display:flex;justify-content:space-around;height:100%}.nav button{display:flex;flex-direction:column;gap:1px;padding:5px 3px;font-size:9px;min-width:0;flex:1;text-align:center}.nav .ico{font-size:17px}.top{height:58px;padding:0 14px}.top-right .calendar-time{display:none}.content{padding:20px 13px 90px}.welcome{align-items:start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:13px}.stat-value{font-size:21px}.panel-grid,.two{grid-template-columns:1fr}.map{min-height:260px}.top-right button{padding:7px 9px}.crumb{font-size:12px}}
 
+/* WORLD ALIVE — sprint control */
+.city3d-sprint-button{position:absolute;z-index:8;left:22px;bottom:148px;min-width:82px;border:1px solid #d7a94f;background:#332b1c;color:#ffe0a0;font-weight:800;box-shadow:0 5px 18px #0006;touch-action:none;user-select:none}
+.city3d-sprint-button.active{background:#a36d25;color:#fff4d5;transform:scale(.96);box-shadow:0 0 0 4px #edc36f33}
+@media(min-width:701px){.city3d-sprint-button{left:22px;bottom:22px}}
 /* WORLD ALIVE — UI polish pass (presentation only) */
 :root{--bg:#09111f;--panel:#111d30;--panel2:#182941;--line:#2a3d59;--text:#edf3fc;--muted:#9aabc2;--gold:#edc36f;--green:#62d2a5;--red:#ef8585;--blue:#83b7f5;--radius:16px}
 html{scroll-behavior:smooth;scroll-padding-top:88px}
@@ -713,7 +717,7 @@ input::placeholder,textarea::placeholder{color:#788ba5}
     <div class="city3d-stage" id="city3DStage">
      <div class="city3d-hud"><b>WORLD ALIVE · YENİ UFUK</b><small>Serbest dolaşım · Kamerayı sürükle · WASD / joystick ile hareket et</small></div>
      <div class="city3d-toolbar"><button type="button" id="city3DCameraMode" title="Birinci şahsa geç">👁️ 1. şahıs</button><button type="button" id="city3DRotate" title="Kamerayı döndür">⟳</button><button type="button" id="city3DZoomIn" title="Yakınlaştır">＋</button><button type="button" id="city3DZoomOut" title="Uzaklaştır">－</button><button type="button" id="city3DReset" title="Kamerayı sıfırla">⌂</button></div>
-     <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div>
+     <div class="city3d-joystick" id="city3DJoystick" role="application" aria-label="Karakter hareket joystick'i"></div><button type="button" class="city3d-sprint-button" id="city3DSprint" aria-label="Koşmak için basılı tut">⚡ Koş</button>
      <div class="city3d-player-hud" id="city3DPlayerHud">Karakter: hazırlanıyor · WASD / joystick</div>
      <button type="button" class="city3d-interact" id="city3DInteract">İş Noktası / Çıkış</button><div id="city3DNpcPanel" class="city3d-npc-panel"><div class="city3d-npc-head"><b id="city3DNpcName">Şehir sakini</b><button type="button" id="city3DNpcClose">✕</button></div><p id="city3DNpcText">Merhaba!</p><div class="city3d-npc-actions"><button type="button" id="city3DNpcChat">💬 Sohbet et</button><button type="button" id="city3DNpcWork">💼 İş sor</button><button type="button" id="city3DNpcQuest">📦 Yardım et</button></div><small id="city3DNpcQuestStatus"></small></div>
      <button type="button" class="city3d-vehicle-button" id="city3DVehicleButton">🚗 Araca bin</button>
@@ -1768,7 +1772,7 @@ if('serviceWorker' in navigator){
 
  // CC0 Kenney Mini Characters: six clothed, rigged citizens with idle/walk/run and social animations.
  const citizenAssetBase='https://cdn.jsdelivr.net/gh/Hidencod/tge-assets@e5bd31ec8b339b25d66dd5816a21dd517bd1ae87/packs/mini-characters/';
- const citizenModelFiles=['character-male-a.glb','character-male-b.glb','character-male-c.glb','character-female-a.glb','character-female-b.glb','character-female-c.glb'];
+ const citizenModelFiles=['character-male-a.glb','character-male-b.glb','character-male-c.glb','character-male-d.glb','character-male-e.glb','character-male-f.glb','character-female-a.glb','character-female-b.glb','character-female-c.glb','character-female-d.glb','character-female-e.glb','character-female-f.glb'];
  const citizenLoader=new T.GLTFLoader(),citizenModels=new Map();
  function loadCitizenModel(index){
   const key=((Math.abs(Number(index)||0))%citizenModelFiles.length);
@@ -1780,7 +1784,7 @@ if('serviceWorker' in navigator){
    const source=gltf.scene;
    const model=T.SkeletonUtils&&T.SkeletonUtils.clone?T.SkeletonUtils.clone(source):source.clone(true);
    const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-   const scale=targetHeight/Math.max(.001,size.y);
+   const variation=1+((((Math.abs(Number(seed)||0)*37)%9)-4)*.012);const scale=(targetHeight*variation)/Math.max(.001,size.y);
    const holder=new T.Group();holder.scale.setScalar(scale);
    model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
@@ -1796,7 +1800,7 @@ if('serviceWorker' in navigator){
      const wanted=actions.has(mode)?mode:(mode==='run'&&actions.has('walk')?'walk':actions.has('idle')?'idle':actions.keys().next().value);
      if(!wanted||this.motion===wanted)return;
      const next=actions.get(wanted);if(!next)return;
-     next.reset();next.setLoop(T.LoopRepeat,Infinity);next.clampWhenFinished=false;next.fadeIn(.22).play();
+     next.reset();next.setLoop(T.LoopRepeat,Infinity);next.clampWhenFinished=false;if(mode==='idle'&&next.getClip().duration>0)next.time=(Math.abs(Number(seed)||0)*.371)%next.getClip().duration;next.fadeIn(.22).play();
      if(this.current&&this.current!==next)this.current.fadeOut(.2);
      this.current=next;this.motion=wanted;
     },
@@ -1983,21 +1987,22 @@ if('serviceWorker' in navigator){
  const joystick=document.getElementById('city3DJoystick'),playerHud=document.getElementById('city3DPlayerHud');
  function setJoystick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len}moveX=x;moveZ=y;joystick.style.setProperty('--jx',(x*28)+'px');joystick.style.setProperty('--jy',(y*28)+'px');joystick.style.setProperty('background','radial-gradient(circle at calc(50% + '+(x*28)+'px) calc(50% + '+(y*28)+'px),#e5edf5 0 19px,#14263b99 21px)')}
  if(joystick){joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystick.setPointerCapture(e.pointerId);joystick.classList.add('active');setJoystick(e)});joystick.addEventListener('pointermove',e=>{if(joystick.hasPointerCapture(e.pointerId))setJoystick(e)});const stop=()=>{moveX=0;moveZ=0;joystick.classList.remove('active');joystick.style.removeProperty('background')};joystick.addEventListener('pointerup',stop);joystick.addEventListener('pointercancel',stop)}
- window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys[e.code]=true;e.preventDefault()}});
+ window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code)){keys[e.code]=true;e.preventDefault()}});
  window.addEventListener('keyup',e=>{keys[e.code]=false});
+ const sprintButton=document.getElementById('city3DSprint');let touchSprint=false;if(sprintButton){const sprintOn=e=>{e.preventDefault();touchSprint=true;sprintButton.classList.add('active')},sprintOff=()=>{touchSprint=false;sprintButton.classList.remove('active')};sprintButton.addEventListener('pointerdown',sprintOn);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(name=>sprintButton.addEventListener(name,sprintOff));}
  function blocked(x,z){if(activeInterior)return Math.abs(x)>5.35||Math.abs(z)>4.35;if(Math.abs(x)>31||Math.abs(z)>31)return true;return structures.some(b=>b.h>1&&Math.abs(x-b.x)<b.w/2+.55&&Math.abs(z-b.z)<b.d/2+.55)}
  function updatePlayer(dt){
   let x=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   let z=moveZ+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}
-  const moving=len>.08,speed=.105*(dt/16.67),heading=player.rotation.y,worldX=cameraMode==='first'?x*Math.cos(heading)+z*Math.sin(heading):x,worldZ=cameraMode==='first'?-x*Math.sin(heading)+z*Math.cos(heading):z;
+  const moving=len>.08,sprinting=!!(keys.ShiftLeft||keys.ShiftRight||touchSprint),speed=.105*(sprinting?1.68:1)*(dt/16.67),heading=player.rotation.y,worldX=cameraMode==='first'?x*Math.cos(heading)+z*Math.sin(heading):x,worldZ=cameraMode==='first'?-x*Math.sin(heading)+z*Math.cos(heading):z;
   if(moving){const nx=player.position.x+worldX*speed,nz=player.position.z+worldZ*speed;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;
    if(cameraMode!=='first')player.rotation.y=Math.atan2(x,z);walkPhase+=dt*.012;
   }
   const swing=moving?Math.sin(walkPhase)*.62:0;
   playerParts.armL.rotation.x=swing;playerParts.armR.rotation.x=-swing;playerParts.legL.rotation.x=-swing;playerParts.legR.rotation.x=swing;
-  if(player.userData.riggedActor)player.userData.riggedActor.play(moving?'walk':'idle');
-  stage.classList.toggle('walking',moving&&!inVehicle);if(playerHud)playerHud.textContent=(moving?'Yürüyorsun':'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick';
+  if(player.userData.riggedActor)player.userData.riggedActor.play(moving?(sprinting?'run':'walk'):'idle');
+  stage.classList.toggle('walking',moving&&!inVehicle);stage.classList.toggle('sprinting',moving&&sprinting&&!inVehicle);if(playerHud)playerHud.textContent+(moving?(sprinting?'Koşuyorsun':'Yürüyorsun'):'Karakterin hazır')+' · '+Math.round(player.position.x)+', '+Math.round(player.position.z)+' · WASD / joystick'+(sprinting?' · SHIFT':'');
   if(moving&&!inVehicle){cameraUpdate()}
  }
  
