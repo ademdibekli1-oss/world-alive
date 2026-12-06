@@ -477,6 +477,65 @@ select option{background:#111d30;color:var(--text)}
  .side{padding-inline:8px}
 }
 
+
+/* WORLD ALIVE — consistent responsive interface system */
+:root{--surface:#142239;--surface-raised:#1a2b44;--line-soft:#2b405d;--focus:#e7b75b}
+button,input,select,textarea{transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card{box-shadow:0 8px 24px #03091420;background:linear-gradient(145deg,#182941,#111d30);border-color:#2b405d}
+.card:hover{border-color:#3c5879}
+.section-head{gap:12px}
+.section-head h2,.section-head h3{letter-spacing:.01em}
+.welcome{padding:22px 24px;border:1px solid #2c405c;border-radius:18px;background:radial-gradient(circle at 88% 0%,#29415d80,transparent 38%),linear-gradient(120deg,#172942,#111d30);align-items:center}
+.welcome h1{letter-spacing:-.035em}
+.welcome .actions{justify-content:flex-end}
+.stats .card{position:relative;overflow:hidden;min-height:132px}
+.stats .card:after{content:"";position:absolute;width:100px;height:100px;right:-40px;top:-42px;border:1px solid #ffffff0a;border-radius:50%;box-shadow:0 0 0 16px #ffffff05,0 0 0 32px #ffffff03;pointer-events:none}
+.progress{height:9px}
+.panel-grid>.card,.layout>.card{min-width:0}
+.table-wrap,.table-responsive{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.table{min-width:540px}
+input,select,textarea{max-width:100%;border:1px solid #344b69;border-radius:10px;background:#0f1b2d;color:var(--text);padding:10px 12px}
+input::placeholder,textarea::placeholder{color:#788ba5}
+.notice{line-height:1.6}
+.actions button{min-height:40px}
+.view>.section-head{margin:4px 0 18px;padding-bottom:12px;border-bottom:1px solid #263850}
+.view>.section-head h2{font-size:20px}
+.nav button{border-radius:11px;transition:background .18s,border-color .18s,color .18s}
+.nav button.active{box-shadow:inset 3px 0 0 var(--gold)}
+.city3d-stage{box-shadow:inset 0 0 0 1px #ffffff12,0 14px 34px #02071155}
+.city3d-info{background:linear-gradient(120deg,#1b304a,#17263c)}
+@media(max-width:700px){
+ .content{padding:15px 13px 92px}
+ .welcome{padding:17px 15px;align-items:flex-start;flex-direction:column;gap:14px}
+ .welcome h1{font-size:25px}
+ .welcome p{font-size:13px;line-height:1.55}
+ .welcome .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .welcome .actions button{min-width:0;padding:9px 7px;font-size:11px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stats .card{padding:13px;min-height:116px}
+ .stat-value{font-size:21px;overflow-wrap:anywhere}
+ .panel-grid,.two{grid-template-columns:1fr}
+ .section-head{align-items:flex-start}
+ .section-head h2{font-size:16px}
+ .section-head span{font-size:9px;text-align:right}
+ .view>.section-head h2{font-size:18px}
+ .card{padding:14px;border-radius:13px}
+ .action-card p{min-height:0}
+ .actions{gap:6px}
+ .actions button{font-size:12px}
+ .table-wrap,.table-responsive{margin-inline:-2px}
+ .city3d-stage{border-radius:13px}
+ .city3d-caption{font-size:10px}
+ .city3d-caption span{max-width:100%}
+ .nav button.active{box-shadow:inset 0 2px 0 var(--gold)}
+}
+@media(min-width:701px){
+ .content{padding-top:24px}
+ .view{animation:viewFadeIn .22s ease both}
+}
+@keyframes viewFadeIn{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -1457,6 +1516,44 @@ if('serviceWorker' in navigator){
   const t=new T.Mesh(new T.CylinderGeometry(.13,.2,1.4,6),trunk);t.position.set(x,.7,z);t.castShadow=true;cityRoot.add(t);
   const crown=new T.Mesh(new T.IcosahedronGeometry(.82,1),leaf);crown.position.set(x,1.8,z);crown.castShadow=true;cityRoot.add(crown);
  }
+
+ // WORLD ALIVE — city district dressing v2
+ // Street furniture, crossings, public lighting and small urban landmarks.
+ const lampMetal=mat(0x394653,.55),lampGlow=new T.MeshStandardMaterial({color:0xffe6a6,emissive:0xffc96a,emissiveIntensity:.65});
+ function streetLamp(x,z){
+  const pole=new T.Mesh(new T.CylinderGeometry(.075,.11,4.2,8),lampMetal);pole.position.set(x,2.1,z);pole.castShadow=true;cityRoot.add(pole);
+  const arm=new T.Mesh(new T.BoxGeometry(.72,.09,.1),lampMetal);arm.position.set(x+.28,4.05,z);cityRoot.add(arm);
+  const head=new T.Mesh(new T.BoxGeometry(.48,.16,.32),lampGlow);head.position.set(x+.58,3.98,z);cityRoot.add(head);
+  const glow=new T.PointLight(0xffd58a,.42,8);glow.position.set(x+.55,3.8,z);cityRoot.add(glow);
+ }
+ [[-15,-15],[15,-15],[-15,15],[15,15],[-27,0],[27,0],[0,-27],[0,27]].forEach(p=>streetLamp(p[0],p[1]));
+ const crossingMat=mat(0xe4e3d7);
+ [-12,0,12].forEach(z=>[-18,-6,6,18].forEach(x=>{
+  for(let k=-2;k<=2;k++){const stripe=new T.Mesh(new T.BoxGeometry(.72,.025,2.6),crossingMat);stripe.position.set(x+k*.9,.055,z-3.35);cityRoot.add(stripe)}
+ }));
+ function bench(x,z,rot=0){
+  const g=new T.Group();g.position.set(x,.08,z);g.rotation.y=rot;cityRoot.add(g);
+  const wood=mat(0x9a704b),iron=mat(0x3b4850);
+  const seat=new T.Mesh(new T.BoxGeometry(1.8,.13,.48),wood);seat.position.y=.55;g.add(seat);
+  const back=new T.Mesh(new T.BoxGeometry(1.8,.58,.12),wood);back.position.set(0,.88,-.2);g.add(back);
+  [-.68,.68].forEach(xp=>{const leg=new T.Mesh(new T.BoxGeometry(.12,.55,.42),iron);leg.position.set(xp,.28,0);g.add(leg)});
+ }
+ bench(-5,3,.3);bench(2,-4,-.4);bench(4,4,1.1);
+ // Distinct storefront canopies and signs make commercial streets readable at a glance.
+ function awning(x,z,color){
+  const fabric=mat(color),g=new T.Group();g.position.set(x,2.35,z);cityRoot.add(g);
+  const roof=new T.Mesh(new T.BoxGeometry(5.2,.16,1.15),fabric);roof.position.z=.25;roof.rotation.x=-.08;g.add(roof);
+  for(let k=-2;k<=2;k++){const valance=new T.Mesh(new T.BoxGeometry(.92,.28,.12),fabric);valance.position.set(k*1.02, -.16,.78);g.add(valance)}
+ }
+ awning(-22,12,0xb75f4f);
+ awning(1,25,0x527fa0);
+ // Small plaza paving around the park and a fountain centerpiece.
+ const plazaMat=mat(0xb6b7a8),waterMat=new T.MeshStandardMaterial({color:0x6da9bd,roughness:.25,metalness:.12});
+ const plaza=new T.Mesh(new T.CylinderGeometry(2.5,2.5,.12,32),plazaMat);plaza.position.set(-2,.03,0);cityRoot.add(plaza);
+ const fountain=new T.Mesh(new T.CylinderGeometry(1.25,1.45,.42,24),mat(0x87959a));fountain.position.set(-2,.3,0);cityRoot.add(fountain);
+ const water=new T.Mesh(new T.CylinderGeometry(1.12,1.12,.08,24),waterMat);water.position.set(-2,.55,0);cityRoot.add(water);
+ const fountainJet=new T.Mesh(new T.CylinderGeometry(.07,.12,.8,8),waterMat);fountainJet.position.set(-2,.98,0);cityRoot.add(fountainJet);
+
  const residents=new Map();
  function makeResident(p){
   const g=new T.Group(),shirt=mat([0x477eb0,0xb45f50,0x648e69,0x9a79b2,0xc08b48][Math.abs(Number(p.id)||0)%5]);
