@@ -1585,12 +1585,38 @@ if('serviceWorker' in navigator){
     const signFace=new T.Mesh(new T.BoxGeometry(b.w*.68,.29,.035),signDark);signFace.position.set(0,2.05,b.d/2+.205);group.add(signFace);
    }
    const roof=new T.Mesh(new T.BoxGeometry(b.w+.25,.28,b.d+.25),mat(0x5b6670));roof.position.y=b.h+.14;roof.castShadow=true;group.add(roof);
+   // A grounded stone plinth and thin floor bands give each facade real depth.
+   const plinth=new T.Mesh(new T.BoxGeometry(b.w+.12,.42,b.d+.12),mat(0x9b978b));plinth.position.y=.21;group.add(plinth);
    const floors=Math.max(1,Math.floor(b.h/2.5));
-   for(let f=0;f<floors;f++)for(let side=0;side<2;side++)for(let k=0;k<Math.max(2,Math.floor(b.w/2));k++){
-    const win=new T.Mesh(new T.BoxGeometry(.65,.72,.055),windowMat);
-    win.position.set(-b.w/2+1+k*1.65,1.2+f*2.1,side===0?b.d/2+.035:-b.d/2-.035);group.add(win);
+   for(let f=0;f<floors;f++){
+    const y=1.2+f*2.1;
+    for(let side=0;side<2;side++)for(let k=0;k<Math.max(2,Math.floor(b.w/2));k++){
+     const x=-b.w/2+1+k*1.65,z=side===0?b.d/2+.035:-b.d/2-.035;
+     const frame=new T.Mesh(new T.BoxGeometry(.82,.91,.095),mat(0x817f75));frame.position.set(x,y,z);group.add(frame);
+     const win=new T.Mesh(new T.BoxGeometry(.65,.72,.055),windowMat);win.position.set(x,y,z+(side===0?.055:-.055));group.add(win);
+     const mullion=new T.Mesh(new T.BoxGeometry(.045,.72,.035),mat(0xd5d0c2));mullion.position.set(x,y,z+(side===0?.09:-.09));group.add(mullion);
+     const sill=new T.Mesh(new T.BoxGeometry(.94,.09,.19),mat(0xb4aa98));sill.position.set(x,y-.48,z+(side===0?.08:-.08));group.add(sill);
+     if(b.kind==='Konut'&&f>0&&side===0){
+      const balconyFloor=new T.Mesh(new T.BoxGeometry(1.12,.09,.48),mat(0xaaa393));balconyFloor.position.set(x,y-.48,z+.24);group.add(balconyFloor);
+      const rail=new T.Mesh(new T.BoxGeometry(1.08,.34,.055),mat(0x596a6a));rail.position.set(x,y-.27,z+.45);group.add(rail);
+      for(let post=-1;post<=1;post++){const baluster=new T.Mesh(new T.BoxGeometry(.035,.32,.06),mat(0x71807b));baluster.position.set(x+post*.48,y-.27,z+.45);group.add(baluster)}
+     }
+    }
+    if(f>0){const band=new T.Mesh(new T.BoxGeometry(b.w+.08,.075,.09),mat(0xb9b2a4));band.position.set(0,y-1.02,b.d/2+.04);group.add(band)}
    }
-   const door=new T.Mesh(new T.BoxGeometry(1.05,1.8,.09),mat(0x5a4434));door.position.set(0,.9,b.d/2+.06);group.add(door);
+   // Entrance canopy and visible door glazing make ground-floor access legible.
+   const doorFrame=new T.Mesh(new T.BoxGeometry(1.28,1.98,.12),mat(0x78634e));doorFrame.position.set(0,.99,b.d/2+.075);group.add(doorFrame);
+   const door=new T.Mesh(new T.BoxGeometry(1.05,1.8,.09),mat(0x5a4434));door.position.set(0,.9,b.d/2+.14);group.add(door);
+   const canopy=new T.Mesh(new T.BoxGeometry(1.8,.13,.72),mat(accent));canopy.position.set(0,2.08,b.d/2+.38);group.add(canopy);
+   if(b.h>=6){
+    // Small rooftop plant equipment breaks the flat toy-like roof silhouette.
+    const hvacMat=mat(0x78858a);
+    for(let unit=0;unit<(b.kind==='Sanayi'?3:1);unit++){
+     const hvac=new T.Mesh(new T.BoxGeometry(1.05,.55,.82),hvacMat);
+     hvac.position.set((unit-1)*1.45,b.h+.56,-b.d*.2);group.add(hvac);
+     const vent=new T.Mesh(new T.CylinderGeometry(.22,.22,.08,12),mat(0x46545a));vent.rotation.x=Math.PI/2;vent.position.set((unit-1)*1.45,b.h+.86,-b.d*.2);group.add(vent);
+    }
+   }
   }else if(b.kind==='Park'||b.kind==='Spor'||b.kind==='Tarım'){
    for(let k=0;k<7;k++){const tx=(Math.random()-.5)*b.w*.8,tz=(Math.random()-.5)*b.d*.8;
     if(b.kind==='Park'){const t=new T.Mesh(new T.CylinderGeometry(.12,.18,1.3,6),trunk);t.position.set(tx,.8,tz);group.add(t);const crown=new T.Mesh(new T.IcosahedronGeometry(.9,1),leaf);crown.position.set(tx,1.8,tz);crown.castShadow=true;group.add(crown)}
